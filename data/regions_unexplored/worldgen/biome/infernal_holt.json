@@ -109,6 +109,7 @@
       "minecraft:ore_quartz_nether",
       "minecraft:ore_ancient_debris_large",
       "minecraft:ore_debris_small",
+      "regions_unexplored:nether/tree/infernal_holt",
       "regions_unexplored:nether/patch/brimsprout",
       "regions_unexplored:nether/dorcel",
       "regions_unexplored:nether/patch/fire_unrestricted",

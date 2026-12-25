@@ -182,7 +182,10 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/silver_birch_forest",
+      "regions_unexplored:tree/fallen/silver_birch",
       "regions_unexplored:shrub/group/silver_birch_forest",
+      "regions_unexplored:patch/orange_coneflower",
       "regions_unexplored:single/tassel_sparse",
       "regions_unexplored:patch/short_grass_sparse"
     ],

@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 9,
+  "params": "r:socotra_log|r:socotra_leaves|r:socotra_branch|10|3|2"
+}

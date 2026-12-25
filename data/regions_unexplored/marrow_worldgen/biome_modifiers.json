@@ -1,0 +1,368 @@
+{
+  "add_features": [
+    {
+      "biomes": [
+        "minecraft:badlands",
+        "minecraft:wooded_badlands"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/badlands_saguaros"
+      ],
+      "config_key": "regionsunexplored.vc_badlands_saguaros",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:badlands",
+        "minecraft:eroded_badlands",
+        "minecraft:wooded_badlands"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/badlands_steppe_grass"
+      ],
+      "config_key": "regionsunexplored.vc_badlands_steppe_grass",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:basalt_deltas",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/basalt_deltas_ash_vents"
+      ],
+      "config_key": "regionsunexplored.vc_basalt_deltas_ash_vents",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:beach",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/beach_palm_trees"
+      ],
+      "config_key": "regionsunexplored.vc_beach_palm_trees",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:birch_forest",
+        "minecraft:old_growth_birch_forest"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/birch_orange_coneflowers"
+      ],
+      "config_key": "regionsunexplored.vc_birch_orange_coneflowers",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:desert",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/desert_sandy_grass"
+      ],
+      "config_key": "regionsunexplored.vc_desert_sandy_grass",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:forest",
+        "minecraft:flower_forest",
+        "minecraft:birch_forest",
+        "minecraft:old_growth_birch_forest",
+        "minecraft:dark_forest"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/forest_flowers"
+      ],
+      "config_key": "regionsunexplored.vc_forest_flowers",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:bamboo_jungle",
+        "minecraft:jungle"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/jungle_bamboo_trees"
+      ],
+      "config_key": "regionsunexplored.vc_jungle_bamboo_trees",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:bamboo_jungle",
+        "minecraft:jungle",
+        "minecraft:sparse_jungle"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/jungle_elephant_ears"
+      ],
+      "config_key": "regionsunexplored.vc_jungle_elephant_ears",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:bamboo_jungle",
+        "minecraft:jungle",
+        "minecraft:sparse_jungle"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/jungle_hibiscuses"
+      ],
+      "config_key": "regionsunexplored.vc_jungle_hibiscuses",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:mangrove_swamp",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/mangrove_flowering_lilies"
+      ],
+      "config_key": "regionsunexplored.vc_mangrove_flowering_lilies",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/plains_bushes"
+      ],
+      "config_key": "regionsunexplored.vc_plains_bushes",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/savanna_bushes"
+      ],
+      "config_key": "regionsunexplored.vc_savanna_bushes",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:bamboo_jungle",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/bamboo_jungle"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:birch_forest",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/birch_forest"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:cherry_grove",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/cherry_grove"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:dark_forest",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/dark_forest"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:flower_forest",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/flower_forest"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:forest",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/forest"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:jungle",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/jungle"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:mangrove_swamp",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/mangrove_swamp"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:old_growth_birch_forest",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/old_growth_birch_forest"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:old_growth_pine_taiga",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/old_growth_pine_taiga"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:old_growth_spruce_taiga",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/old_growth_spruce_taiga"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:taiga",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/taiga"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:windswept_forest",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/shrub_group/windswept_forest"
+      ],
+      "config_key": "regionsunexplored.vc_common_shrubs",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:grove",
+        "minecraft:ice_spikes",
+        "minecraft:snowy_plains",
+        "minecraft:snowy_taiga"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/snowy_frozen_grass"
+      ],
+      "config_key": "regionsunexplored.vc_snowy_frozen_grass",
+      "config_default": true
+    },
+    {
+      "biomes": [
+        "minecraft:swamp",
+        "minecraft:mangrove_swamp"
+      ],
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/swamp_cattails"
+      ],
+      "config_key": "regionsunexplored.vc_swamp_cattails",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:swamp",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/swamp_trees"
+      ],
+      "config_key": "regionsunexplored.vc_swamp_willow_trees",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:taiga",
+      "step": "vegetal_decoration",
+      "features": [
+        "regions_unexplored:vanilla_changes/taiga_purple_coneflowers"
+      ],
+      "config_key": "regionsunexplored.vc_taiga_purple_coneflowers",
+      "config_default": true
+    }
+  ],
+  "replace_features": [
+    {
+      "biomes": "minecraft:mangrove_swamp",
+      "step": "vegetal_decoration",
+      "from": "minecraft:patch_waterlily",
+      "to": [],
+      "config_key": "regionsunexplored.vc_mangrove_flowering_lilies",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:snowy_plains",
+      "step": "vegetal_decoration",
+      "from": "minecraft:patch_grass_badlands",
+      "to": [],
+      "config_key": "regionsunexplored.vc_snowy_frozen_grass",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:snowy_taiga",
+      "step": "vegetal_decoration",
+      "from": "minecraft:patch_grass_taiga_2",
+      "to": [],
+      "config_key": "regionsunexplored.vc_snowy_frozen_grass",
+      "config_default": true
+    },
+    {
+      "biomes": "minecraft:swamp",
+      "step": "vegetal_decoration",
+      "from": "minecraft:trees_swamp",
+      "to": [],
+      "config_key": "regionsunexplored.vc_swamp_willow_trees",
+      "config_default": true
+    }
+  ],
+  "aquifer_exclusions": [
+    {
+      "target": "minecraft:overworld",
+      "cell_size": 500,
+      "jitter": 0.75,
+      "warp": 0.35,
+      "salt": 1370549,
+      "cell_range": [
+        0.9,
+        1
+      ],
+      "y_range": [
+        -64,
+        -1
+      ],
+      "config_key": "regionsunexplored.biome_inferno",
+      "config_default": true
+    }
+  ]
+}

@@ -171,6 +171,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/cold_deciduous_forest",
+      "regions_unexplored:tree/fallen/oak_sparse",
       "regions_unexplored:shrub/group/cold_deciduous_forest",
       "regions_unexplored:patch/snowy_flowers",
       "regions_unexplored:single/snowbelle",

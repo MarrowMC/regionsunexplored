@@ -1,0 +1,7 @@
+{
+  "type": "marrow:cellular",
+  "cell_size": 500,
+  "jitter": 0.75,
+  "warp": 0.35,
+  "salt": 1370549
+}

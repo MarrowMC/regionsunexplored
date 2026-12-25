@@ -1,0 +1,7 @@
+{
+  "break_sound": "regions_unexplored:block.tall_grass.break",
+  "fall_sound": "regions_unexplored:block.tall_grass.fall",
+  "hit_sound": "regions_unexplored:block.tall_grass.hit",
+  "place_sound": "regions_unexplored:block.tall_grass.place",
+  "step_sound": "regions_unexplored:block.tall_grass.step"
+}

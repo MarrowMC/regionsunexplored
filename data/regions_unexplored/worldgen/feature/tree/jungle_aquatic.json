@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 7,
+  "params": "m:jungle_log|m:jungle_leaves|r:jungle_branch|6|3|0"
+}

@@ -204,6 +204,7 @@
       "minecraft:patch_sugar_cane_desert",
       "minecraft:patch_pumpkin",
       "minecraft:patch_cactus_desert",
+      "regions_unexplored:tree/group/joshua_desert",
       "regions_unexplored:shrub/group/joshua_desert",
       "regions_unexplored:patch/mallow",
       "regions_unexplored:patch/desert_shrub_on_grass",

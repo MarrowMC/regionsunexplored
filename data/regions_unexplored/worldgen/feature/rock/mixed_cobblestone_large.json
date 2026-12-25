@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 21,
+  "params": "m:cobblestone|m:mossy_cobblestone|4|7|2"
+}

@@ -1,0 +1,7 @@
+{
+  "break_sound": "regions_unexplored:block.redwood.place",
+  "fall_sound": "regions_unexplored:block.redwood.step",
+  "hit_sound": "regions_unexplored:block.redwood.step",
+  "place_sound": "regions_unexplored:block.redwood.place",
+  "step_sound": "regions_unexplored:block.redwood.step"
+}

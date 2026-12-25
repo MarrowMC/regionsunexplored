@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 21,
+  "params": "m:stone|r:mossy_stone|3|5|2"
+}

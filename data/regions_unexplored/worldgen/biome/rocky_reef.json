@@ -120,7 +120,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "regions_unexplored:special/rocky_reef_rocks"
     ],
     [
       "minecraft:monster_room",
@@ -176,7 +177,9 @@
       "minecraft:seagrass_warm",
       "minecraft:sea_pickle",
       "minecraft:kelp_warm",
+      "regions_unexplored:tree/group/rocky_reef",
       "regions_unexplored:shrub/group/rocky_reef",
+      "regions_unexplored:special/magnolias",
       "regions_unexplored:patch/elephant_ear_unrecoverably_dense"
     ],
     [

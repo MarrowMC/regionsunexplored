@@ -1,0 +1,27 @@
+{
+  "additions": [
+    {
+      "target": "minecraft:overworld",
+      "position": "after_bedrock",
+      "priority": 100,
+      "config_key": "regionsunexplored.custom_dirts",
+      "config_default": true,
+      "rule": "regions_unexplored:overworld_custom_dirts"
+    },
+    {
+      "target": "minecraft:overworld",
+      "position": "after_bedrock",
+      "priority": 100,
+      "config_key": "regionsunexplored.custom_dirts",
+      "config_default": true,
+      "invert": true,
+      "rule": "regions_unexplored:overworld_vanilla_dirts"
+    },
+    {
+      "target": "minecraft:nether",
+      "position": "after_bedrock",
+      "priority": 100,
+      "rule": "regions_unexplored:nether"
+    }
+  ]
+}

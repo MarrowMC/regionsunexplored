@@ -171,6 +171,9 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/icy_heights",
+      "regions_unexplored:tree/fallen/pine_on_snow",
+      "regions_unexplored:rock/group/icy_heights",
       "regions_unexplored:patch/snowy_flowers",
       "regions_unexplored:patch/frozen_grass"
     ],

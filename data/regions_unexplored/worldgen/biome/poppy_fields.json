@@ -200,6 +200,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/poppy_fields",
+      "regions_unexplored:patch/poppies",
       "regions_unexplored:patch/short_grass"
     ],
     [

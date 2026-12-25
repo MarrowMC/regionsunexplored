@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 9,
+  "params": "r:kapok_log|r:kapok_leaves|r:kapok_branch|14|5|1"
+}

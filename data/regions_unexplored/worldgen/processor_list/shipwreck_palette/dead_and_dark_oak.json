@@ -1,0 +1,24 @@
+{
+  "processors": [
+    {
+      "processor_type": "marrow:biome_block_swap",
+      "biomes": [
+        "regions_unexplored:gravel_beach"
+      ],
+      "replacements": {
+        "minecraft:oak_door": "regions_unexplored:dead_door",
+        "minecraft:oak_fence": "regions_unexplored:dead_fence",
+        "minecraft:oak_log": "regions_unexplored:dead_log",
+        "minecraft:oak_planks": "regions_unexplored:dead_planks",
+        "minecraft:oak_slab": "regions_unexplored:dead_slab",
+        "minecraft:oak_stairs": "regions_unexplored:dead_stairs",
+        "minecraft:oak_trapdoor": "regions_unexplored:dead_trapdoor",
+        "minecraft:spruce_fence": "minecraft:dark_oak_fence",
+        "minecraft:spruce_planks": "minecraft:dark_oak_planks",
+        "minecraft:spruce_slab": "minecraft:dark_oak_slab",
+        "minecraft:spruce_stairs": "minecraft:dark_oak_stairs"
+      },
+      "preserve_properties": true
+    }
+  ]
+}

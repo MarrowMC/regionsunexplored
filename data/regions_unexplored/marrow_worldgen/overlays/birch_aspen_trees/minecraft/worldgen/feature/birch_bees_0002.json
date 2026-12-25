@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 8,
+  "params": "m:birch_log|m:birch_leaves|r:birch_branch|8|4"
+}

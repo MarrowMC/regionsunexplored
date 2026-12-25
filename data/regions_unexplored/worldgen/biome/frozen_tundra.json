@@ -115,7 +115,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "regions_unexplored:rock/group/tundra"
     ],
     [
       "minecraft:monster_room",
@@ -166,6 +167,9 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/tundra",
+      "regions_unexplored:tree/group/tundra_bushes",
+      "regions_unexplored:patch/flowers/tundra",
       "regions_unexplored:patch/fern_sparse",
       "regions_unexplored:patch/short_grass_dense"
     ],

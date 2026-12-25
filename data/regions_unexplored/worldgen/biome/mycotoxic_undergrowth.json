@@ -20,6 +20,14 @@
         "sound": "minecraft:music.nether.warped_forest"
       }
     },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "regions_unexplored:mycotoxic_spore"
+        },
+        "probability": 0.01
+      }
+    ],
     "minecraft:visual/fog_color": "#a38b24",
     "minecraft:visual/sky_color": "#a38b24",
     "minecraft:visual/water_fog_color": "#a38b24",
@@ -87,6 +95,7 @@
       "minecraft:ore_quartz_nether",
       "minecraft:ore_ancient_debris_large",
       "minecraft:ore_debris_small",
+      "regions_unexplored:nether/tree/mycotoxic_undergrowth",
       "regions_unexplored:nether/patch/mycotoxic_mushrooms",
       "regions_unexplored:nether/patch/mycotoxic_grass",
       "regions_unexplored:nether/patch/mycotoxic_daisy",

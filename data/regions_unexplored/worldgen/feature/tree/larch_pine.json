@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 2,
+  "params": "r:larch_log|r:larch_leaves|r:larch_branch|8|4|0|0"
+}

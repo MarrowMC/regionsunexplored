@@ -178,6 +178,7 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/orchard",
       "regions_unexplored:shrub/group/orchard",
       "regions_unexplored:single/tassel_sparse",
       "regions_unexplored:patch/short_grass_sparse"

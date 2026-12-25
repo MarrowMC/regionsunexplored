@@ -174,7 +174,8 @@
       "regions_unexplored:patch/bladed_grass",
       "regions_unexplored:single/corpse_flower",
       "regions_unexplored:single/duskmelon",
-      "regions_unexplored:single/dusktrap"
+      "regions_unexplored:single/dusktrap",
+      "regions_unexplored:patch/dropleaf"
     ],
     [
       "minecraft:freeze_top_layer"

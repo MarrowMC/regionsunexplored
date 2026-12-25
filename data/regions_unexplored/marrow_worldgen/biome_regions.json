@@ -1,0 +1,1465 @@
+{
+  "cell_size": 512,
+  "regions": [
+    {
+      "id": "regions_unexplored:rivers",
+      "dimension": "minecraft:overworld",
+      "weight": 60,
+      "targets": [
+        "minecraft:river"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_rivers",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:swamps",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_swamps",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:plains",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:plains"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_plains",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:forests",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:forest"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_forests",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:boreal_taigas",
+      "dimension": "minecraft:overworld",
+      "weight": 75,
+      "targets": [
+        "minecraft:taiga",
+        "minecraft:old_growth_pine_taiga",
+        "minecraft:old_growth_spruce_taiga",
+        "minecraft:snowy_taiga"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_boreal_taigas",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:pine_and_redwood_taigas",
+      "dimension": "minecraft:overworld",
+      "weight": 75,
+      "targets": [
+        "minecraft:taiga",
+        "minecraft:old_growth_pine_taiga",
+        "minecraft:old_growth_spruce_taiga",
+        "minecraft:snowy_taiga"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_pine_and_redwood_taigas",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:jungles",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:jungle",
+        "minecraft:sparse_jungle"
+      ],
+      "config_weight_key": "regionsunexplored.group_w_jungles",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:alpha_grove",
+      "dimension": "minecraft:overworld",
+      "weight": 20,
+      "targets": [
+        "minecraft:mushroom_fields"
+      ],
+      "config_key": "regionsunexplored.biome_alpha_grove",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_alpha_grove",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:ashen_woodland",
+      "dimension": "minecraft:overworld",
+      "weight": 20,
+      "targets": [
+        "minecraft:mushroom_fields"
+      ],
+      "config_key": "regionsunexplored.biome_ashen_woodland",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_ashen_woodland",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:tropics",
+      "dimension": "minecraft:overworld",
+      "weight": 20,
+      "targets": [
+        "minecraft:mushroom_fields"
+      ],
+      "config_key": "regionsunexplored.biome_tropics",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_tropics",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:hyacinth_deeps",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:deep_frozen_ocean"
+      ],
+      "config_key": "regionsunexplored.biome_hyacinth_deeps",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_hyacinth_deeps",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:rocky_reef",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:warm_ocean"
+      ],
+      "config_key": "regionsunexplored.biome_rocky_reef",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_rocky_reef",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:grassy_beach",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:beach"
+      ],
+      "config_key": "regionsunexplored.biome_grassy_beach",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_grassy_beach",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:gravel_beach",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:beach"
+      ],
+      "config_key": "regionsunexplored.biome_gravel_beach",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_gravel_beach",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:marsh",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "config_key": "regionsunexplored.biome_marsh",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_marsh",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:tundra",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:snowy_plains"
+      ],
+      "config_key": "regionsunexplored.biome_tundra",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_tundra",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:orchard",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:sunflower_plains",
+        "minecraft:flower_forest"
+      ],
+      "config_key": "regionsunexplored.biome_orchard",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_orchard",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:flower_fields",
+      "dimension": "minecraft:overworld",
+      "weight": 30,
+      "targets": [
+        "minecraft:sunflower_plains",
+        "minecraft:flower_forest"
+      ],
+      "config_key": "regionsunexplored.biome_flower_fields",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_flower_fields",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:poppy_fields",
+      "dimension": "minecraft:overworld",
+      "weight": 70,
+      "targets": [
+        "minecraft:sunflower_plains",
+        "minecraft:flower_forest"
+      ],
+      "config_key": "regionsunexplored.biome_poppy_fields",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_poppy_fields",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:highland_fields",
+      "dimension": "minecraft:overworld",
+      "weight": 70,
+      "targets": [
+        "minecraft:meadow"
+      ],
+      "config_key": "regionsunexplored.biome_highland_fields",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_highland_fields",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:wisteria_grove",
+      "dimension": "minecraft:overworld",
+      "weight": 30,
+      "targets": [
+        "minecraft:meadow"
+      ],
+      "config_key": "regionsunexplored.biome_wisteria_grove",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_wisteria_grove",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:magnolia_woodland",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:cherry_grove"
+      ],
+      "config_key": "regionsunexplored.biome_magnolia_woodland",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_magnolia_woodland",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:autumnal_maple_forest",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:birch_forest"
+      ],
+      "config_key": "regionsunexplored.biome_autumnal_maple_forest",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_autumnal_maple_forest",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:silver_birch_forest",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:old_growth_birch_forest"
+      ],
+      "config_key": "regionsunexplored.biome_silver_birch_forest",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_silver_birch_forest",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:blackwood_taiga",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:dark_forest"
+      ],
+      "config_key": "regionsunexplored.biome_blackwood_taiga",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_blackwood_taiga",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:pine_slopes",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:grove"
+      ],
+      "config_key": "regionsunexplored.biome_pine_slopes",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_pine_slopes",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:dry_bushland",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau"
+      ],
+      "config_key": "regionsunexplored.biome_dry_bushland",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_dry_bushland",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:prairie",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau"
+      ],
+      "config_key": "regionsunexplored.biome_prairie",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_prairie",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:joshua_desert",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:desert"
+      ],
+      "config_key": "regionsunexplored.biome_joshua_desert",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_joshua_desert",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:saguaro_desert",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:desert"
+      ],
+      "config_key": "regionsunexplored.biome_saguaro_desert",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_saguaro_desert",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:bamboo_forest",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:bamboo_jungle"
+      ],
+      "config_key": "regionsunexplored.biome_bamboo_forest",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_bamboo_forest",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:windswept_maple_forest",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:windswept_forest"
+      ],
+      "config_key": "regionsunexplored.biome_windswept_maple_forest",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_windswept_maple_forest",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:towering_cliffs",
+      "dimension": "minecraft:overworld",
+      "weight": 100,
+      "targets": [
+        "minecraft:windswept_savanna"
+      ],
+      "config_key": "regionsunexplored.biome_towering_cliffs",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_towering_cliffs",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:eucalyptus_forest",
+      "dimension": "minecraft:overworld",
+      "weight": 50,
+      "targets": [
+        "minecraft:wooded_badlands"
+      ],
+      "config_key": "regionsunexplored.biome_eucalyptus_forest",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_eucalyptus_forest",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:mycotoxic_undergrowth",
+      "dimension": "minecraft:the_nether",
+      "weight": 60,
+      "targets": [
+        "minecraft:nether_wastes"
+      ],
+      "config_key": "regionsunexplored.biome_mycotoxic_undergrowth",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_mycotoxic_undergrowth",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:glistering_meadow",
+      "dimension": "minecraft:the_nether",
+      "weight": 60,
+      "targets": [
+        "minecraft:soul_sand_valley"
+      ],
+      "config_key": "regionsunexplored.biome_glistering_meadow",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_glistering_meadow",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:blackstone_basin",
+      "dimension": "minecraft:the_nether",
+      "weight": 60,
+      "targets": [
+        "minecraft:crimson_forest"
+      ],
+      "config_key": "regionsunexplored.biome_blackstone_basin",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_blackstone_basin",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    },
+    {
+      "id": "regions_unexplored:infernal_holt",
+      "dimension": "minecraft:the_nether",
+      "weight": 60,
+      "targets": [
+        "minecraft:basalt_deltas"
+      ],
+      "config_key": "regionsunexplored.biome_infernal_holt",
+      "config_default": true,
+      "config_weight_key": "regionsunexplored.biome_w_infernal_holt",
+      "config_multiplier_key": "regionsunexplored.weight_mult_pct",
+      "config_multiplier_scale": 0.01
+    }
+  ],
+  "replacements": [
+    {
+      "biome": "regions_unexplored:alpha_grove",
+      "region": "regions_unexplored:alpha_grove",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:mushroom_fields"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_alpha_grove",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:ashen_woodland",
+      "region": "regions_unexplored:ashen_woodland",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:mushroom_fields"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_ashen_woodland",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:tropics",
+      "region": "regions_unexplored:tropics",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:mushroom_fields"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_tropics",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:hyacinth_deeps",
+      "region": "regions_unexplored:hyacinth_deeps",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:deep_frozen_ocean"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_hyacinth_deeps",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:rocky_reef",
+      "region": "regions_unexplored:rocky_reef",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:warm_ocean"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_rocky_reef",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:grassy_beach",
+      "region": "regions_unexplored:grassy_beach",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:beach"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_grassy_beach",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:gravel_beach",
+      "region": "regions_unexplored:gravel_beach",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:beach"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_gravel_beach",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:cold_river",
+      "region": "regions_unexplored:rivers",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:river"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_cold_river",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -2,
+          -0.1
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:muddy_river",
+      "region": "regions_unexplored:rivers",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:river"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_muddy_river",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.1,
+          0.55
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:tropical_river",
+      "region": "regions_unexplored:rivers",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:river"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_tropical_river",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          0.55,
+          2
+        ],
+        "humidity": [
+          0.3,
+          2
+        ],
+        "erosion": [
+          0.15,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:fen",
+      "region": "regions_unexplored:swamps",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_fen",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.45,
+          -0.1
+        ],
+        "humidity": [
+          -0.35,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:fungal_fen",
+      "region": "regions_unexplored:swamps",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_fungal_fen",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.45,
+          -0.1
+        ],
+        "humidity": [
+          -2,
+          -0.35
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:bayou",
+      "region": "regions_unexplored:swamps",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_bayou",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.1,
+          0.2
+        ],
+        "humidity": [
+          -2,
+          0.3
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:old_growth_bayou",
+      "region": "regions_unexplored:swamps",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_old_growth_bayou",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.1,
+          0.2
+        ],
+        "humidity": [
+          0.3,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:marsh",
+      "region": "regions_unexplored:marsh",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:swamp"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_marsh",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:tundra",
+      "region": "regions_unexplored:tundra",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:snowy_plains"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_tundra",
+      "config_default": true,
+      "climate": {
+        "humidity": [
+          -2,
+          -0.1
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:orchard",
+      "region": "regions_unexplored:orchard",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:sunflower_plains",
+        "minecraft:flower_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_orchard",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:flower_fields",
+      "region": "regions_unexplored:flower_fields",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:sunflower_plains",
+        "minecraft:flower_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_flower_fields",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:poppy_fields",
+      "region": "regions_unexplored:poppy_fields",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:sunflower_plains",
+        "minecraft:flower_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_poppy_fields",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:shrubland",
+      "region": "regions_unexplored:plains",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:plains"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_shrubland",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -2,
+          -0.1
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:clover_plains",
+      "region": "regions_unexplored:plains",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:plains"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_clover_plains",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.1,
+          0.2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:grassland",
+      "region": "regions_unexplored:plains",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:plains"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_grassland",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          0.2,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:highland_fields",
+      "region": "regions_unexplored:highland_fields",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:meadow"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_highland_fields",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:wisteria_grove",
+      "region": "regions_unexplored:wisteria_grove",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:meadow"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_wisteria_grove",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:magnolia_woodland",
+      "region": "regions_unexplored:magnolia_woodland",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:cherry_grove"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_magnolia_woodland",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:willow_forest",
+      "region": "regions_unexplored:forests",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_willow_forest",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -2,
+          -0.1
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:maple_forest",
+      "region": "regions_unexplored:forests",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_maple_forest",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.1,
+          0.2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:old_growth_forest",
+      "region": "regions_unexplored:forests",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_old_growth_forest",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          0.2,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:autumnal_maple_forest",
+      "region": "regions_unexplored:autumnal_maple_forest",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:birch_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_autumnal_maple_forest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:silver_birch_forest",
+      "region": "regions_unexplored:silver_birch_forest",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:old_growth_birch_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_silver_birch_forest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:blackwood_taiga",
+      "region": "regions_unexplored:blackwood_taiga",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:dark_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_blackwood_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:pine_taiga",
+      "region": "regions_unexplored:pine_and_redwood_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_pine_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:frozen_pine_taiga",
+      "region": "regions_unexplored:pine_and_redwood_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:snowy_taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_frozen_pine_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:redwoods",
+      "region": "regions_unexplored:pine_and_redwood_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:old_growth_spruce_taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_redwoods",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:sparse_redwoods",
+      "region": "regions_unexplored:pine_and_redwood_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:old_growth_pine_taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_sparse_redwoods",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:boreal_taiga",
+      "region": "regions_unexplored:boreal_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_boreal_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:cold_boreal_taiga",
+      "region": "regions_unexplored:boreal_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:snowy_taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_cold_boreal_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:old_growth_boreal_taiga",
+      "region": "regions_unexplored:boreal_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:old_growth_spruce_taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_old_growth_boreal_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:old_growth_golden_boreal_taiga",
+      "region": "regions_unexplored:boreal_taigas",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:old_growth_pine_taiga"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_old_growth_golden_boreal_taiga",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:pine_slopes",
+      "region": "regions_unexplored:pine_slopes",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:grove"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_pine_slopes",
+      "config_default": true,
+      "climate": {
+        "temperature": [
+          -0.45,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:dry_bushland",
+      "region": "regions_unexplored:dry_bushland",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_dry_bushland",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:prairie",
+      "region": "regions_unexplored:prairie",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_prairie",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:joshua_desert",
+      "region": "regions_unexplored:joshua_desert",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:desert"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_joshua_desert",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:saguaro_desert",
+      "region": "regions_unexplored:saguaro_desert",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:desert"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_saguaro_desert",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:rainforest",
+      "region": "regions_unexplored:jungles",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:jungle"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_rainforest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:sparse_rainforest",
+      "region": "regions_unexplored:jungles",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:sparse_jungle"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_sparse_rainforest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:bamboo_forest",
+      "region": "regions_unexplored:bamboo_forest",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:bamboo_jungle"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_bamboo_forest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:windswept_maple_forest",
+      "region": "regions_unexplored:windswept_maple_forest",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:windswept_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_windswept_maple_forest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:towering_cliffs",
+      "region": "regions_unexplored:towering_cliffs",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:windswept_savanna"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_towering_cliffs",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:eucalyptus_forest",
+      "region": "regions_unexplored:eucalyptus_forest",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:wooded_badlands"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_eucalyptus_forest",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:mycotoxic_undergrowth",
+      "region": "regions_unexplored:mycotoxic_undergrowth",
+      "dimension": "minecraft:the_nether",
+      "targets": [
+        "minecraft:nether_wastes"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_mycotoxic_undergrowth",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:glistering_meadow",
+      "region": "regions_unexplored:glistering_meadow",
+      "dimension": "minecraft:the_nether",
+      "targets": [
+        "minecraft:soul_sand_valley"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_glistering_meadow",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:blackstone_basin",
+      "region": "regions_unexplored:blackstone_basin",
+      "dimension": "minecraft:the_nether",
+      "targets": [
+        "minecraft:crimson_forest"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_blackstone_basin",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:infernal_holt",
+      "region": "regions_unexplored:infernal_holt",
+      "dimension": "minecraft:the_nether",
+      "targets": [
+        "minecraft:basalt_deltas"
+      ],
+      "weight": 100,
+      "config_key": "regionsunexplored.biome_infernal_holt",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:ancient_delta",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:dripstone_caves"
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 120,
+      "config_key": "regionsunexplored.biome_ancient_delta",
+      "config_default": true,
+      "climate": {
+        "humidity": [
+          -2,
+          -0.4
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:bioshroom_caves",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:lush_caves"
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 120,
+      "config_key": "regionsunexplored.biome_bioshroom_caves",
+      "config_default": true,
+      "climate": {
+        "erosion": [
+          0.3,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:prismachasm",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "*"
+      ],
+      "depth": [
+        0.2,
+        2
+      ],
+      "climate": {
+        "weirdness": [
+          0,
+          2
+        ]
+      },
+      "cell_size": 500,
+      "jitter": 0.75,
+      "warp": 0.35,
+      "salt": 1370549,
+      "cell_range": [
+        0,
+        0.1
+      ],
+      "priority": 200,
+      "config_key": "regionsunexplored.biome_prismachasm",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:redstone_caves",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "*"
+      ],
+      "depth": [
+        0.2,
+        2
+      ],
+      "climate": {
+        "weirdness": [
+          -2,
+          0
+        ]
+      },
+      "cell_size": 500,
+      "jitter": 0.75,
+      "warp": 0.35,
+      "salt": 1370549,
+      "cell_range": [
+        0,
+        0.1
+      ],
+      "priority": 200,
+      "config_key": "regionsunexplored.biome_redstone_caves",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:inferno",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "*"
+      ],
+      "depth": [
+        0.2,
+        2
+      ],
+      "y_range": [
+        -64,
+        -1
+      ],
+      "cell_size": 500,
+      "jitter": 0.75,
+      "warp": 0.35,
+      "salt": 1370549,
+      "cell_range": [
+        0.9,
+        1
+      ],
+      "priority": 210,
+      "config_key": "regionsunexplored.biome_inferno",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:chalk_cliffs",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "*"
+      ],
+      "climate": {
+        "continentalness": [
+          -0.19,
+          -0.11
+        ],
+        "erosion": [
+          -2,
+          -0.6
+        ],
+        "temperature": [
+          -0.1,
+          0.2
+        ]
+      },
+      "depth": [
+        -0.2,
+        0.2
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 150,
+      "config_key": "regionsunexplored.biome_chalk_cliffs",
+      "config_default": true
+    },
+    {
+      "biome": "regions_unexplored:outback",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:desert"
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 120,
+      "config_key": "regionsunexplored.biome_outback",
+      "config_default": true,
+      "climate": {
+        "erosion": [
+          -2,
+          0.15
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:spires",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:frozen_river",
+        "minecraft:ice_spikes",
+        "minecraft:snowy_plains",
+        "minecraft:snowy_taiga",
+        "minecraft:taiga"
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 120,
+      "config_key": "regionsunexplored.biome_spires",
+      "config_default": true,
+      "climate": {
+        "erosion": [
+          0.6,
+          2
+        ],
+        "temperature": [
+          -2,
+          -0.45
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:icy_heights",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:ice_spikes",
+        "minecraft:snowy_plains",
+        "minecraft:snowy_taiga"
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 120,
+      "config_key": "regionsunexplored.biome_icy_heights",
+      "config_default": true,
+      "climate": {
+        "erosion": [
+          0.45,
+          0.55
+        ],
+        "continentalness": [
+          -2,
+          0.03
+        ],
+        "weirdness": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "biome": "regions_unexplored:baobab_savanna",
+      "dimension": "minecraft:overworld",
+      "targets": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau"
+      ],
+      "cell_range": [
+        0,
+        1
+      ],
+      "priority": 120,
+      "config_key": "regionsunexplored.biome_baobab_savanna",
+      "config_default": true,
+      "climate": {
+        "humidity": [
+          -2,
+          -0.35
+        ]
+      }
+    }
+  ]
+}

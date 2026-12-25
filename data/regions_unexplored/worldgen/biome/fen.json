@@ -126,7 +126,9 @@
     "water_color": "#4e8bb3"
   },
   "features": [
-    [],
+    [
+      "regions_unexplored:special/water_edge"
+    ],
     [
       "minecraft:lake_lava_underground",
       "minecraft:lake_lava_surface"
@@ -189,7 +191,11 @@
       "minecraft:patch_firefly_bush_swamp",
       "minecraft:patch_firefly_bush_near_water_swamp",
       "minecraft:seagrass_swamp",
+      "regions_unexplored:tree/group/fen",
+      "regions_unexplored:tree/fallen/oak_dense",
       "regions_unexplored:shrub/group/fen",
+      "regions_unexplored:patch/duckweed",
+      "regions_unexplored:patch/cattail_dense",
       "regions_unexplored:patch/fern_dense",
       "regions_unexplored:patch/short_grass_dense"
     ],

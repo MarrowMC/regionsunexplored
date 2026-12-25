@@ -40,6 +40,19 @@ test "MCNT round-trip and exact 830 block / 726 item counts" {
     assert RU_SIGN_BLOCK_COUNT == 88u32
     assert RU_WOOD_SET_COUNT == 25u32
     assert RU_POTTED_COUNT == 87u32
+    assert RU_ENTITY_COUNT == 33u32
+    assert view.block_tint_count() == 38u32
+    assert view.block_tint_proc_count() == 11u32
+    assert view.block_anim_particle_count() == 29u32
+    let fp_count: u32 = 0u32
+    let fpi: u32 = 0u32
+    while fpi < RU_BLOCK_COUNT {
+        if view.block_base(raw.view_of(), fpi) is .Some(bb) {
+            if bb.kind == content.BLOCK_BASE_FLOWER_POT { fp_count += 1u32 }
+        }
+        fpi += 1u32
+    }
+    assert fp_count == 87u32
     assert view.block_extras_count() > 400u32
 
     let clot: Vec<u8> = build_regionsunexplored_mcnt_clot()
@@ -319,4 +332,47 @@ test "SimHost config screen open/reload clears ghost screen and rejects non-op r
         on_net_s2c()
         on_shutdown()
     }
+}
+
+test "All 39 saplings and bioshrooms map to registered worldgen/feature IDs" {
+    let cat: RuCatalog = build_catalog()
+    let rng: u64 = 42u64
+    let i: u64 = 0u64
+    while i < cat.saplings.len() {
+        let fid: str = sapling_feature_id(cat.saplings[i].id, false, mut rng)
+        assert fid.starts_with("regions_unexplored:")
+        i += 1u64
+    }
+    assert sapling_feature_id("redwood_sapling", true, mut rng) == "regions_unexplored:tree/redwood_large"
+    assert sapling_feature_id("baobab_sapling", true, mut rng) == "regions_unexplored:tree/ultra_baobab"
+    assert expand_short_id("r:maple_log") == "regions_unexplored:maple_log"
+    assert expand_short_id("m:oak_log") == "minecraft:oak_log"
+}
+
+test "SimHost on_feature_place ignores foreign feature hashes and accepts RU dispatch" {
+    let sim = marrow.sim_new()
+    defer marrow.sim_close(move sim)
+    marrow.sim_register_feature(sim, full_hash("regions_unexplored:tree/red_maple"), true)
+    provide { marrow.SimHost(sim) } {
+        reset_live_state()
+        on_init()
+        let foreign: marrow.FeaturePlaceEvent = marrow.FeaturePlaceEvent {
+            feature_hash: full_hash("othermod:feature"),
+            dim: 0i32, origin_x: 0i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 99u64, min_y: -64i32, max_y: 319i32, variant: 14i32,
+            flags: 0u32, params_hash: 0u64, params_len: 0u16, params_bytes: [0u8; 128],
+        }
+        on_feature_place(foreign)
+        let own: marrow.FeaturePlaceEvent = marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 0i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 99u64, min_y: -64i32, max_y: 319i32, variant: 14i32,
+            flags: 0u32, params_hash: 0u64, params_len: 0u16, params_bytes: [0u8; 128],
+        }
+        on_feature_place(own)
+        assert marrow.WorldWrite.place_feature(0i32, 4i32, 64i32, 4i32, full_hash("regions_unexplored:tree/red_maple"))
+        on_shutdown()
+    }
+    let placed = marrow.sim_take_placed_features(sim)
+    assert placed.len() == 1u64
 }

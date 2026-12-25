@@ -159,6 +159,8 @@
     ],
     [
       "minecraft:glow_lichen",
+      "regions_unexplored:tree/group/mountains",
+      "regions_unexplored:tree/fallen/pine_on_dirt",
       "regions_unexplored:shrub/group/mountains",
       "regions_unexplored:patch/fern",
       "regions_unexplored:patch/short_grass"

@@ -171,6 +171,8 @@
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
       "minecraft:patch_berry_common",
+      "regions_unexplored:tree/group/frozen_pine_taiga",
+      "regions_unexplored:tree/fallen/pine_on_dirt",
       "regions_unexplored:shrub/group/frozen_pine_taiga",
       "regions_unexplored:patch/snowy_flowers",
       "regions_unexplored:patch/frozen_grass"

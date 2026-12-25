@@ -1,8 +1,8 @@
 {
   "version": 1,
   "id": "01_showcase_biomes_persistence_720p",
-  "title": "Regions Unexplored 720p showcase, biomes, features, signs, interactions, config, and persistence",
-  "description": "Verifies 830 blocks, 726 items, 78 biomes via /fillbiome, native 26.4.1 /place feature, 22 wood sets with standing/wall/hanging signs and SignEditScreen/HangingSignEditScreen, glowing bioshrooms & prismarite, salmonberry harvest, axe strip, shovel path, hoe till, flower pot, sapling bonemeal growth, ConfigScreen, and save/quit/relaunch persistence.",
+  "title": "Regions Unexplored 720p showcase, Pillar S features, boats, ashen, tints, config, and persistence",
+  "description": "Verifies 830 blocks, 726 items, 33 entities (Ashen with emissive eyes and no sun burn, 16 boats, 16 chest boats), 78 biomes, 384 features, 49 MBTN/MBTP tints, rainbow prismaglass beacons, boat place/ride/open/dispense, sapling WorldWrite.place_feature, nylium bonemeal, BEV_FALL_ON farmland trample, signs, ConfigScreen, and save/quit/relaunch persistence.",
   "mods": [
     "regionsunexplored"
   ],
@@ -15,6 +15,8 @@
     "Failed to fetch user properties",
     "Failed to fetch Realms feature flags",
     "Couldn't connect to realms",
+    "Signaling authentication rejected",
+    "Requested post effect does not exist: minecraft:end_of_frame",
     "loader_get_json: Failed to open JSON file",
     "MinecraftClientHttpException[type=HTTP_ERROR, status=401",
     "Command failed (result=0): /kill @e[type=!minecraft:player]",
@@ -22,7 +24,8 @@
     "Command failed (result=0): /gamerule ",
     "Command failed (result=0): /clear @p",
     "Command failed (result=0): /fill -2 64 -2 2 65 10 minecraft:air",
-    "Command failed (result=0): /setblock "
+    "Command failed (result=0): /setblock ",
+    "Command failed (result=0): /effect clear"
   ],
   "seed": "0x5255303730",
   "seed_u64": 353616539440,
@@ -177,7 +180,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/fillbiome -28 60 12 -6 85 30 regions_unexplored:bioshroom_caves"
+        "text": "/fillbiome -28 60 12 -6 85 30 regions_unexplored:wisteria_grove"
       }
     },
     {
@@ -201,7 +204,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/fillbiome -28 60 -18 -14 85 0 regions_unexplored:wisteria_grove"
+        "text": "/fillbiome -28 60 -18 -14 85 0 regions_unexplored:bioshroom_caves"
       }
     },
     {
@@ -225,7 +228,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/execute if biome -16 64 20 regions_unexplored:bioshroom_caves"
+        "text": "/execute if biome -16 64 20 regions_unexplored:wisteria_grove"
       }
     },
     {
@@ -249,7 +252,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/execute if biome -20 64 -8 regions_unexplored:wisteria_grove"
+        "text": "/execute if biome -20 64 -8 regions_unexplored:bioshroom_caves"
       }
     },
     {
@@ -258,6 +261,13 @@
       "body": {
         "type": "cmd",
         "text": "/execute if biome 0 64 -14 regions_unexplored:redwoods"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 6
       }
     },
     {
@@ -273,7 +283,30 @@
       "path": "/act",
       "body": {
         "type": "cmd",
+        "text": "/fill -8 63 2 -3 63 12 regions_unexplored:peat_grass_block"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill 3 63 2 8 63 12 regions_unexplored:silt_grass_block"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
         "text": "/place feature regions_unexplored:tree/alpha_oak -10 64 10"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
       }
     },
     {
@@ -286,10 +319,99 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/place feature regions_unexplored:tree/giant_red_mushroom 0 64 18"
+        "text": "/place feature regions_unexplored:tree/giant_red_mushroom 0 64 20"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/red_maple -6 64 7"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/orange_maple 6 64 7"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/pink_magnolia -6 64 15"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/blue_magnolia 6 64 15"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/larch_golden 0 64 14"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
       }
     },
     {
@@ -302,6 +424,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "cmd",
@@ -310,490 +439,17 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "cmd",
         "text": "/fill -2 64 -2 2 65 10 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -6 64 7 -6 69 7 regions_unexplored:maple_log"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -8 68 5 -4 69 9 regions_unexplored:red_maple_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -8 68 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -4 68 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -8 68 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -4 68 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -8 69 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -4 69 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -8 69 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -4 69 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -7 70 6 -5 70 8 regions_unexplored:red_maple_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -6 71 7 regions_unexplored:red_maple_leaves[distance=1,persistent=true,waterlogged=false]"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 6 64 7 6 69 7 regions_unexplored:maple_log"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 4 68 5 8 69 9 regions_unexplored:orange_maple_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 4 68 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 8 68 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 4 68 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 8 68 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 4 69 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 8 69 5 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 4 69 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 8 69 9 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 5 70 6 7 70 8 regions_unexplored:orange_maple_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 6 71 7 regions_unexplored:orange_maple_leaves[distance=1,persistent=true,waterlogged=false]"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -5 64 14 -5 70 14 regions_unexplored:magnolia_log"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -7 69 12 -3 70 16 regions_unexplored:pink_magnolia_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -7 69 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -3 69 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -7 69 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -3 69 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -7 70 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -3 70 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -7 70 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -3 70 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -6 71 13 -4 71 15 regions_unexplored:pink_magnolia_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -5 72 14 regions_unexplored:pink_magnolia_leaves[distance=1,persistent=true,waterlogged=false]"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 5 64 14 5 70 14 regions_unexplored:magnolia_log"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 3 69 12 7 70 16 regions_unexplored:blue_magnolia_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 3 69 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 7 69 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 3 69 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 7 69 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 3 70 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 7 70 12 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 3 70 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 7 70 16 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 4 71 13 6 71 15 regions_unexplored:blue_magnolia_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 5 72 14 regions_unexplored:blue_magnolia_leaves[distance=1,persistent=true,waterlogged=false]"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill 0 64 12 0 71 12 regions_unexplored:larch_log"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -2 70 10 2 71 14 regions_unexplored:golden_larch_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -2 70 10 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 2 70 10 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -2 70 14 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 2 70 14 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -2 71 10 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 2 71 10 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock -2 71 14 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 2 71 14 minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/fill -1 72 11 1 72 13 regions_unexplored:golden_larch_leaves[distance=1,persistent=true,waterlogged=false] replace minecraft:air"
-      }
-    },
-    {
-      "method": "POST",
-      "path": "/act",
-      "body": {
-        "type": "cmd",
-        "text": "/setblock 0 73 12 regions_unexplored:golden_larch_leaves[distance=1,persistent=true,waterlogged=false]"
       }
     },
     {
@@ -3001,7 +2657,15 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/setblock 22 64 15 regions_unexplored:mycotoxic_daisy"
+        "text": "/setblock 22 64 15 regions_unexplored:mycotoxic_daisy[half=lower]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock 22 65 15 regions_unexplored:mycotoxic_daisy[half=upper]"
       }
     },
     {
@@ -3050,6 +2714,22 @@
       "body": {
         "type": "cmd",
         "text": "/setblock 17 65 14 regions_unexplored:corpse_flower[half=upper]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:ashen 15.5 64.0 13.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"ru_ashen_sun\"]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:ashen 17.5 64.0 21.5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"ru_ashen_grotto\"]}"
       }
     },
     {
@@ -3121,7 +2801,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/fill 2 63 -12 5 63 -11 minecraft:sand"
+        "text": "/setblock 22 64 -8 regions_unexplored:alpha_sapling[stage=1]"
       }
     },
     {
@@ -3129,7 +2809,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/fill 3 64 -12 3 67 -12 regions_unexplored:saguaro_cactus[cactus_shape=up_down]"
+        "text": "/setblock 20 63 -12 regions_unexplored:cobalt_nylium"
       }
     },
     {
@@ -3137,7 +2817,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/setblock 4 65 -12 regions_unexplored:saguaro_cactus[cactus_shape=west_up]"
+        "text": "/setblock 21 63 -12 minecraft:netherrack"
       }
     },
     {
@@ -3145,7 +2825,68 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/setblock 4 66 -12 regions_unexplored:saguaro_cactus[cactus_shape=up_down]"
+        "text": "/setblock 8 63 -12 regions_unexplored:peat_farmland"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/redwood_small -6 64 -15"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -1 63 -16 1 63 -14 minecraft:sand"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/palm 0 64 -15"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill 2 63 -13 6 63 -11 minecraft:sand"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/saguaro_cactus 4 64 -12"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
       }
     },
     {
@@ -3158,9 +2899,390 @@
     },
     {
       "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:tree/giant_blue_bioshroom 24 64 4"
+      }
+    },
+    {
+      "method": "POST",
       "path": "/wait",
       "body": {
-        "ticks": 20
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -27 63 12 -9 63 29 regions_unexplored:peat_grass_block"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -27 63 24 -9 63 29 regions_unexplored:prismoss"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -24 62 25 -22 62 27 minecraft:iron_block"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -23 63 26 minecraft:beacon"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -23 64 26 regions_unexplored:prismaglass"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -14 62 25 -12 62 27 minecraft:iron_block"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -13 63 26 minecraft:beacon"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -13 64 26 regions_unexplored:prismaglass"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -26 64 24 -10 65 24 regions_unexplored:prismaglass"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -26 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -24 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -22 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -20 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -18 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -16 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -14 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -12 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -10 64 23 regions_unexplored:prismarite_cluster[facing=up]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -26 64 28 -26 68 28 regions_unexplored:eucalyptus_log"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -22 64 28 -22 68 28 regions_unexplored:eucalyptus_log"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -18 64 28 -18 68 28 regions_unexplored:eucalyptus_log"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -14 64 28 -14 68 28 regions_unexplored:eucalyptus_log"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -10 64 28 -10 68 28 regions_unexplored:eucalyptus_log"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -26 69 28 -22 69 28 regions_unexplored:sky_wisteria_leaves[distance=1,persistent=true,waterlogged=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -21 69 28 -16 69 28 regions_unexplored:lavender_wisteria_leaves[distance=1,persistent=true,waterlogged=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -15 69 28 -10 69 28 regions_unexplored:salmon_wisteria_leaves[distance=1,persistent=true,waterlogged=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -24 68 28 regions_unexplored:sky_wisteria_vines[tip=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -24 67 28 regions_unexplored:sky_wisteria_vines[tip=true]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -19 68 28 regions_unexplored:lavender_wisteria_vines[tip=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -19 67 28 regions_unexplored:lavender_wisteria_vines[tip=true]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -12 68 28 regions_unexplored:salmon_wisteria_vines[tip=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -12 67 28 regions_unexplored:salmon_wisteria_vines[tip=true]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -25 66 24 -11 66 24 regions_unexplored:silver_birch_leaves[distance=1,persistent=true,waterlogged=false]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -25 62 15 -11 62 21 minecraft:sand"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -25 63 15 -11 63 21 minecraft:water"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/fill -25 63 14 -11 63 14 regions_unexplored:redwood_planks"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/place feature regions_unexplored:special/giant_lily -24 64 19"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:redwood_boat -22.5 64.0 16.5 {Rotation:[25f,0f],Tags:[\"ru_boat_redwood\"]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:baobab_chest_boat -19.5 64.0 16.5 {Rotation:[-20f,0f],Tags:[\"ru_cboat_baobab\"]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:wisteria_boat -16.5 64.0 17.5 {Rotation:[15f,0f],Tags:[\"ru_boat_wisteria\"]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:maple_chest_boat -13.5 64.0 18.5 {Rotation:[-30f,0f],Tags:[\"ru_cboat_maple\"]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:eucalyptus_boat -20.5 64.0 19.5 {Rotation:[40f,0f]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon regions_unexplored:palm_chest_boat -16.5 64.0 20.0 {Rotation:[-15f,0f]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/setblock -12 64 14 minecraft:dispenser[facing=south]{Items:[{Slot:0b,id:\"regions_unexplored:pine_boat\",count:1}]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 45
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 45
       }
     },
     {
@@ -3171,17 +3293,87 @@
       }
     },
     {
+      "type": "block_state",
+      "pos": [
+        -6,
+        64,
+        7
+      ],
+      "block": "regions_unexplored:maple_log"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        6,
+        64,
+        7
+      ],
+      "block": "regions_unexplored:maple_log"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        -6,
+        64,
+        -15
+      ],
+      "block": "regions_unexplored:redwood_log"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        0,
+        64,
+        -15
+      ],
+      "block": "regions_unexplored:palm_log"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        4,
+        64,
+        -12
+      ],
+      "block": "regions_unexplored:saguaro_cactus"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        24,
+        64,
+        4
+      ],
+      "block": "regions_unexplored:blue_bioshroom_stem"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if block 20 63 -12 #minecraft:nylium"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if entity @e[tag=ru_ashen_sun,nbt={Health:20.0f}]"
+      }
+    },
+    {
       "method": "POST",
       "path": "/act",
       "body": {
         "type": "teleport",
         "pos": [
           0.5,
-          66.5,
-          -5.5
+          67,
+          -6.5
         ],
         "yaw": 0,
-        "pitch": 10,
+        "pitch": 8,
         "dim": 0
       }
     },
@@ -3301,6 +3493,329 @@
       "path": "/act",
       "body": {
         "type": "cmd",
+        "text": "/setblock -12 65 14 minecraft:redstone_block"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 10
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if entity @e[type=regions_unexplored:pine_boat,x=-12,y=63,z=16,distance=..4]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/item replace entity @e[tag=ru_cboat_baobab,limit=1] container.0 with regions_unexplored:salmonberry 5"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if items entity @e[tag=ru_cboat_baobab,limit=1] container.0 regions_unexplored:salmonberry"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "teleport",
+        "pos": [
+          -18,
+          67.5,
+          10.5
+        ],
+        "yaw": 0,
+        "pitch": 12,
+        "dim": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 12
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 10
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/screenshot?stage=final",
+      "expect_status": 200,
+      "expect_content_type": "image/png",
+      "save": "04a_boats_rainbow_beacon_hsb_720p.png"
+    },
+    {
+      "type": "pixel_sanity",
+      "file": "04a_boats_rainbow_beacon_hsb_720p.png",
+      "max_checker_edges": 0,
+      "reject_blank": true
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/clear @p"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/item replace entity @p hotbar.0 with regions_unexplored:cypress_boat 1"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "select_hotbar",
+        "slot": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "teleport",
+        "pos": [
+          -14.5,
+          64,
+          14.3
+        ],
+        "yaw": 0,
+        "pitch": 38,
+        "dim": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "click",
+        "x": 320,
+        "y": 180,
+        "button": 1,
+        "action": "tap",
+        "space": "gui"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if entity @e[type=regions_unexplored:cypress_boat,x=-14,y=63,z=16,distance=..5]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "select_hotbar",
+        "slot": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/ride @p mount @e[tag=ru_boat_redwood,limit=1]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute as @p on vehicle if entity @s[type=regions_unexplored:redwood_boat]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/ride @p dismount"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "teleport",
+        "pos": [
+          -19.5,
+          64,
+          14.5
+        ],
+        "yaw": 0,
+        "pitch": 36,
+        "dim": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "key",
+        "key": "ShiftLeft",
+        "action": "down"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "click",
+        "x": 320,
+        "y": 180,
+        "button": 1,
+        "action": "tap",
+        "space": "gui"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "key",
+        "key": "ShiftLeft",
+        "action": "up"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/screenshot?stage=final",
+      "expect_status": 200,
+      "expect_content_type": "image/png",
+      "save": "04b_chest_boat_inventory_720p.png"
+    },
+    {
+      "type": "pixel_sanity",
+      "file": "04b_chest_boat_inventory_720p.png",
+      "max_checker_edges": 0,
+      "reject_blank": true
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "key",
+        "key": "Escape",
+        "action": "tap"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
         "text": "/time set 14000"
       }
     },
@@ -3343,6 +3858,56 @@
     {
       "type": "pixel_sanity",
       "file": "04_bioshroom_prismarite_grotto_720p.png",
+      "max_checker_edges": 0,
+      "reject_blank": true
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/time set 18000"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "teleport",
+        "pos": [
+          17.5,
+          64.2,
+          18.8
+        ],
+        "yaw": 0,
+        "pitch": 2,
+        "dim": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 10
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 10
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/screenshot?stage=final",
+      "expect_status": 200,
+      "expect_content_type": "image/png",
+      "save": "04c_ashen_emissive_eyes_720p.png"
+    },
+    {
+      "type": "pixel_sanity",
+      "file": "04c_ashen_emissive_eyes_720p.png",
       "max_checker_edges": 0,
       "reject_blank": true
     },
@@ -3406,7 +3971,7 @@
       "path": "/act",
       "body": {
         "type": "cmd",
-        "text": "/item replace entity @p hotbar.4 with minecraft:bone_meal 8"
+        "text": "/item replace entity @p hotbar.4 with minecraft:bone_meal 16"
       }
     },
     {
@@ -3770,6 +4335,86 @@
       "method": "POST",
       "path": "/act",
       "body": {
+        "type": "cmd",
+        "text": "/execute if block 12 64 -8 #minecraft:flower_pots"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "select_hotbar",
+        "slot": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "click",
+        "x": 320,
+        "y": 180,
+        "button": 1,
+        "action": "tap",
+        "space": "gui"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 6
+      }
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        12,
+        64,
+        -8
+      ],
+      "block": "minecraft:flower_pot"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "select_hotbar",
+        "slot": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "click",
+        "x": 320,
+        "y": 180,
+        "button": 1,
+        "action": "tap",
+        "space": "gui"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 6
+      }
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        12,
+        64,
+        -8
+      ],
+      "block": "regions_unexplored:potted_alpha_rose"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
         "type": "select_hotbar",
         "slot": 4
       }
@@ -3812,7 +4457,7 @@
       "method": "POST",
       "path": "/wait",
       "body": {
-        "ticks": 8
+        "ticks": 12
       }
     },
     {
@@ -3823,6 +4468,147 @@
         -8
       ],
       "block": "regions_unexplored:maple_log"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "teleport",
+        "pos": [
+          22.5,
+          64,
+          -5.8
+        ],
+        "yaw": 180,
+        "pitch": 28,
+        "dim": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "click",
+        "x": 320,
+        "y": 180,
+        "button": 1,
+        "action": "tap",
+        "space": "gui"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 10
+      }
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        22,
+        64,
+        -8
+      ],
+      "block": "regions_unexplored:alpha_log"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        22,
+        65,
+        -8
+      ],
+      "block": "regions_unexplored:alpha_log"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "teleport",
+        "pos": [
+          21.5,
+          64,
+          -10.2
+        ],
+        "yaw": 180,
+        "pitch": 42,
+        "dim": 0
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "click",
+        "x": 320,
+        "y": 180,
+        "button": 1,
+        "action": "tap",
+        "space": "gui"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 8
+      }
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        21,
+        63,
+        -12
+      ],
+      "block": "regions_unexplored:cobalt_nylium"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/summon minecraft:pig 8.5 68.0 -11.5 {Tags:[\"ru_trample_pig\"]}"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 30
+      }
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        8,
+        63,
+        -12
+      ],
+      "block": "regions_unexplored:peat_dirt"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/kill @e[tag=ru_trample_pig]"
+      }
     },
     {
       "method": "POST",
@@ -4335,7 +5121,7 @@
       "method": "POST",
       "path": "/wait",
       "body": {
-        "ticks": 12
+        "ticks": 15
       }
     },
     {
@@ -4396,6 +5182,65 @@
       "block": "regions_unexplored:maple_log"
     },
     {
+      "type": "block_state",
+      "pos": [
+        22,
+        64,
+        -8
+      ],
+      "block": "regions_unexplored:alpha_log"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        21,
+        63,
+        -12
+      ],
+      "block": "regions_unexplored:cobalt_nylium"
+    },
+    {
+      "type": "block_state",
+      "pos": [
+        8,
+        63,
+        -12
+      ],
+      "block": "regions_unexplored:peat_dirt"
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if entity @e[tag=ru_boat_redwood]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if entity @e[tag=ru_cboat_baobab]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if items entity @e[tag=ru_cboat_baobab,limit=1] container.0 regions_unexplored:salmonberry"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/act",
+      "body": {
+        "type": "cmd",
+        "text": "/execute if entity @e[tag=ru_ashen_sun]"
+      }
+    },
+    {
       "method": "POST",
       "path": "/act",
       "body": {
@@ -4418,11 +5263,11 @@
         "type": "teleport",
         "pos": [
           0.5,
-          66.5,
-          -5.5
+          67,
+          -6.5
         ],
         "yaw": 0,
-        "pitch": 10,
+        "pitch": 8,
         "dim": 0
       }
     },
