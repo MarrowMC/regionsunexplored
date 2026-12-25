@@ -2,7 +2,8 @@
 
 - **Port:** `MarrowMC/regionsunexplored` (`id: "regionsunexplored"`, resource namespace `regions_unexplored`)
 - **Upstream:** `Apollounknowndev/RegionsUnexplored` (MIT), branch `26.1-indev`, version `0.7.0+beta3`, commit `b837a3817dbdbf47e6392370f1258e5de42031bb`
-- **Target:** Standalone Marrow `0.3.9` (`snap-2cb6c4d9`, `SDK_SCHEMA_HASH = 0xAA5B8362BF05B0E1`, Blood `0.0.22`), unmodified vanilla Minecraft `26.4.1` (`data_major: 129`, `resource_major: 104`)
+- **Target:** Standalone Marrow (`sdk: "^0.3.9"`), Blood `0.0.23`, unmodified vanilla Minecraft `26.4.1` (`data_major: 129`, `resource_major: 104`)
+- **Verified snapshot:** `snap-2cb6c4d9` (`marrow 0.3.9`, `SDK_SCHEMA_HASH = 0xAA5B8362BF05B0E1`)
 - **Overall status:** `SHIPPED` (`v0.0.1`, 100% functional parity across all 26 tracked surfaces; `0` blocked rows)
 
 ## Summary Counts
