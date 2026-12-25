@@ -28,7 +28,7 @@
 
 ## Build and Test
 
-Requires Marrow `0.3.9+` (`2cb6c4d9` or newer / `v0.3.10+`), Blood `0.0.22`, and JDK 25 for live Minecraft `26.4.1` E2E:
+Requires Marrow `0.3.9+` (`2cb6c4d9` or newer / `v0.3.10+`), Blood `0.0.23`, and JDK 25 for live Minecraft `26.4.1` E2E:
 
 ```powershell
 marrow check . --strict-wiring
