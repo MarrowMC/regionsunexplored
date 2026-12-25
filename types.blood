@@ -1,0 +1,495 @@
+namespace regionsunexplored
+
+// Shared identifiers, hashing helpers, zero-allocation color/math routines,
+// and runtime catalog/config/screen types for Regions Unexplored.
+
+/// Marrow mod identifier.
+pub const RU_MOD_ID: str = "regionsunexplored"
+/// Upstream Minecraft resource namespace.
+pub const RU_NS: str = "regions_unexplored"
+/// Scoped state-property namespace for `age` `0..=2` (`duskmelon`).
+pub const RU_NS_AGE2: str = "regions_unexplored_age2"
+/// Scoped state-property namespace for `age` `0..=3` (`salmonberry_bush`).
+pub const RU_NS_AGE3: str = "regions_unexplored_age3"
+/// Scoped state-property namespace for `age` `0..=4` (`apple_oak_leaves`).
+pub const RU_NS_AGE4: str = "regions_unexplored_age4"
+/// Scoped state-property namespace for `age` `0..=25` (growing plant heads).
+pub const RU_NS_AGE25: str = "regions_unexplored_age25"
+/// Mod version string.
+pub const RU_VERSION: str = "0.0.1"
+/// Creative tab path under `regions_unexplored`.
+pub const RU_TAB_PATH: str = "main"
+/// Local `MarrowScreen` identifier for the config screen.
+pub const RU_SCREEN_CONFIG: u16 = 0x5255u16
+/// Current `RUCommonConfig` schema version (matches upstream `CURRENT_VERSION = 2`).
+pub const RU_CONFIG_VERSION: u32 = 2u32
+/// Maximum allowed biome or group placement weight.
+pub const RU_MAX_WEIGHT: u32 = 500u32
+/// Maximum allowed `NetC2s` payload size in bytes.
+pub const RU_NET_MAX_BYTES: u64 = 1024u64
+/// Persistent `Save` blob key for serialized `RuConfig`.
+pub const RU_CFG_BLOB_KEY: u64 = 0x5255_4346_4730_3032u64
+/// Persistent `Save` blob key for tracked stateful world blocks (e.g. `redstone_bulb`, `ash_vent`).
+pub const RU_WORLD_BLOB_KEY: u64 = 0x5255_574C_4430_3031u64
+/// S2C message tag: open local config screen.
+pub const S2C_OPEN_CONFIG: u8 = 1u8
+/// C2S message tag: request config save (requires server op permission level >= 2).
+pub const C2S_SAVE_CONFIG: u8 = 1u8
+/// Redstone signal emitted by `regions_unexplored:redstone_bulb`.
+pub const REDSTONE_BULB_POWER: u8 = 13u8
+/// Maximum tracked `ash_vent` / `redstone_bulb` / `dusktrap` positions per world.
+pub const RU_MAX_TRACKED_POS: u64 = 4096u64
+
+/// Computes `xxh64("regions_unexplored:<path>", 0)`.
+pub fn ru_hash(path: str) -> u64 {
+    content.id_hash(RU_NS, path)
+}
+
+/// Computes `xxh64("minecraft:<path>", 0)`.
+pub fn mc_hash(path: str) -> u64 {
+    content.id_hash("minecraft", path)
+}
+
+/// Computes `xxh64("ns:path", 0)` with zero heap allocations.
+@budget(max_heap_allocs: 0)
+pub fn full_hash(id: str) -> u64 {
+    content.id_hash_full(id)
+}
+
+/// Parses an unsigned 32-bit integer, returning `fallback` on invalid input or overflow.
+pub fn parse_u32_or(s: str, fallback: u32) -> u32 {
+    if s.is_empty() { return fallback }
+    let v: u64 = try { std.num.parse_u64(s)? } catch { std.Malformed { .. } => return fallback, std.Overflow { .. } => return fallback }
+    if v > 0xFFFF_FFFFu64 { fallback } else { v.to_u32() }
+}
+
+/// Parses a signed 32-bit integer, returning `fallback` on invalid input or overflow.
+pub fn parse_i32_or(s: str, fallback: i32) -> i32 {
+    if s.is_empty() { return fallback }
+    let v: i64 = try { std.num.parse_i64(s)? } catch { std.Malformed { .. } => return fallback, std.Overflow { .. } => return fallback }
+    if v < -2_147_483_648i64 || v > 2_147_483_647i64 { fallback } else { v.to_i32() }
+}
+
+/// Deterministic xorshift64* PRNG step (zero heap allocations).
+@budget(max_heap_allocs: 0)
+@overflow(wrap)
+pub fn rng_next(mut state: u64) -> u64 {
+    let x: u64 = if state == 0u64 { 0x9E37_79B9_7F4A_7C15u64 } else { state }
+    x = x ^ (x >> 12u64)
+    x = x ^ (x << 25u64)
+    x = x ^ (x >> 27u64)
+    state = x
+    x * 0x2545_F491_4F6C_DD1Du64
+}
+
+/// Returns a deterministic integer in `0..bound` (or `0` when `bound == 0`).
+@budget(max_heap_allocs: 0)
+pub fn rng_bound(mut state: u64, bound: u32) -> u32 {
+    if bound == 0u32 { return 0u32 }
+    (rng_next(mut state) % bound.to_u64()).to_u32()
+}
+
+/// Converts a unit float in `[0.0, 1.0]` to a clamped byte `0..=255`.
+@budget(max_heap_allocs: 0)
+priv fn f32_to_u8(v: f32) -> u32 {
+    let c: f32 = if v <= 0.0f32 { 0.0f32 } else if v >= 1.0f32 { 1.0f32 } else { v }
+    (c * 255.0f32 + 0.5f32).to_u32()
+}
+
+/// Converts HSB (`hue` wraps modulo `1.0`, `sat`/`bri` in `[0.0, 1.0]`) to opaque `0xAARRGGBB`.
+@budget(max_heap_allocs: 0)
+pub fn hsb_to_argb(hue: f32, sat: f32, bri: f32) -> u32 {
+    let s: f32 = if sat < 0.0f32 { 0.0f32 } else if sat > 1.0f32 { 1.0f32 } else { sat }
+    let b: f32 = if bri < 0.0f32 { 0.0f32 } else if bri > 1.0f32 { 1.0f32 } else { bri }
+    if s == 0.0f32 {
+        let g: u32 = f32_to_u8(b)
+        return 0xFF00_0000u32 | (g << 16u32) | (g << 8u32) | g
+    }
+    let hf: f32 = hue - hue.to_i32().to_f32()
+    let hw: f32 = if hf < 0.0f32 { hf + 1.0f32 } else { hf }
+    let h6: f32 = hw * 6.0f32
+    let sector: i32 = h6.to_i32()
+    let f: f32 = h6 - sector.to_f32()
+    let p: f32 = b * (1.0f32 - s)
+    let q: f32 = b * (1.0f32 - s * f)
+    let t: f32 = b * (1.0f32 - s * (1.0f32 - f))
+    let (r, g, bl): (f32, f32, f32) = match sector % 6i32 {
+        0i32 => (b, t, p),
+        1i32 => (q, b, p),
+        2i32 => (p, b, t),
+        3i32 => (p, q, b),
+        4i32 => (t, p, b),
+        _ => (b, p, q),
+    }
+    0xFF00_0000u32 | (f32_to_u8(r) << 16u32) | (f32_to_u8(g) << 8u32) | f32_to_u8(bl)
+}
+
+/// Computes upstream `RUColors.getRainbowColor(x, z, saturation)` as `0xAARRGGBB`.
+@budget(max_heap_allocs: 0)
+pub fn rainbow_color_argb(x: f32, z: f32, saturation: f32) -> u32 {
+    hsb_to_argb((x + z) / 50.0f32, saturation, 1.0f32)
+}
+
+/// Computes upstream `RUColors.getRainbowGlassColor(x, y, z)` as `0xAARRGGBB`.
+@budget(max_heap_allocs: 0)
+pub fn rainbow_glass_argb(x: i32, y: i32, z: i32) -> u32 {
+    hsb_to_argb((x + y + z).to_f32() / 35.0f32, 1.0f32, 1.0f32)
+}
+
+/// Computes upstream `RUColors.getRainbowEucalyptusColor(x, y, z)` as `0xAARRGGBB`.
+@budget(max_heap_allocs: 0)
+pub fn rainbow_eucalyptus_argb(x: i32, y: i32, z: i32, transition_size: f32, sat: f32, bri: f32) -> u32 {
+    let denom: f32 = if transition_size < 0.01f32 { 0.01f32 } else { transition_size }
+    hsb_to_argb((x + y + z).to_f32() / denom, sat, bri)
+}
+
+/// Fast zero-allocation sine approximation (Bhaskara-style cubic on `[-pi, pi]`).
+@budget(max_heap_allocs: 0)
+priv fn fast_sin(x: f32) -> f32 {
+    let two_pi: f32 = 6.2831853f32
+    let pi: f32 = 3.14159265f32
+    let k: f32 = (x / two_pi).to_i32().to_f32()
+    let t: f32 = x - k * two_pi
+    if t > pi { t = t - two_pi }
+    if t < -pi { t = t + two_pi }
+    let at: f32 = if t < 0.0f32 { -t } else { t }
+    let y: f32 = 1.27323954f32 * t - 0.405284735f32 * t * at
+    let ay: f32 = if y < 0.0f32 { -y } else { y }
+    0.225f32 * (y * ay - y) + y
+}
+
+/// Computes upstream `RUColors.getAspenColor(x, z)` as `0xAARRGGBB`.
+@budget(max_heap_allocs: 0)
+pub fn aspen_color_argb(x: i32, z: i32) -> u32 {
+    let fx: f32 = x.to_f32()
+    let fz: f32 = z.to_f32()
+    let inner: f32 = fast_sin((fz + fx) / 50.0f32) * 3.0f32
+    let hue: f32 = fast_sin(fx / 10.0f32 + inner) / 75.0f32 + 0.15f32
+    hsb_to_argb(hue, 0.75f32, 0.8f32)
+}
+
+/// Formats a `0xAARRGGBB` color as a `§#RRGGBB` hex prefix for `IridescentRingItem` tooltip text.
+pub fn push_hex_color_code(mut out: str, argb: u32) {
+    let digits: str = "0123456789abcdef"
+    out.push("§#")
+    let shift: i32 = 20i32
+    while shift >= 0i32 {
+        let nib: u64 = ((argb >> shift.to_u32()) & 0xFu32).to_u64()
+        out.push(digits[nib..(nib + 1u64)])
+        shift -= 4i32
+    }
+}
+
+/// Builds the rainbow-colored display name matching `IridescentRingItem.getName`.
+pub fn format_iridescent_name(plain: str) -> str {
+    let n: u64 = plain.len()
+    if n == 0u64 { return "".clone() }
+    let step: f32 = 50.0f32 / n.to_f32()
+    let out: str = "".clone()
+    let i: u64 = 0u64
+    while i < n {
+        let b: u8 = plain.byte(i)
+        if b < 128u8 {
+            let col: u32 = rainbow_color_argb(0.0f32, i.to_f32() * step, 0.8f32)
+            push_hex_color_code(mut out, col)
+            out.push(plain[i..(i + 1u64)])
+            i += 1u64
+        } else {
+            return plain.clone()
+        }
+    }
+    out
+}
+
+/// Converts a `snake_case` identifier into a readable `Title Case` label for the config screen.
+pub fn pretty_id(id: str) -> str {
+    let parts: Vec<str> = id.split("_")
+    let out: str = "".clone()
+    let i: u64 = 0u64
+    while i < parts.len() {
+        let w: str = parts[i].clone()
+        if !w.is_empty() {
+            if !out.is_empty() { out.push(" ") }
+            let b0: u8 = w.byte(0u64)
+            if b0 >= 97u8 && b0 <= 122u8 {
+                let up: [u8; 1] = [b0 - 32u8]
+                let us: str = try { std.text.from_utf8_slice(up)? } catch { std.Malformed { .. } => "".clone() }
+                out.push(us)
+                if w.len() > 1u64 { out.push(w[1u64..w.len()]) }
+            } else {
+                out.push(w)
+            }
+        }
+        i += 1u64
+    }
+    out
+}
+
+/// Dimension-qualified block coordinate.
+@derive(Copy, Eq)
+pub struct BlockCoord {
+    /// Dimension ID (`0` Overworld, `-1` Nether, `1` End).
+    pub dim: i32
+    /// Block X coordinate.
+    pub x: i32
+    /// Block Y coordinate.
+    pub y: i32
+    /// Block Z coordinate.
+    pub z: i32
+}
+
+/// Upstream `RUCommonConfig.Misc.BranchMode`.
+@derive(Copy, Eq)
+pub enum BranchMode {
+    /// Place dedicated `*_branch` blocks.
+    PlaceBranches
+    /// Place full `*_log` blocks instead of branches.
+    PlaceLogs
+    /// Do not place branches.
+    DontPlace
+}
+
+/// Converts `BranchMode` to its wire/config ordinal (`0..=2`).
+@budget(max_heap_allocs: 0)
+pub fn branch_mode_to_u8(m: BranchMode) -> u8 {
+    match m {
+        .PlaceBranches => 0u8,
+        .PlaceLogs => 1u8,
+        .DontPlace => 2u8,
+    }
+}
+
+/// Converts an ordinal (`0..=2`) to `BranchMode`, defaulting to `PlaceBranches`.
+@budget(max_heap_allocs: 0)
+pub fn branch_mode_from_u8(v: u8) -> BranchMode {
+    match v {
+        1u8 => .PlaceLogs,
+        2u8 => .DontPlace,
+        _ => .PlaceBranches,
+    }
+}
+
+/// Cycles `BranchMode` forward by one step.
+@budget(max_heap_allocs: 0)
+pub fn branch_mode_next(m: BranchMode) -> BranchMode {
+    match m {
+        .PlaceBranches => .PlaceLogs,
+        .PlaceLogs => .DontPlace,
+        .DontPlace => .PlaceBranches,
+    }
+}
+
+/// Returns the short UI label for a `BranchMode`.
+pub fn branch_mode_label(m: BranchMode) -> str {
+    match m {
+        .PlaceBranches => "Branches".clone(),
+        .PlaceLogs => "Logs".clone(),
+        .DontPlace => "None".clone(),
+    }
+}
+
+/// Static metadata for one biome in `data/regions_unexplored/worldgen/biome/`.
+pub struct BiomeMeta {
+    /// Biome path (without `regions_unexplored:`).
+    pub id: str
+    /// Readable display label.
+    pub label: str
+    /// True for the 64 active biomes, false for the 14 legacy removed biomes.
+    pub active: bool
+    /// Dimension bucket: `0` Overworld, `1` Cave, `2` Nether.
+    pub dim: u8
+    /// Placement mode: `0` weighted, `1` group toggle, `2` toggle, `3` removed.
+    pub mode: u8
+    /// Upstream default weight (`0..=500`).
+    pub default_weight: u32
+    /// Biome group name (when `mode == 1`).
+    pub group: str
+    /// Comma-separated target vanilla biome paths.
+    pub targets: str
+}
+
+/// Static metadata for one `RUCommonConfig.BiomeGroups` entry.
+pub struct BiomeGroupMeta {
+    /// Group key (e.g. `rivers`, `swamps`, `plains`).
+    pub id: str
+    /// Readable display label.
+    pub label: str
+    /// Upstream default weight.
+    pub default_weight: u32
+    /// Comma-separated target vanilla biome paths.
+    pub targets: str
+}
+
+/// Static metadata for one `RUCommonConfig.VanillaChanges` toggle.
+pub struct VanillaToggleMeta {
+    /// Toggle key (e.g. `badlands_saguaros`).
+    pub key: str
+    /// Readable display label.
+    pub label: str
+    /// Upstream description shown in hover tooltip.
+    pub desc: str
+}
+
+/// Sapling or bioshroom procedural growth specification.
+pub struct SaplingSpec {
+    /// Sapling or bioshroom block path (without namespace).
+    pub id: str
+    /// Full trunk/stem block ID (`ns:path`).
+    pub log_id: str
+    /// Full leaves/cap block ID (`ns:path`).
+    pub leaf_id: str
+    /// Growth silhouette code (`0..=13`).
+    pub style: u8
+}
+
+/// Complete runtime lookup catalog parsed once from `data_catalog.blood`.
+pub struct RuCatalog {
+    /// All 78 biomes sorted by ID.
+    pub biomes: Vec<BiomeMeta>
+    /// Indices into `biomes` for the 64 active biomes.
+    pub active_biome_indices: Vec<u64>
+    /// All 7 biome groups.
+    pub groups: Vec<BiomeGroupMeta>
+    /// All 23 vanilla-change toggles.
+    pub vanilla_changes: Vec<VanillaToggleMeta>
+    /// Axe stripping map: `full_hash(src) -> dst_full_id`.
+    pub strip_map: Map<u64, str>
+    /// Shovel flattening map: `full_hash(src) -> dst_full_id`.
+    pub shovel_map: Map<u64, str>
+    /// Hoe tilling map: `full_hash(src) -> dst_full_id`.
+    pub till_map: Map<u64, str>
+    /// Sapling/bioshroom map: `ru_hash(id) -> index into saplings`.
+    pub sapling_by_hash: Map<u64, u64>
+    /// Sapling/bioshroom growth specs.
+    pub saplings: Vec<SaplingSpec>
+    /// Set of `full_hash` for all 16 `minecraft:<color>_dye` -> color index `0..16`.
+    pub dye_index: Map<u64, u8>
+    /// Set of `full_hash` for known plank items (vanilla + all RU planks).
+    pub plank_hashes: Set<u64>
+    /// Set of `full_hash` for all 16 `regions_unexplored:<color>_painted_planks`.
+    pub painted_plank_hashes: Vec<u64>
+    /// Set of `full_hash` for vanilla axes.
+    pub axe_hashes: Set<u64>
+    /// Set of `full_hash` for vanilla shovels.
+    pub shovel_hashes: Set<u64>
+    /// Set of `full_hash` for vanilla hoes.
+    pub hoe_hashes: Set<u64>
+    /// Set of `ru_hash` for stackable segmented ground-cover blocks (`flower_amount=1..4`).
+    pub segmented_hashes: Set<u64>
+    /// Set of `ru_hash` for bonemealable segmented blocks (excludes leaf litter).
+    pub bonemeal_seg_hashes: Set<u64>
+    /// Set of `ru_hash` for double-tall shrubs.
+    pub shrub_hashes: Set<u64>
+    /// Set of `ru_hash` for hanging wisteria/etc. vines with `tip` property.
+    pub tip_vine_hashes: Set<u64>
+    /// Potted block hash -> plant item path (for `potted_*` extraction).
+    pub potted_to_plant: Map<u64, str>
+    /// Plant item hash -> potted block path (for `minecraft:flower_pot` insertion).
+    pub plant_to_potted: Map<u64, str>
+}
+
+/// Complete `RUCommonConfig` (v2) + `RUClientConfig` state.
+pub struct RuConfig {
+    /// Config schema version (`2`).
+    pub version: u32
+    /// Global biome weight multiplier in percent (`0..=500`, default `100` = `1.0x`).
+    pub weight_mult_pct: u32
+    /// Per-biome enabled flag (parallel to `RuCatalog.biomes`, length `78`).
+    pub biome_enabled: Vec<bool>
+    /// Per-biome weight (parallel to `RuCatalog.biomes`, length `78`).
+    pub biome_weight: Vec<u32>
+    /// Per-group weight (parallel to `RuCatalog.groups`, length `7`).
+    pub group_weight: Vec<u32>
+    /// Per-vanilla-change toggle (parallel to `RuCatalog.vanilla_changes`, length `23`).
+    pub vanilla_enabled: Vec<bool>
+    /// `misc.branch_mode`.
+    pub branch_mode: BranchMode
+    /// `misc.custom_dirts` (default `true`).
+    pub custom_dirts: bool
+    /// `misc.small_oak_trees` (default `false`).
+    pub small_oak_trees: bool
+    /// `misc.painted_planks` (default `false`; gates `painted_planks_custom` crafting recipe).
+    pub painted_planks: bool
+    /// `client.particle_rates.prismarite` in percent (`0..=500`, default `100` = `1.0`).
+    pub prismarite_rate_pct: u32
+    /// `client.eucalyptus_colors.transition_size` (`0..=200`, default `25`).
+    pub euc_transition_size: u32
+    /// `client.eucalyptus_colors.saturation` in percent (`0..=100`, default `50` = `0.5`).
+    pub euc_saturation_pct: u32
+    /// `client.eucalyptus_colors.brightness` in percent (`0..=100`, default `80` = `0.8`).
+    pub euc_brightness_pct: u32
+}
+
+/// Active tab inside the native `ConfigScreen`.
+@derive(Copy, Eq)
+pub enum ConfigTab {
+    /// 64 active biomes (enable toggle + weight stepper).
+    Biomes
+    /// 7 biome groups + global weight multiplier.
+    Groups
+    /// 23 vanilla-biome change toggles.
+    Vanilla
+    /// Misc common options + client particle/eucalyptus options.
+    Misc
+}
+
+/// Session-only `ConfigScreen` state (never persisted; cleared on world load/shutdown).
+pub struct RuScreen {
+    /// True while the config screen is open or pending open.
+    pub open: bool
+    /// True once `Ui.gui_screen_open()` was observed after opening.
+    pub saw_open: bool
+    /// Close requested by button or Escape.
+    pub close_req: bool
+    /// Save requested by `Save & Done`.
+    pub save_pending: bool
+    /// Countdown ticks before calling `Ui.open_local_screen` (avoids `ChatScreen` close race).
+    pub pending_open_ticks: u8
+    /// Active tab.
+    pub tab: ConfigTab
+    /// Scroll row offset per tab.
+    pub scroll_row: u32
+    /// Active biome dimension filter (`0` All, `1` Overworld, `2` Cave, `3` Nether).
+    pub dim_filter: u8
+    /// Editable draft copy of `RuConfig`.
+    pub draft: RuConfig
+}
+
+/// Tracked `dusktrap` cooldown entry (re-opens after closing on an entity).
+@derive(Copy, Eq)
+pub struct DusktrapTimer {
+    /// Lower-half block coordinate.
+    pub pos: BlockCoord
+    /// Server tick when the trap should re-open.
+    pub reopen_tick: u64
+}
+
+/// Persistent boxed runtime state managed via `marrow.state_claim`.
+pub struct RuLiveState {
+    /// Static lookup catalog.
+    pub cat: RuCatalog
+    /// Active validated config.
+    pub cfg: RuConfig
+    /// Session-only config screen state.
+    pub screen: RuScreen
+    /// Server tick counter.
+    pub server_tick: u64
+    /// Client tick counter.
+    pub client_tick: u64
+    /// Deterministic PRNG state.
+    pub rng: u64
+    /// Network channel hash (`regionsunexplored:main`).
+    pub net_ch: u64
+    /// True once a server hook has run in this process (singleplayer integrated server).
+    pub has_server: bool
+    /// Most recent local player ID.
+    pub local_pid: u32
+    /// Tracked `redstone_bulb` positions (restored to signal 13 on world load).
+    pub redstone_bulbs: Vec<BlockCoord>
+    /// Tracked `ash_vent` positions (emit smoke & lava particles).
+    pub ash_vents: Vec<BlockCoord>
+    /// Active closed `dusktrap` timers.
+    pub dusktraps: Vec<DusktrapTimer>
+    /// Last-seen active player IDs (for `iridescent_ring` held sparkle particles).
+    pub players: Vec<u32>
+}

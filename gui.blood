@@ -1,0 +1,424 @@
+namespace regionsunexplored
+
+// Native Minecraft-style ConfigScreen for Regions Unexplored (DESIGN_BIBLE.md):
+// - Classic `#C6C6C6` light-stone 9-slice panel (`theme.SPR_PANEL_LIGHT`), 0px radius
+// - 4 physically fused top beveled stone tabs (`SPR_TAB_TOP_ON` / `SPR_TAB_TOP_OFF`)
+// - One recessed inset dark well with borderless flat rows and chunky pixel scrollbar
+// - Blocky beveled `[ON]`/`[OFF]` toggles, `[-]`/`[+]` weight steppers, `BranchMode` cycler
+// - Hover tooltips rendered in `marrow.UiLayer.Tooltip`
+
+priv const PANEL_W: f32 = 340.0f32
+priv const PANEL_H: f32 = 228.0f32
+priv const ROW_H: f32 = 18.0f32
+priv const VIS_ROWS: u32 = 8u32
+
+priv fn g_fill(r: marrow.Rect, rgba: u32) needs { marrow.Ui } {
+    marrow.Ui.surface(r, marrow.SurfaceStyle {
+        mode: marrow.SURF_SOLID_RECT,
+        rgba0: rgba, rgba1: rgba,
+        radius_px: 0u8, border_half_px: 0u8,
+        uv: (0u16, 0u16, 0u16, 0u16),
+        aux: (0u8, 0u8, 0u8, 0u8),
+        flags: 0u8,
+    })
+}
+
+priv fn g_well(r: marrow.Rect, bg: u32) needs { marrow.Ui } {
+    g_fill(r, bg)
+    g_fill(marrow.rect(r.x, r.y, r.w, 1.0f32), 0x3737_37FFu32)
+    g_fill(marrow.rect(r.x, r.y, 1.0f32, r.h), 0x3737_37FFu32)
+    g_fill(marrow.rect(r.x, r.y + r.h - 1.0f32, r.w, 1.0f32), 0xFFFF_FFFFu32)
+    g_fill(marrow.rect(r.x + r.w - 1.0f32, r.y, 1.0f32, r.h), 0xFFFF_FFFFu32)
+}
+
+priv fn g_text(id: str, s: str, x: f32, y: f32, rgba: u32, shadow: bool) needs { marrow.Ui } {
+    marrow.Ui.glyph_run(
+        id, s,
+        kit_vanilla.snap_px(x), kit_vanilla.snap_px(y),
+        0u8, 1.0f32, rgba,
+        if shadow { 1u8 } else { 0u8 },
+    )
+}
+
+priv fn g_btn(id: str, label: str, r: marrow.Rect, enabled: bool, tint_col: u32) -> bool needs { marrow.Ui } {
+    let it: marrow.Interaction = marrow.Ui.sense_ex(id, marrow.UiRole.Button, label, 0.0f32, false, enabled, r)
+    let spr: u32 = if !enabled { theme.SPR_BTN_DISABLED } else if it.hovered || it.held { theme.SPR_BTN_HOVER } else { theme.SPR_BTN_IDLE }
+    marrow.Ui.nine_slice(spr, r, 1.0f32, false, 0xFFFF_FFFFu32)
+    let tw: f32 = marrow.Ui.measure_text(label, 0u8, 1.0f32, 0u8)
+    let tx: f32 = r.x + (r.w - tw) * 0.5f32
+    let ty: f32 = r.y + (r.h - 8.0f32) * 0.5f32
+    let col: u32 = if !enabled { 0xA0A0_A0FFu32 } else if it.hovered { 0xFFFF_A0FFu32 } else { tint_col }
+    g_text("${id}.t", label, tx, ty, col, true)
+    enabled && it.clicked
+}
+
+priv fn g_toggle(id: str, on: bool, r: marrow.Rect) -> bool needs { marrow.Ui } {
+    let lbl: str = if on { "ON" } else { "OFF" }
+    let col: u32 = if on { 0x6BD5_86FFu32 } else { 0xF174_71FFu32 }
+    g_btn(id, lbl, r, true, col)
+}
+
+priv fn g_icon(id: str, item_path: str, x: f32, y: f32) needs { marrow.Ui } {
+    let full: str = "regions_unexplored:${item_path}"
+    let iv: marrow.ItemView = marrow.ItemView {
+        id: full,
+        nbt_hash: 0u64,
+        count: 1u32,
+        max_damage: 0u32, damage: 0u32,
+        cooldown01: 0.0f32, glint: false, is_fluid: false,
+        key: ru_hash(item_path),
+        count_i64: 0i64,
+    }
+    marrow.Ui.item(id, iv, marrow.rect(kit_vanilla.snap_px(x), kit_vanilla.snap_px(y), 16.0f32, 16.0f32))
+}
+
+priv fn g_tab(id: str, label: str, icon: str, x: f32, y: f32, w: f32, active: bool) -> bool needs { marrow.Ui } {
+    let h: f32 = if active { 26.0f32 } else { 23.0f32 }
+    let ty: f32 = if active { y - 22.0f32 } else { y - 20.0f32 }
+    let tr: marrow.Rect = marrow.rect(x, ty, w, h)
+    let it: marrow.Interaction = marrow.Ui.sense_ex(id, marrow.UiRole.Button, label, 0.0f32, active, true, tr)
+    marrow.Ui.nine_slice(if active { theme.SPR_TAB_TOP_ON } else { theme.SPR_TAB_TOP_OFF }, tr, 1.0f32, false, 0xFFFF_FFFFu32)
+    g_icon("${id}.ic", icon, x + 5.0f32, ty + 4.0f32)
+    let col: u32 = if active { 0x2020_20FFu32 } else if it.hovered { 0x3838_38FFu32 } else { 0x4848_48FFu32 }
+    g_text("${id}.lb", label, x + 23.0f32, ty + 8.0f32, col, false)
+    it.clicked
+}
+
+priv fn g_scrollbar(id: str, r: marrow.Rect, total: u32, vis: u32, mut scroll: u32) needs { marrow.Ui } {
+    g_well(r, 0x1010_10FFu32)
+    if total <= vis {
+        scroll = 0u32
+        return
+    }
+    let max_s: u32 = total - vis
+    if scroll > max_s { scroll = max_s }
+    let up_r: marrow.Rect = marrow.rect(r.x + 1.0f32, r.y + 1.0f32, r.w - 2.0f32, 12.0f32)
+    let dn_r: marrow.Rect = marrow.rect(r.x + 1.0f32, r.y + r.h - 13.0f32, r.w - 2.0f32, 12.0f32)
+    if g_btn("${id}.up", "^", up_r, scroll > 0u32, 0xFFFF_FFFFu32) {
+        scroll = if scroll >= 4u32 { scroll - 4u32 } else { 0u32 }
+    }
+    if g_btn("${id}.dn", "v", dn_r, scroll < max_s, 0xFFFF_FFFFu32) {
+        scroll = std.num.min(max_s, scroll + 4u32)
+    }
+    let track_y: f32 = r.y + 14.0f32
+    let track_h: f32 = r.h - 28.0f32
+    let thumb_h: f32 = std.num.max(12.0f32, kit_vanilla.snap_px(track_h * vis.to_f32() / total.to_f32()))
+    let frac: f32 = scroll.to_f32() / max_s.to_f32()
+    let thumb_y: f32 = kit_vanilla.snap_px(track_y + (track_h - thumb_h) * frac)
+    let tr: marrow.Rect = marrow.rect(r.x + 1.0f32, thumb_y, r.w - 2.0f32, thumb_h)
+    g_fill(tr, 0x8B8B_8BFFu32)
+    g_fill(marrow.rect(tr.x, tr.y, tr.w, 1.0f32), 0xE0E0_E0FFu32)
+    g_fill(marrow.rect(tr.x, tr.y, 1.0f32, tr.h), 0xE0E0_E0FFu32)
+    g_fill(marrow.rect(tr.x, tr.y + tr.h - 1.0f32, tr.w, 1.0f32), 0x3737_37FFu32)
+    g_fill(marrow.rect(tr.x + tr.w - 1.0f32, tr.y, 1.0f32, tr.h), 0x3737_37FFu32)
+}
+
+priv fn g_tooltip(lines: Vec<(str, u32)>, vw: f32, vh: f32) needs { marrow.Ui, marrow.Input } {
+    if lines.is_empty() { return }
+    let (mx, my) = marrow.Input.mouse_pos()
+    let max_w: f32 = 32.0f32
+    let i: u64 = 0u64
+    while i < lines.len() {
+        let w: f32 = marrow.Ui.measure_text(lines[i].0, 0u8, 1.0f32, 0u8)
+        if w > max_w { max_w = w }
+        i += 1u64
+    }
+    let bw: f32 = kit_vanilla.snap_px(max_w + 10.0f32)
+    let bh: f32 = kit_vanilla.snap_px(lines.len().to_f32() * 10.0f32 + 8.0f32)
+    let bx: f32 = if mx + 12.0f32 + bw > vw - 4.0f32 { std.num.max(4.0f32, mx - 12.0f32 - bw) } else { mx + 12.0f32 }
+    let by: f32 = if my - 12.0f32 + bh > vh - 4.0f32 { std.num.max(4.0f32, vh - bh - 4.0f32) } else { std.num.max(4.0f32, my - 12.0f32) }
+    marrow.Ui.push_layer(marrow.UiLayer.Tooltip)
+    marrow.Ui.nine_slice(theme.SPR_TOOLTIP, marrow.rect(bx, by, bw, bh), 1.0f32, false, 0xFFFF_FFFFu32)
+    i = 0u64
+    while i < lines.len() {
+        g_text("ru.tt.${i}", lines[i].0, bx + 5.0f32, by + 4.0f32 + i.to_f32() * 10.0f32, lines[i].1, true)
+        i += 1u64
+    }
+    marrow.Ui.pop_layer()
+}
+
+priv fn step_u32(cur: u32, delta: i32, lo: u32, hi: u32) -> u32 {
+    let v: i32 = cur.to_i32() + delta
+    if v < lo.to_i32() { lo } else if v > hi.to_i32() { hi } else { v.to_u32() }
+}
+
+priv fn g_stepper(id: str, x: f32, y: f32, val: u32, suffix: str, step: i32, lo: u32, hi: u32) -> u32 needs { marrow.Ui } {
+    let out: u32 = val
+    if g_btn("${id}.m", "-", marrow.rect(x, y, 14.0f32, 14.0f32), val > lo, 0xFFFF_FFFFu32) {
+        out = step_u32(val, -step, lo, hi)
+    }
+    let vs: str = "${out}${suffix}"
+    let tw: f32 = marrow.Ui.measure_text(vs, 0u8, 1.0f32, 0u8)
+    g_text("${id}.v", vs, x + 14.0f32 + (36.0f32 - tw) * 0.5f32, y + 3.0f32, 0xF2F2_EFFFu32, true)
+    if g_btn("${id}.p", "+", marrow.rect(x + 50.0f32, y, 14.0f32, 14.0f32), val < hi, 0xFFFF_FFFFu32) {
+        out = step_u32(val, step, lo, hi)
+    }
+    out
+}
+
+/// Renders and processes one frame of the Regions Unexplored `ConfigScreen`.
+pub fn render_config_screen(mut sc: RuScreen, cat: RuCatalog) needs { marrow.Ui, marrow.Input } {
+    let (vw, vh) = marrow.Ui.viewport()
+    if vw < 64.0f32 || vh < 64.0f32 { return }
+
+    // Flat translucent dark backdrop (no blur).
+    g_fill(marrow.rect(0.0f32, 0.0f32, vw, vh), 0x0000_00B0u32)
+
+    let px: f32 = kit_vanilla.snap_px((vw - PANEL_W) * 0.5f32)
+    let py: f32 = kit_vanilla.snap_px((vh - PANEL_H) * 0.5f32 + 10.0f32)
+    let pr: marrow.Rect = marrow.rect(px, py, PANEL_W, PANEL_H)
+
+    // Inactive tabs drawn behind panel edge, active tab drawn after panel to fuse cleanly.
+    let tw: f32 = 76.0f32
+    let tgap: f32 = 4.0f32
+    let tx0: f32 = px + 8.0f32
+    if sc.tab != .Biomes && g_tab("ru.tab.0", "Biomes", "red_maple_sapling", tx0, py, tw, false) {
+        sc.tab = .Biomes; sc.scroll_row = 0u32
+    }
+    if sc.tab != .Groups && g_tab("ru.tab.1", "Groups", "baobab_sapling", tx0 + (tw + tgap), py, tw, false) {
+        sc.tab = .Groups; sc.scroll_row = 0u32
+    }
+    if sc.tab != .Vanilla && g_tab("ru.tab.2", "Vanilla", "clover", tx0 + 2.0f32 * (tw + tgap), py, tw, false) {
+        sc.tab = .Vanilla; sc.scroll_row = 0u32
+    }
+    if sc.tab != .Misc && g_tab("ru.tab.3", "Misc", "prismarite_cluster", tx0 + 3.0f32 * (tw + tgap), py, tw, false) {
+        sc.tab = .Misc; sc.scroll_row = 0u32
+    }
+
+    // Main light-stone beveled panel.
+    marrow.Ui.nine_slice(theme.SPR_PANEL_LIGHT, pr, 1.0f32, false, 0xFFFF_FFFFu32)
+    marrow.Ui.r#region("ru.cfg.panel", pr, true)
+
+    // Active fused tab.
+    if sc.tab == .Biomes { let _ = g_tab("ru.tab.0", "Biomes", "red_maple_sapling", tx0, py, tw, true) }
+    else if sc.tab == .Groups { let _ = g_tab("ru.tab.1", "Groups", "baobab_sapling", tx0 + (tw + tgap), py, tw, true) }
+    else if sc.tab == .Vanilla { let _ = g_tab("ru.tab.2", "Vanilla", "clover", tx0 + 2.0f32 * (tw + tgap), py, tw, true) }
+    else { let _ = g_tab("ru.tab.3", "Misc", "prismarite_cluster", tx0 + 3.0f32 * (tw + tgap), py, tw, true) }
+
+    // Title & summary line.
+    g_text("ru.cfg.title", "Regions Unexplored", px + 10.0f32, py + 9.0f32, 0x2626_26FFu32, false)
+    let en_cnt: u32 = count_enabled_biomes(sc.draft)
+    let sum_s: str = "${en_cnt}/${RU_ACTIVE_BIOME_COUNT} biomes"
+    let sum_w: f32 = marrow.Ui.measure_text(sum_s, 0u8, 1.0f32, 0u8)
+    g_text("ru.cfg.sum", sum_s, px + PANEL_W - 10.0f32 - sum_w, py + 9.0f32, 0x4E4E_4EFFu32, false)
+
+    // Sub-header / dimension filter strip.
+    let sub_y: f32 = py + 23.0f32
+    if sc.tab == .Biomes {
+        let flbls: [str; 4] = ["All", "Overworld", "Cave", "Nether"]
+        let fws: [f32; 4] = [32.0f32, 66.0f32, 40.0f32, 48.0f32]
+        let fx: f32 = px + 10.0f32
+        let fi: u64 = 0u64
+        while fi < 4u64 {
+            let active: bool = sc.dim_filter == fi.to_u8()
+            let col: u32 = if active { 0xFFFF_A0FFu32 } else { 0xE0E0_E0FFu32 }
+            if g_btn("ru.flt.${fi}", flbls[fi], marrow.rect(fx, sub_y, fws[fi], 15.0f32), !active, col) {
+                sc.dim_filter = fi.to_u8()
+                sc.scroll_row = 0u32
+            }
+            fx += fws[fi] + 3.0f32
+            fi += 1u64
+        }
+        g_text("ru.hdr.w", "Weight", px + PANEL_W - 118.0f32, sub_y + 4.0f32, 0x4E4E_4EFFu32, false)
+        g_text("ru.hdr.e", "State", px + PANEL_W - 56.0f32, sub_y + 4.0f32, 0x4E4E_4EFFu32, false)
+    } else if sc.tab == .Groups {
+        g_text("ru.hdr.g", "Grouped biome region weights (0 - 500)", px + 10.0f32, sub_y + 4.0f32, 0x4E4E_4EFFu32, false)
+    } else if sc.tab == .Vanilla {
+        g_text("ru.hdr.v", "Optional additions in vanilla biomes", px + 10.0f32, sub_y + 4.0f32, 0x4E4E_4EFFu32, false)
+    } else {
+        g_text("ru.hdr.m", "Common worldgen and client visual options", px + 10.0f32, sub_y + 4.0f32, 0x4E4E_4EFFu32, false)
+    }
+
+    // One recessed inset list well + chunky pixel scrollbar.
+    let well_x: f32 = px + 10.0f32
+    let well_y: f32 = py + 42.0f32
+    let well_w: f32 = PANEL_W - 34.0f32
+    let well_h: f32 = VIS_ROWS.to_f32() * ROW_H + 4.0f32
+    let well_r: marrow.Rect = marrow.rect(well_x, well_y, well_w, well_h)
+    g_well(well_r, 0x1616_16FFu32)
+
+    let tip: Vec<(str, u32)> = Vec.new<(str, u32)>()
+    let total_rows: u32 = 0u32
+
+    // Mouse-wheel scroll when hovering the well.
+    let wheel: f32 = marrow.Input.scroll_delta()
+    if marrow.Ui.hit_test(well_r) && wheel != 0.0f32 {
+        if wheel > 0.0f32 {
+            sc.scroll_row = if sc.scroll_row >= 2u32 { sc.scroll_row - 2u32 } else { 0u32 }
+        } else {
+            sc.scroll_row += 2u32
+        }
+    }
+
+    if sc.tab == .Biomes {
+        let filtered: Vec<u64> = Vec.with_capacity<u64>(cat.active_biome_indices.len())
+        let i: u64 = 0u64
+        while i < cat.active_biome_indices.len() {
+            let bi: u64 = cat.active_biome_indices[i]
+            let d: u8 = cat.biomes[bi].dim
+            if sc.dim_filter == 0u8 || (sc.dim_filter - 1u8) == d {
+                filtered.push(bi)
+            }
+            i += 1u64
+        }
+        total_rows = filtered.len().to_u32()
+        let max_s: u32 = if total_rows > VIS_ROWS { total_rows - VIS_ROWS } else { 0u32 }
+        if sc.scroll_row > max_s { sc.scroll_row = max_s }
+
+        let r: u32 = 0u32
+        while r < VIS_ROWS && (sc.scroll_row + r) < total_rows {
+            let fi: u64 = (sc.scroll_row + r).to_u64()
+            let bi: u64 = filtered[fi]
+            let ry: f32 = well_y + 2.0f32 + r.to_f32() * ROW_H
+            let rr: marrow.Rect = marrow.rect(well_x + 2.0f32, ry, well_w - 4.0f32, ROW_H)
+            let hov: bool = marrow.Ui.hit_test(rr)
+            let bg: u32 = if hov { 0x2A2A_2AFFu32 } else if (r & 1u32) == 1u32 { 0x1C1C_1CFFu32 } else { 0x1616_16FFu32 }
+            g_fill(rr, bg)
+
+            // Subtle dimension pip (4x4 pixel square).
+            let pip: u32 = match cat.biomes[bi].dim {
+                1u8 => 0x66B2_FFFFu32,
+                2u8 => 0xE066_44FFu32,
+                _ => 0x6BD5_86FFu32,
+            }
+            g_fill(marrow.rect(rr.x + 4.0f32, ry + 7.0f32, 4.0f32, 4.0f32), pip)
+            let lcol: u32 = if sc.draft.biome_enabled[bi] { 0xF2F2_EFFFu32 } else { 0x8080_7CFFu32 }
+            g_text("ru.bm.l.${r}", cat.biomes[bi].label, rr.x + 12.0f32, ry + 5.0f32, lcol, true)
+
+            if cat.biomes[bi].mode == 0u8 {
+                sc.draft.biome_weight[bi] = g_stepper(
+                    "ru.bm.w.${r}", rr.x + rr.w - 108.0f32, ry + 2.0f32,
+                    sc.draft.biome_weight[bi], "", 10i32, 0u32, RU_MAX_WEIGHT,
+                )
+            } else if cat.biomes[bi].mode == 1u8 {
+                g_text("ru.bm.g.${r}", "group", rr.x + rr.w - 92.0f32, ry + 5.0f32, 0x9E9E_9AFFu32, true)
+            } else {
+                g_text("ru.bm.g.${r}", "toggle", rr.x + rr.w - 94.0f32, ry + 5.0f32, 0x9E9E_9AFFu32, true)
+            }
+
+            if g_toggle("ru.bm.e.${r}", sc.draft.biome_enabled[bi], marrow.rect(rr.x + rr.w - 38.0f32, ry + 2.0f32, 36.0f32, 14.0f32)) {
+                sc.draft.biome_enabled[bi] = !sc.draft.biome_enabled[bi]
+            }
+
+            if hov && tip.is_empty() {
+                tip.push(("regions_unexplored:${cat.biomes[bi].id}", 0xFFFF_FFFFu32))
+                if !cat.biomes[bi].group.is_empty() {
+                    tip.push(("Group: ${cat.biomes[bi].group}", 0xB5B5_B0FFu32))
+                }
+                if !cat.biomes[bi].targets.is_empty() {
+                    tip.push(("Replaces: ${cat.biomes[bi].targets}", 0x90C8_90FFu32))
+                }
+            }
+            r += 1u32
+        }
+    } else if sc.tab == .Groups {
+        total_rows = (cat.groups.len() + 1u64).to_u32()
+        sc.scroll_row = 0u32
+        // Row 0: global weight multiplier
+        let r0y: f32 = well_y + 2.0f32
+        let r0: marrow.Rect = marrow.rect(well_x + 2.0f32, r0y, well_w - 4.0f32, ROW_H)
+        g_fill(r0, if marrow.Ui.hit_test(r0) { 0x2A2A_2AFFu32 } else { 0x1616_16FFu32 })
+        g_text("ru.gr.wm", "Global Weight Multiplier", r0.x + 6.0f32, r0y + 5.0f32, 0xF2CF_76FFu32, true)
+        sc.draft.weight_mult_pct = g_stepper("ru.gr.wms", r0.x + r0.w - 68.0f32, r0y + 2.0f32, sc.draft.weight_mult_pct, "%", 10i32, 0u32, 500u32)
+
+        let i: u64 = 0u64
+        while i < cat.groups.len() && (i + 1u64) < VIS_ROWS.to_u64() {
+            let ry: f32 = well_y + 2.0f32 + (i + 1u64).to_f32() * ROW_H
+            let rr: marrow.Rect = marrow.rect(well_x + 2.0f32, ry, well_w - 4.0f32, ROW_H)
+            let hov: bool = marrow.Ui.hit_test(rr)
+            g_fill(rr, if hov { 0x2A2A_2AFFu32 } else if (i & 1u64) == 0u64 { 0x1C1C_1CFFu32 } else { 0x1616_16FFu32 })
+            g_text("ru.gr.l.${i}", cat.groups[i].label, rr.x + 6.0f32, ry + 5.0f32, 0xF2F2_EFFFu32, true)
+            sc.draft.group_weight[i] = g_stepper("ru.gr.w.${i}", rr.x + rr.w - 68.0f32, ry + 2.0f32, sc.draft.group_weight[i], "", 5i32, 0u32, RU_MAX_WEIGHT)
+            if hov && tip.is_empty() {
+                tip.push((cat.groups[i].label.clone(), 0xFFFF_FFFFu32))
+                tip.push(("Targets: ${cat.groups[i].targets}", 0xB5B5_B0FFu32))
+            }
+            i += 1u64
+        }
+    } else if sc.tab == .Vanilla {
+        total_rows = cat.vanilla_changes.len().to_u32()
+        let max_s: u32 = if total_rows > VIS_ROWS { total_rows - VIS_ROWS } else { 0u32 }
+        if sc.scroll_row > max_s { sc.scroll_row = max_s }
+        let r: u32 = 0u32
+        while r < VIS_ROWS && (sc.scroll_row + r) < total_rows {
+            let vi: u64 = (sc.scroll_row + r).to_u64()
+            let ry: f32 = well_y + 2.0f32 + r.to_f32() * ROW_H
+            let rr: marrow.Rect = marrow.rect(well_x + 2.0f32, ry, well_w - 4.0f32, ROW_H)
+            let hov: bool = marrow.Ui.hit_test(rr)
+            g_fill(rr, if hov { 0x2A2A_2AFFu32 } else if (r & 1u32) == 1u32 { 0x1C1C_1CFFu32 } else { 0x1616_16FFu32 })
+            g_text("ru.vc.l.${r}", cat.vanilla_changes[vi].label, rr.x + 6.0f32, ry + 5.0f32, 0xF2F2_EFFFu32, true)
+            if g_toggle("ru.vc.e.${r}", sc.draft.vanilla_enabled[vi], marrow.rect(rr.x + rr.w - 38.0f32, ry + 2.0f32, 36.0f32, 14.0f32)) {
+                sc.draft.vanilla_enabled[vi] = !sc.draft.vanilla_enabled[vi]
+            }
+            if hov && tip.is_empty() {
+                tip.push((cat.vanilla_changes[vi].desc.clone(), 0xE0E0_DCFFu32))
+            }
+            r += 1u32
+        }
+    } else {
+        total_rows = 8u32
+        sc.scroll_row = 0u32
+        let labels: [str; 8] = [
+            "Branch Mode",
+            "Custom Dirts (Peat & Silt)",
+            "Small Oak Trees",
+            "Painted Planks Recipes",
+            "Prismarite Particle Rate",
+            "Eucalyptus Transition Size",
+            "Eucalyptus Saturation",
+            "Eucalyptus Brightness",
+        ]
+        let r: u64 = 0u64
+        while r < 8u64 {
+            let ry: f32 = well_y + 2.0f32 + r.to_f32() * ROW_H
+            let rr: marrow.Rect = marrow.rect(well_x + 2.0f32, ry, well_w - 4.0f32, ROW_H)
+            let hov: bool = marrow.Ui.hit_test(rr)
+            g_fill(rr, if hov { 0x2A2A_2AFFu32 } else if (r & 1u64) == 1u64 { 0x1C1C_1CFFu32 } else { 0x1616_16FFu32 })
+            g_text("ru.ms.l.${r}", labels[r], rr.x + 6.0f32, ry + 5.0f32, 0xF2F2_EFFFu32, true)
+            if r == 0u64 {
+                if g_btn("ru.ms.bm", branch_mode_label(sc.draft.branch_mode), marrow.rect(rr.x + rr.w - 68.0f32, ry + 2.0f32, 66.0f32, 14.0f32), true, 0xFFFF_FFFFu32) {
+                    sc.draft.branch_mode = branch_mode_next(sc.draft.branch_mode)
+                }
+            } else if r == 1u64 {
+                if g_toggle("ru.ms.cd", sc.draft.custom_dirts, marrow.rect(rr.x + rr.w - 38.0f32, ry + 2.0f32, 36.0f32, 14.0f32)) {
+                    sc.draft.custom_dirts = !sc.draft.custom_dirts
+                }
+            } else if r == 2u64 {
+                if g_toggle("ru.ms.so", sc.draft.small_oak_trees, marrow.rect(rr.x + rr.w - 38.0f32, ry + 2.0f32, 36.0f32, 14.0f32)) {
+                    sc.draft.small_oak_trees = !sc.draft.small_oak_trees
+                }
+            } else if r == 3u64 {
+                if g_toggle("ru.ms.pp", sc.draft.painted_planks, marrow.rect(rr.x + rr.w - 38.0f32, ry + 2.0f32, 36.0f32, 14.0f32)) {
+                    sc.draft.painted_planks = !sc.draft.painted_planks
+                }
+            } else if r == 4u64 {
+                sc.draft.prismarite_rate_pct = g_stepper("ru.ms.pr", rr.x + rr.w - 68.0f32, ry + 2.0f32, sc.draft.prismarite_rate_pct, "%", 25i32, 0u32, 500u32)
+            } else if r == 5u64 {
+                sc.draft.euc_transition_size = g_stepper("ru.ms.et", rr.x + rr.w - 68.0f32, ry + 2.0f32, sc.draft.euc_transition_size, "", 5i32, 0u32, 200u32)
+            } else if r == 6u64 {
+                sc.draft.euc_saturation_pct = g_stepper("ru.ms.es", rr.x + rr.w - 68.0f32, ry + 2.0f32, sc.draft.euc_saturation_pct, "%", 5i32, 0u32, 100u32)
+            } else {
+                sc.draft.euc_brightness_pct = g_stepper("ru.ms.eb", rr.x + rr.w - 68.0f32, ry + 2.0f32, sc.draft.euc_brightness_pct, "%", 5i32, 0u32, 100u32)
+            }
+            r += 1u64
+        }
+    }
+
+    g_scrollbar("ru.sb", marrow.rect(well_x + well_w + 2.0f32, well_y, 12.0f32, well_h), total_rows, VIS_ROWS, mut sc.scroll_row)
+
+    // Bottom action bar: Reset | Cancel | Save & Done
+    let by: f32 = py + PANEL_H - 29.0f32
+    if g_btn("ru.btn.reset", "Reset", marrow.rect(px + 10.0f32, by, 72.0f32, 20.0f32), true, 0xFFFF_FFFFu32) {
+        sc.draft = default_config(cat)
+    }
+    if g_btn("ru.btn.cancel", "Cancel", marrow.rect(px + PANEL_W - 182.0f32, by, 76.0f32, 20.0f32), true, 0xFFFF_FFFFu32) {
+        sc.close_req = true
+    }
+    if g_btn("ru.btn.save", "Save & Done", marrow.rect(px + PANEL_W - 100.0f32, by, 90.0f32, 20.0f32), true, 0x6BD5_86FFu32) {
+        clamp_config(mut sc.draft, cat)
+        sc.save_pending = true
+        sc.close_req = true
+    }
+
+    g_tooltip(tip, vw, vh)
+}

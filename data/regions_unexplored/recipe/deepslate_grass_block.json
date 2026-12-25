@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "stone_grass",
+  "key": {
+    "#": "minecraft:deepslate",
+    "X": "#regions_unexplored:grass"
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:deepslate_grass_block"
+  }
+}

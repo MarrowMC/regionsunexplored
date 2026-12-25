@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "shrubs",
+  "key": {
+    "#": "regions_unexplored:willow_sapling"
+  },
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:willow_shrub"
+  }
+}

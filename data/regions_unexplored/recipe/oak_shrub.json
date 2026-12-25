@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "shrubs",
+  "key": {
+    "#": "minecraft:oak_sapling"
+  },
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:oak_shrub"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "values": [
+    "regions_unexplored:alpha_grass_block",
+    "regions_unexplored:ashen_dirt",
+    "regions_unexplored:argillite_grass_block",
+    "regions_unexplored:chalk_grass_block",
+    "regions_unexplored:stone_grass_block",
+    "regions_unexplored:deepslate_grass_block",
+    "regions_unexplored:peat_farmland",
+    "regions_unexplored:silt_farmland",
+    "#regions_unexplored:peat/substrate",
+    "#regions_unexplored:silt/substrate"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "regions_unexplored:block/joshua_leaves_top_base",
+  "textures": {
+    "particle": "regions_unexplored:block/joshua_leaves_top",
+    "cross": "regions_unexplored:block/joshua_leaves_top"
+  }
+}

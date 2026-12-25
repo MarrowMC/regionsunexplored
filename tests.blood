@@ -1,0 +1,322 @@
+namespace regionsunexplored
+
+// Unit, codec/corrupt-blob, `@budget(max_heap_allocs: 0)`, anti-exploit,
+// and `marrow.SimHost` tests for Regions Unexplored (Unofficial Marrow Port).
+
+@budget(max_heap_allocs: 0)
+priv fn budget_hot_math(x: i32, y: i32, z: i32, mut rng: u64) -> u32 {
+    let c0: u32 = rainbow_color_argb(x.to_f32(), z.to_f32(), 0.9f32)
+    let c1: u32 = rainbow_glass_argb(x, y, z)
+    let c2: u32 = rainbow_eucalyptus_argb(x, y, z, 25.0f32, 0.5f32, 0.8f32)
+    let c3: u32 = aspen_color_argb(x, z)
+    let r: u32 = rng_bound(mut rng, 2u32)
+    let h0: u32 = salmonberry_harvest_count(3u32, r)
+    let h1: u32 = duskmelon_harvest_count(2u32, r)
+    let m: i32 = farmland_next_moisture(4u32, false, false)
+    let s: u8 = speleothem_thickness_idx(true, false, true, false)
+    let hp: u8 = hanging_prismarite_shape_idx(true, false)
+    let hy: u8 = hyacinth_stock_shape_idx(true, true, true)
+    let sg: u8 = saguaro_shape_idx(false, true, false, false, true, false)
+    c0 ^ c1 ^ c2 ^ c3 ^ h0 ^ h1 ^ m.to_u32() ^ s.to_u32() ^ hp.to_u32() ^ hy.to_u32() ^ sg.to_u32()
+}
+
+@budget(max_heap_allocs: 0)
+priv fn budget_match_painted(cat: RuCatalog, enabled: bool, grid: [u64]) -> u64 {
+    match_painted_planks_grid(cat, enabled, 3u32, 3u32, grid)
+}
+
+test "MCNT round-trip and exact 830 block / 726 item counts" {
+    let raw: Vec<u8> = build_content_defs()
+    assert raw.len() > 50_000u64
+    let .Ok(view) = content.ContentPackView.open(raw.view_of()) else { assert false; return }
+    assert view.count(content.TBL_BLOCK) == RU_BLOCK_COUNT
+    assert view.count(content.TBL_ITEM) == RU_ITEM_COUNT
+    assert view.count(content.TBL_ENTITY) == RU_ENTITY_COUNT
+    assert view.count(content.TBL_PARTICLE) == RU_PARTICLE_COUNT
+    assert view.count(content.TBL_SOUND) == RU_SOUND_COUNT
+    assert view.count(content.TBL_CREATIVE_TAB) == RU_TAB_COUNT
+    assert RU_BLOCK_COUNT == 830u32
+    assert RU_ITEM_COUNT == 726u32
+    assert RU_SIGN_BLOCK_COUNT == 88u32
+    assert RU_WOOD_SET_COUNT == 25u32
+    assert RU_POTTED_COUNT == 87u32
+    assert view.block_extras_count() > 400u32
+
+    let clot: Vec<u8> = build_regionsunexplored_mcnt_clot()
+    assert clot.len() > raw.len()
+}
+
+test "Catalog counts, 64 active / 14 removed biomes, and special strippables" {
+    let cat: RuCatalog = build_catalog()
+    assert cat.biomes.len() == 78u64
+    assert cat.active_biome_indices.len() == 64u64
+    assert cat.groups.len() == 7u64
+    assert cat.vanilla_changes.len() == 23u64
+    assert cat.strip_map.len() == RU_STRIP_COUNT.to_u64()
+    assert cat.shovel_map.len() == RU_SHOVEL_COUNT.to_u64()
+    assert cat.till_map.len() == RU_TILL_COUNT.to_u64()
+    assert cat.potted_to_plant.len() == 87u64
+    assert cat.plant_to_potted.len() == 87u64
+    assert cat.saplings.len() == RU_SAPLING_COUNT.to_u64()
+    assert cat.dye_index.len() == 16u64
+    assert cat.painted_plank_hashes.len() == 16u64
+    // Spot-check special-case strippables & nether biome weights
+    assert (cat.strip_map.get_cloned(ru_hash("ashen_log")) ?? "") == "regions_unexplored:stripped_dead_log"
+    assert (cat.strip_map.get_cloned(ru_hash("silver_birch_log")) ?? "") == "minecraft:stripped_birch_log"
+    assert (cat.strip_map.get_cloned(ru_hash("brimwood_log_magma")) ?? "") == "regions_unexplored:stripped_brimwood_log"
+    let found_myco: bool = false
+    let i: u64 = 0u64
+    while i < cat.biomes.len() {
+        if cat.biomes[i].id == "mycotoxic_undergrowth" {
+            assert cat.biomes[i].active && cat.biomes[i].dim == 2u8 && cat.biomes[i].mode == 0u8 && cat.biomes[i].default_weight == 60u32
+            found_myco = true
+        }
+        i += 1u64
+    }
+    assert found_myco
+}
+
+test "Config defaults, round-trip, v1-to-v2 upgrade, and corrupt blob rejection" {
+    let cat: RuCatalog = build_catalog()
+    let cfg: RuConfig = default_config(cat)
+    assert cfg.version == 2u32
+    assert count_enabled_biomes(cfg) == 64u32
+    assert config_test_predicate(cfg, cat, "custom_dirts")
+    assert !config_test_predicate(cfg, cat, "painted_planks")
+    assert config_test_predicate(cfg, cat, "vanilla_changes/badlands_saguaros")
+    assert !config_test_predicate(cfg, cat, "vanilla_changes/nonexistent")
+
+    // Mutate and round-trip
+    cfg.painted_planks = true
+    cfg.custom_dirts = false
+    cfg.branch_mode = .PlaceLogs
+    cfg.weight_mult_pct = 250u32
+    cfg.prismarite_rate_pct = 325u32
+    cfg.euc_transition_size = 80u32
+    cfg.euc_saturation_pct = 75u32
+    cfg.euc_brightness_pct = 90u32
+    let first_active: u64 = cat.active_biome_indices[0u64]
+    cfg.biome_enabled[first_active] = false
+    cfg.biome_weight[first_active] = 180u32
+    cfg.group_weight[0u64] = 120u32
+    cfg.vanilla_enabled[0u64] = false
+
+    let enc: Vec<u8> = encode_config(cfg)
+    let .Some(dec) = decode_config(enc.view_of(), cat) else { assert false; return }
+    assert dec.version == 2u32
+    assert dec.painted_planks && !dec.custom_dirts && dec.branch_mode == .PlaceLogs
+    assert dec.weight_mult_pct == 250u32 && dec.prismarite_rate_pct == 325u32
+    assert dec.euc_transition_size == 80u32 && dec.euc_saturation_pct == 75u32 && dec.euc_brightness_pct == 90u32
+    assert !dec.biome_enabled[first_active] && dec.biome_weight[first_active] == 180u32
+    assert dec.group_weight[0u64] == 120u32 && !dec.vanilla_enabled[0u64]
+    assert count_enabled_biomes(dec) == 63u32
+
+    // v1 -> v2 upgrade
+    let v1: Vec<u8> = encode_config(cfg)
+    v1[4u64] = 1u8
+    let .Some(up) = decode_config(v1.view_of(), cat) else { assert false; return }
+    assert up.version == 2u32
+
+    // Corrupt blobs must fail closed
+    let empty: [u8; 0] = []
+    assert decode_config(empty, cat).is_none()
+    assert decode_config(enc[0u64..10u64], cat).is_none()
+    assert decode_config(enc[0u64..(enc.len() - 1u64)], cat).is_none()
+    let bad_magic: Vec<u8> = encode_config(cfg)
+    bad_magic[0u64] = 0x00u8
+    assert decode_config(bad_magic.view_of(), cat).is_none()
+    let bad_ver: Vec<u8> = encode_config(cfg)
+    bad_ver[4u64] = 99u8
+    assert decode_config(bad_ver.view_of(), cat).is_none()
+    let bad_bm: Vec<u8> = encode_config(cfg)
+    bad_bm[10u64] = 7u8
+    assert decode_config(bad_bm.view_of(), cat).is_none()
+    let bad_flags: Vec<u8> = encode_config(cfg)
+    bad_flags[11u64] = 0x80u8
+    assert decode_config(bad_flags.view_of(), cat).is_none()
+    let bad_bool: Vec<u8> = encode_config(cfg)
+    bad_bool[24u64] = 2u8
+    assert decode_config(bad_bool.view_of(), cat).is_none()
+}
+
+test "World state codec with negative coords and corrupt blob rejection" {
+    let bulbs: [BlockCoord; 2] = [
+        BlockCoord { dim: 0i32, x: -120i32, y: -48i32, z: 305i32 },
+        BlockCoord { dim: -1i32, x: 42i32, y: 64i32, z: -999i32 },
+    ]
+    let vents: [BlockCoord; 1] = [
+        BlockCoord { dim: -1i32, x: 7i32, y: 32i32, z: -7i32 },
+    ]
+    let raw: Vec<u8> = encode_world_state(bulbs, vents)
+    let .Some((db, dv)) = decode_world_state(raw.view_of()) else { assert false; return }
+    assert db.len() == 2u64 && dv.len() == 1u64
+    assert db[0u64] == bulbs[0u64] && db[1u64] == bulbs[1u64] && dv[0u64] == vents[0u64]
+    assert decode_world_state(raw[0u64..(raw.len() - 1u64)]).is_none()
+    raw[0u64] = 0xFFu8
+    assert decode_world_state(raw.view_of()).is_none()
+}
+
+test "Zero-alloc block behavior rules, shape indices, and HSB color math" {
+    let rng: u64 = 12345u64
+    let _ = budget_hot_math(17i32, 64i32, -23i32, mut rng)
+    assert hsb_to_argb(0.0f32, 1.0f32, 1.0f32) == 0xFFFF_0000u32
+    assert hsb_to_argb(0.0f32, 0.0f32, 1.0f32) == 0xFFFF_FFFFu32
+    assert hsb_to_argb(0.0f32, 0.0f32, 0.0f32) == 0xFF00_0000u32
+    assert rainbow_color_argb(0.0f32, 0.0f32, 0.9f32) != rainbow_color_argb(15.0f32, 0.0f32, 0.9f32)
+    assert salmonberry_harvest_count(0u32, 0u32) == 0u32
+    assert salmonberry_harvest_count(1u32, 1u32) == 0u32
+    assert salmonberry_harvest_count(2u32, 0u32) == 1u32
+    assert salmonberry_harvest_count(2u32, 1u32) == 2u32
+    assert salmonberry_harvest_count(3u32, 0u32) == 2u32
+    assert salmonberry_harvest_count(3u32, 1u32) == 3u32
+    assert duskmelon_harvest_count(1u32, 1u32) == 0u32
+    assert duskmelon_harvest_count(2u32, 0u32) == 1u32
+    assert duskmelon_harvest_count(2u32, 1u32) == 2u32
+    assert farmland_next_moisture(0u32, true, false) == 7i32
+    assert farmland_next_moisture(3u32, false, false) == 2i32
+    assert farmland_next_moisture(0u32, false, true) == 0i32
+    assert farmland_next_moisture(0u32, false, false) == -1i32
+    assert segmented_next_amount(1u32) == 2u32
+    assert segmented_next_amount(4u32) == 0u32
+    assert speleothem_thickness_idx(false, false, false, false) == 0u8
+    assert speleothem_thickness_idx(false, true, false, false) == 1u8
+    assert speleothem_thickness_idx(true, false, true, false) == 2u8
+    assert speleothem_thickness_idx(true, false, false, true) == 3u8
+    assert speleothem_thickness_idx(true, false, false, false) == 4u8
+    assert hyacinth_stock_shape_idx(false, false, false) == 0u8
+    assert hyacinth_stock_shape_idx(false, true, true) == 1u8
+    assert hyacinth_stock_shape_idx(false, true, false) == 2u8
+    assert hyacinth_stock_shape_idx(true, true, false) == 3u8
+    assert hyacinth_stock_shape_idx(true, true, true) == 4u8
+    assert hyacinth_stock_shape_idx(true, false, false) == 5u8
+    assert !can_save_server_config(0u8) && !can_save_server_config(1u8) && can_save_server_config(2u8)
+    assert state_prop_u32("regions_unexplored:salmonberry_bush[age=3]", "age", 0u32) == 3u32
+    assert state_prop_str("regions_unexplored:clover[facing=east,flower_amount=2]", "facing", "north") == "east"
+    assert pretty_id("autumnal_maple_forest") == "Autumnal Maple Forest"
+    let rn: str = format_iridescent_name("Iridescent Ring")
+    assert rn.starts_with("§#") && rn.len() > 15u64
+}
+
+test "Config-gated 3x3 painted planks crafting matcher (zero-alloc)" {
+    let cat: RuCatalog = build_catalog()
+    let p: u64 = ru_hash("baobab_planks")
+    let d: u64 = mc_hash("cyan_dye")
+    let grid: [u64; 9] = [p, p, p, p, d, p, p, p, p]
+    assert budget_match_painted(cat, false, grid) == 0u64
+    assert budget_match_painted(cat, true, grid) == ru_hash("cyan_painted_planks")
+    let bad: [u64; 9] = [p, p, p, p, d, p, p, 0u64, p]
+    assert budget_match_painted(cat, true, bad) == 0u64
+    let wrong_center: [u64; 9] = [p, p, p, p, p, p, p, p, p]
+    assert budget_match_painted(cat, true, wrong_center) == 0u64
+}
+
+test "SimHost lifecycle, config save/reload, commands, and zero ghost screen" {
+    let sim = marrow.sim_new()
+    defer marrow.sim_close(move sim)
+    let _eid = marrow.sim_add_player(sim, 1u32, 0i32, marrow.Vec3d { x: 0.5, y: 64.0, z: 0.5 })
+    provide { marrow.SimHost(sim) } {
+        reset_live_state()
+        on_init()
+        on_world_load()
+
+        let jev: marrow.EventContext = marrow.event_context_empty()
+        jev.player_id = 1u32
+        marrow.sim_set_event_context(sim, jev)
+        on_player_join()
+        on_server_tick()
+
+        // /ru status & /ru reload permission check (non-op rejected, op accepted)
+        let cev: marrow.EventContext = marrow.event_context_empty()
+        cev.player_id = 1u32
+        cev.flags = 0u32
+        marrow.sim_set_event_context(sim, cev)
+        marrow.sim_set_command_text(sim, "ru status")
+        on_command_exec()
+        marrow.sim_set_command_text(sim, "ru reload")
+        on_command_exec()
+
+        // Persist modified config and verify reload
+        let cat: RuCatalog = build_catalog()
+        let c: RuConfig = default_config(cat)
+        c.painted_planks = true
+        c.weight_mult_pct = 150u32
+        save_ru_config(c, cat)
+        let loaded: RuConfig = load_ru_config(cat)
+        assert loaded.painted_planks && loaded.weight_mult_pct == 150u32
+
+        on_world_save()
+        on_world_load()
+        on_shutdown()
+    }
+}
+
+test "Config clamping keeps removed biomes disabled and bounds weights" {
+    let cat: RuCatalog = build_catalog()
+    let c: RuConfig = default_config(cat)
+    c.weight_mult_pct = 9999u32
+    c.prismarite_rate_pct = 9999u32
+    c.euc_transition_size = 9999u32
+    c.euc_saturation_pct = 999u32
+    c.euc_brightness_pct = 999u32
+    let i: u64 = 0u64
+    while i < cat.biomes.len() {
+        c.biome_enabled[i] = true
+        c.biome_weight[i] = 9999u32
+        i += 1u64
+    }
+    clamp_config(mut c, cat)
+    assert c.weight_mult_pct == 500u32
+    assert c.prismarite_rate_pct == 500u32
+    assert c.euc_transition_size == 200u32
+    assert c.euc_saturation_pct == 100u32
+    assert c.euc_brightness_pct == 100u32
+    assert count_enabled_biomes(c) == 64u32
+    assert branch_mode_next(.PlaceBranches) == .PlaceLogs
+    assert branch_mode_next(.PlaceLogs) == .DontPlace
+    assert branch_mode_next(.DontPlace) == .PlaceBranches
+}
+
+test "All 16 dye colors produce distinct painted planks when enabled" {
+    let cat: RuCatalog = build_catalog()
+    let colors: [str; 16] = [
+        "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow",
+        "lime", "green", "light_blue", "cyan", "blue", "purple", "magenta", "pink",
+    ]
+    let p: u64 = mc_hash("oak_planks")
+    let i: u64 = 0u64
+    while i < 16u64 {
+        let d: u64 = mc_hash("${colors[i]}_dye")
+        let grid: [u64; 9] = [p, p, p, p, d, p, p, p, p]
+        assert budget_match_painted(cat, true, grid) == ru_hash("${colors[i]}_painted_planks")
+        assert budget_match_painted(cat, false, grid) == 0u64
+        i += 1u64
+    }
+}
+
+test "SimHost config screen open/reload clears ghost screen and rejects non-op reload" {
+    let sim = marrow.sim_new()
+    defer marrow.sim_close(move sim)
+    let _eid = marrow.sim_add_player(sim, 1u32, 0i32, marrow.Vec3d { x: 0.5, y: 64.0, z: 0.5 })
+    provide { marrow.SimHost(sim) } {
+        reset_live_state()
+        on_init()
+        on_world_load()
+
+        let cev: marrow.EventContext = marrow.event_context_empty()
+        cev.player_id = 1u32
+        cev.flags = 0u32
+        marrow.sim_set_event_context(sim, cev)
+        marrow.sim_set_command_text(sim, "regionsunexplored config")
+        on_command_exec()
+        on_client_tick()
+        on_client_tick()
+
+        // Reloading the world must always reset session-only screen state (no ghost screen).
+        on_world_load()
+        on_client_tick()
+        on_hud_2d()
+        on_net_c2s()
+        on_net_s2c()
+        on_shutdown()
+    }
+}

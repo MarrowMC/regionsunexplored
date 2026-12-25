@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "hyacinth",
+  "key": {
+    "#": "minecraft:prismarine_slab",
+    "X": "#regions_unexplored:hyacinth_blooms"
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:hyacinth_lamp"
+  }
+}

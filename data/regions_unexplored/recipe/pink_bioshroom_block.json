@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bioshroom_blocks",
+  "key": {
+    "#": "regions_unexplored:pink_bioshroom"
+  },
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "result": {
+    "id": "regions_unexplored:pink_bioshroom_block"
+  }
+}

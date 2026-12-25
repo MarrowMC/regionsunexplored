@@ -1,0 +1,7 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "regions_unexplored:block/redstone_bud",
+    "particle": "regions_unexplored:block/redstone_bud"
+  }
+}

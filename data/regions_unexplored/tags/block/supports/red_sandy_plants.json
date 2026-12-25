@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#c:sands/red",
+      "required": false
+    },
+    {
+      "id": "#c:sandstone/red_blocks",
+      "required": false
+    }
+  ]
+}

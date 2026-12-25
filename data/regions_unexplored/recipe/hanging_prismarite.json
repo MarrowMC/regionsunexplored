@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "prismarite",
+  "key": {
+    "#": "regions_unexplored:prismarite_cluster"
+  },
+  "pattern": [
+    "#",
+    "#",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:hanging_prismarite"
+  }
+}

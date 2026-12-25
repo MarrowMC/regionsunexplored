@@ -1,0 +1,606 @@
+namespace regionsunexplored
+
+// Catalog construction, `RUCommonConfig` v2 + `RUClientConfig` defaults,
+// clamping, v1->v2 upgrade, binary blob codec (corrupt-safe), and `marrow.Save` I/O.
+
+priv const CFG_MAGIC: u32 = 0x5255_4346u32 // "RUCF"
+priv const WLD_MAGIC: u32 = 0x5255_574Cu32 // "RUWL"
+
+/// Builds the complete `RuCatalog` from `data_catalog.blood`.
+pub fn build_catalog() -> RuCatalog {
+    let biomes: Vec<BiomeMeta> = Vec.with_capacity<BiomeMeta>(RU_BIOME_COUNT.to_u64())
+    let active_idx: Vec<u64> = Vec.with_capacity<u64>(RU_ACTIVE_BIOME_COUNT.to_u64())
+    let bc: Vec<str> = Vec.new<str>()
+    raw_biome_chunks(mut bc)
+    let ci: u64 = 0u64
+    while ci < bc.len() {
+        let ls: Vec<str> = bc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 7u64 {
+                    let id: str = p[0u64].clone()
+                    let act: bool = p[1u64] == "1"
+                    let idx: u64 = biomes.len()
+                    if act { active_idx.push(idx) }
+                    biomes.push(BiomeMeta {
+                        label: pretty_id(id),
+                        id,
+                        active: act,
+                        dim: parse_u32_or(p[2u64], 0u32).to_u8(),
+                        mode: parse_u32_or(p[3u64], 0u32).to_u8(),
+                        default_weight: std.num.min(parse_u32_or(p[4u64], 50u32), RU_MAX_WEIGHT),
+                        group: p[5u64].clone(),
+                        targets: p[6u64].clone(),
+                    })
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    let groups: Vec<BiomeGroupMeta> = Vec.with_capacity<BiomeGroupMeta>(RU_BIOME_GROUP_COUNT.to_u64())
+    let gc: Vec<str> = Vec.new<str>()
+    raw_biome_group_chunks(mut gc)
+    ci = 0u64
+    while ci < gc.len() {
+        let ls: Vec<str> = gc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 3u64 {
+                    let id: str = p[0u64].clone()
+                    groups.push(BiomeGroupMeta {
+                        label: pretty_id(id),
+                        id,
+                        default_weight: std.num.min(parse_u32_or(p[1u64], 50u32), RU_MAX_WEIGHT),
+                        targets: p[2u64].clone(),
+                    })
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    let vcs: Vec<VanillaToggleMeta> = Vec.with_capacity<VanillaToggleMeta>(RU_VANILLA_CHANGE_COUNT.to_u64())
+    let vc: Vec<str> = Vec.new<str>()
+    raw_vanilla_change_chunks(mut vc)
+    ci = 0u64
+    while ci < vc.len() {
+        let ls: Vec<str> = vc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 2u64 {
+                    let k: str = p[0u64].clone()
+                    vcs.push(VanillaToggleMeta {
+                        label: pretty_id(k),
+                        key: k,
+                        desc: p[1u64].clone(),
+                    })
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    let strip_map: Map<u64, str> = Map.new<u64, str>()
+    let sc: Vec<str> = Vec.new<str>()
+    raw_strip_chunks(mut sc)
+    fill_pair_map(sc, mut strip_map)
+
+    let shovel_map: Map<u64, str> = Map.new<u64, str>()
+    let shc: Vec<str> = Vec.new<str>()
+    raw_shovel_chunks(mut shc)
+    fill_pair_map(shc, mut shovel_map)
+
+    let till_map: Map<u64, str> = Map.new<u64, str>()
+    let tc: Vec<str> = Vec.new<str>()
+    raw_till_chunks(mut tc)
+    fill_pair_map(tc, mut till_map)
+
+    let saplings: Vec<SaplingSpec> = Vec.new<SaplingSpec>()
+    let sap_map: Map<u64, u64> = Map.new<u64, u64>()
+    let spc: Vec<str> = Vec.new<str>()
+    raw_sapling_chunks(mut spc)
+    ci = 0u64
+    while ci < spc.len() {
+        let ls: Vec<str> = spc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 4u64 {
+                    let id: str = p[0u64].clone()
+                    let idx: u64 = saplings.len()
+                    let _ = sap_map.insert(ru_hash(id), idx)
+                    saplings.push(SaplingSpec {
+                        id,
+                        log_id: p[1u64].clone(),
+                        leaf_id: p[2u64].clone(),
+                        style: parse_u32_or(p[3u64], 0u32).to_u8(),
+                    })
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    let potted_to_plant: Map<u64, str> = Map.new<u64, str>()
+    let plant_to_potted: Map<u64, str> = Map.new<u64, str>()
+    let pc: Vec<str> = Vec.new<str>()
+    raw_potted_chunks(mut pc)
+    ci = 0u64
+    while ci < pc.len() {
+        let ls: Vec<str> = pc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 2u64 {
+                    let plant: str = p[0u64].clone()
+                    let pot: str = p[1u64].clone()
+                    let _ = potted_to_plant.insert(ru_hash(pot), plant.clone())
+                    let _ = plant_to_potted.insert(ru_hash(plant), pot)
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    let colors: [str; 16] = [
+        "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow",
+        "lime", "green", "light_blue", "cyan", "blue", "purple", "magenta", "pink",
+    ]
+    let dye_index: Map<u64, u8> = Map.new<u64, u8>()
+    let painted_hashes: Vec<u64> = Vec.with_capacity<u64>(16u64)
+    let k: u64 = 0u64
+    while k < 16u64 {
+        let c: str = colors[k]
+        let _ = dye_index.insert(mc_hash("${c}_dye"), k.to_u8())
+        painted_hashes.push(ru_hash("${c}_painted_planks"))
+        k += 1u64
+    }
+
+    let plank_hashes: Set<u64> = Set.new<u64>()
+    let mc_planks: [str; 12] = [
+        "oak_planks", "spruce_planks", "birch_planks", "jungle_planks",
+        "acacia_planks", "dark_oak_planks", "mangrove_planks", "cherry_planks",
+        "pale_oak_planks", "bamboo_planks", "crimson_planks", "warped_planks",
+    ]
+    k = 0u64
+    while k < 12u64 { let _ = plank_hashes.insert(mc_hash(mc_planks[k])); k += 1u64 }
+
+    let seg: Set<u64> = Set.new<u64>()
+    let bseg: Set<u64> = Set.new<u64>()
+    let shrubs: Set<u64> = Set.new<u64>()
+    let tvines: Set<u64> = Set.new<u64>()
+    let blkc: Vec<str> = Vec.new<str>()
+    raw_block_chunks(mut blkc)
+    ci = 0u64
+    while ci < blkc.len() {
+        let ls: Vec<str> = blkc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 12u64 {
+                    let id: str = p[0u64].clone()
+                    let pp: u32 = parse_u32_or(p[11u64], 0u32)
+                    if id.ends_with("_planks") { let _ = plank_hashes.insert(ru_hash(id)) }
+                    if pp == 6u32 {
+                        let _ = seg.insert(ru_hash(id))
+                        if !id.ends_with("_leaf_litter") { let _ = bseg.insert(ru_hash(id)) }
+                    }
+                    if pp == 9u32 { let _ = tvines.insert(ru_hash(id)) }
+                    if id.ends_with("_shrub") { let _ = shrubs.insert(ru_hash(id)) }
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    let tiers: [str; 7] = ["wooden", "stone", "copper", "iron", "golden", "diamond", "netherite"]
+    let axes: Set<u64> = Set.new<u64>()
+    let shovels: Set<u64> = Set.new<u64>()
+    let hoes: Set<u64> = Set.new<u64>()
+    k = 0u64
+    while k < 7u64 {
+        let t: str = tiers[k]
+        let _ = axes.insert(mc_hash("${t}_axe"))
+        let _ = shovels.insert(mc_hash("${t}_shovel"))
+        let _ = hoes.insert(mc_hash("${t}_hoe"))
+        k += 1u64
+    }
+
+    RuCatalog {
+        biomes,
+        active_biome_indices: active_idx,
+        groups,
+        vanilla_changes: vcs,
+        strip_map,
+        shovel_map,
+        till_map,
+        sapling_by_hash: sap_map,
+        saplings,
+        dye_index,
+        plank_hashes,
+        painted_plank_hashes: painted_hashes,
+        axe_hashes: axes,
+        shovel_hashes: shovels,
+        hoe_hashes: hoes,
+        segmented_hashes: seg,
+        bonemeal_seg_hashes: bseg,
+        shrub_hashes: shrubs,
+        tip_vine_hashes: tvines,
+        potted_to_plant,
+        plant_to_potted,
+    }
+}
+
+priv fn fill_pair_map(chunks: Vec<str>, mut out: Map<u64, str>) {
+    let ci: u64 = 0u64
+    while ci < chunks.len() {
+        let ls: Vec<str> = chunks[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 2u64 {
+                    let _ = out.insert(full_hash(p[0u64]), p[1u64].clone())
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+}
+
+/// Returns the default `RuConfig` matching upstream `RUCommonConfig.DEFAULT` + `RUClientConfig.DEFAULT`.
+pub fn default_config(cat: RuCatalog) -> RuConfig {
+    let be: Vec<bool> = Vec.with_capacity<bool>(cat.biomes.len())
+    let bw: Vec<u32> = Vec.with_capacity<u32>(cat.biomes.len())
+    let i: u64 = 0u64
+    while i < cat.biomes.len() {
+        be.push(cat.biomes[i].active)
+        bw.push(cat.biomes[i].default_weight)
+        i += 1u64
+    }
+    let gw: Vec<u32> = Vec.with_capacity<u32>(cat.groups.len())
+    i = 0u64
+    while i < cat.groups.len() {
+        gw.push(cat.groups[i].default_weight)
+        i += 1u64
+    }
+    let ve: Vec<bool> = Vec.with_capacity<bool>(cat.vanilla_changes.len())
+    i = 0u64
+    while i < cat.vanilla_changes.len() {
+        ve.push(true)
+        i += 1u64
+    }
+    RuConfig {
+        version: RU_CONFIG_VERSION,
+        weight_mult_pct: 100u32,
+        biome_enabled: be,
+        biome_weight: bw,
+        group_weight: gw,
+        vanilla_enabled: ve,
+        branch_mode: .PlaceBranches,
+        custom_dirts: true,
+        small_oak_trees: false,
+        painted_planks: false,
+        prismarite_rate_pct: 100u32,
+        euc_transition_size: 25u32,
+        euc_saturation_pct: 50u32,
+        euc_brightness_pct: 80u32,
+    }
+}
+
+/// Deep-copies a `RuConfig`.
+pub fn clone_config(c: RuConfig) -> RuConfig {
+    let be: Vec<bool> = Vec.with_capacity<bool>(c.biome_enabled.len())
+    let i: u64 = 0u64
+    while i < c.biome_enabled.len() { be.push(c.biome_enabled[i]); i += 1u64 }
+    let bw: Vec<u32> = Vec.with_capacity<u32>(c.biome_weight.len())
+    i = 0u64
+    while i < c.biome_weight.len() { bw.push(c.biome_weight[i]); i += 1u64 }
+    let gw: Vec<u32> = Vec.with_capacity<u32>(c.group_weight.len())
+    i = 0u64
+    while i < c.group_weight.len() { gw.push(c.group_weight[i]); i += 1u64 }
+    let ve: Vec<bool> = Vec.with_capacity<bool>(c.vanilla_enabled.len())
+    i = 0u64
+    while i < c.vanilla_enabled.len() { ve.push(c.vanilla_enabled[i]); i += 1u64 }
+    RuConfig {
+        version: c.version,
+        weight_mult_pct: c.weight_mult_pct,
+        biome_enabled: be,
+        biome_weight: bw,
+        group_weight: gw,
+        vanilla_enabled: ve,
+        branch_mode: c.branch_mode,
+        custom_dirts: c.custom_dirts,
+        small_oak_trees: c.small_oak_trees,
+        painted_planks: c.painted_planks,
+        prismarite_rate_pct: c.prismarite_rate_pct,
+        euc_transition_size: c.euc_transition_size,
+        euc_saturation_pct: c.euc_saturation_pct,
+        euc_brightness_pct: c.euc_brightness_pct,
+    }
+}
+
+/// Clamps all numeric fields and upgrades config version `1` -> `2` in place.
+pub fn clamp_config(mut c: RuConfig, cat: RuCatalog) {
+    c.version = RU_CONFIG_VERSION
+    c.weight_mult_pct = std.num.min(c.weight_mult_pct, 500u32)
+    c.prismarite_rate_pct = std.num.min(c.prismarite_rate_pct, 500u32)
+    c.euc_transition_size = std.num.min(c.euc_transition_size, 200u32)
+    c.euc_saturation_pct = std.num.min(c.euc_saturation_pct, 100u32)
+    c.euc_brightness_pct = std.num.min(c.euc_brightness_pct, 100u32)
+    let i: u64 = 0u64
+    while i < c.biome_weight.len() && i < cat.biomes.len() {
+        if !cat.biomes[i].active {
+            c.biome_enabled[i] = false
+            c.biome_weight[i] = 0u32
+        } else {
+            c.biome_weight[i] = std.num.min(c.biome_weight[i], RU_MAX_WEIGHT)
+        }
+        i += 1u64
+    }
+    i = 0u64
+    while i < c.group_weight.len() {
+        c.group_weight[i] = std.num.min(c.group_weight[i], RU_MAX_WEIGHT)
+        i += 1u64
+    }
+}
+
+/// Evaluates upstream `RUCommonConfig.test(key)` (`custom_dirts`, `painted_planks`, `vanilla_changes/<k>`).
+pub fn config_test_predicate(c: RuConfig, cat: RuCatalog, key: str) -> bool {
+    if key == "custom_dirts" { return c.custom_dirts }
+    if key == "painted_planks" { return c.painted_planks }
+    if key == "small_oak_trees" { return c.small_oak_trees }
+    if key.starts_with("vanilla_changes/") && key.len() > 16u64 {
+        let sub: str = key[16u64..key.len()].clone()
+        let i: u64 = 0u64
+        while i < cat.vanilla_changes.len() && i < c.vanilla_enabled.len() {
+            if cat.vanilla_changes[i].key == sub { return c.vanilla_enabled[i] }
+            i += 1u64
+        }
+    }
+    false
+}
+
+/// Counts enabled active biomes in `c`.
+@budget(max_heap_allocs: 0)
+pub fn count_enabled_biomes(c: RuConfig) -> u32 {
+    let n: u32 = 0u32
+    let i: u64 = 0u64
+    while i < c.biome_enabled.len() {
+        if c.biome_enabled[i] { n += 1u32 }
+        i += 1u64
+    }
+    n
+}
+
+/// Encodes `RuConfig` into a compact, versioned little-endian binary blob.
+pub fn encode_config(c: RuConfig) -> Vec<u8> {
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(384u64)
+    out.push_u32_le(CFG_MAGIC)
+    out.push_u32_le(c.version)
+    out.push_u16_le(std.num.min(c.weight_mult_pct, 500u32).to_u16())
+    out.push_byte(branch_mode_to_u8(c.branch_mode))
+    let flags: u8 = (if c.custom_dirts { 1u8 } else { 0u8 })
+        | (if c.small_oak_trees { 2u8 } else { 0u8 })
+        | (if c.painted_planks { 4u8 } else { 0u8 })
+    out.push_byte(flags)
+    out.push_u16_le(std.num.min(c.prismarite_rate_pct, 500u32).to_u16())
+    out.push_u16_le(std.num.min(c.euc_transition_size, 200u32).to_u16())
+    out.push_byte(std.num.min(c.euc_saturation_pct, 100u32).to_u8())
+    out.push_byte(std.num.min(c.euc_brightness_pct, 100u32).to_u8())
+    out.push_u16_le(c.biome_enabled.len().to_u16())
+    out.push_u16_le(c.group_weight.len().to_u16())
+    out.push_u16_le(c.vanilla_enabled.len().to_u16())
+    let i: u64 = 0u64
+    while i < c.biome_enabled.len() {
+        out.push_byte(if c.biome_enabled[i] { 1u8 } else { 0u8 })
+        let w: u32 = if i < c.biome_weight.len() { std.num.min(c.biome_weight[i], RU_MAX_WEIGHT) } else { 0u32 }
+        out.push_u16_le(w.to_u16())
+        i += 1u64
+    }
+    i = 0u64
+    while i < c.group_weight.len() {
+        out.push_u16_le(std.num.min(c.group_weight[i], RU_MAX_WEIGHT).to_u16())
+        i += 1u64
+    }
+    i = 0u64
+    while i < c.vanilla_enabled.len() {
+        out.push_byte(if c.vanilla_enabled[i] { 1u8 } else { 0u8 })
+        i += 1u64
+    }
+    std.bytes.Bytes.into_vec(move out)
+}
+
+/// Decodes a `RuConfig` binary blob (accepts v1 and v2; rejects corrupt/truncated/oversized blobs).
+pub fn decode_config(raw: [u8], cat: RuCatalog) -> Option<RuConfig> {
+    if raw.len() < 24u64 || raw.len() > RU_NET_MAX_BYTES { return .None }
+    if (prim.read_u32_le(raw, 0u64) ?? 0u32) != CFG_MAGIC { return .None }
+    let ver: u32 = (prim.read_u32_le(raw, 4u64) ?? 0u32)
+    if ver != 1u32 && ver != RU_CONFIG_VERSION { return .None }
+    let bm_raw: u8 = raw[10u64]
+    if bm_raw > 2u8 { return .None }
+    let flags: u8 = raw[11u64]
+    if (flags & 0xF8u8) != 0u8 { return .None }
+    let nb: u64 = (prim.read_u16_le(raw, 18u64) ?? 0u16).to_u64()
+    let ng: u64 = (prim.read_u16_le(raw, 20u64) ?? 0u16).to_u64()
+    let nv: u64 = (prim.read_u16_le(raw, 22u64) ?? 0u16).to_u64()
+    if nb != cat.biomes.len() || ng != cat.groups.len() || nv != cat.vanilla_changes.len() { return .None }
+    let expected: u64 = 24u64 + nb * 3u64 + ng * 2u64 + nv
+    if raw.len() != expected { return .None }
+
+    let c: RuConfig = default_config(cat)
+    c.version = ver
+    c.weight_mult_pct = (prim.read_u16_le(raw, 8u64) ?? 0u16).to_u32()
+    c.branch_mode = branch_mode_from_u8(bm_raw)
+    c.custom_dirts = (flags & 1u8) != 0u8
+    c.small_oak_trees = (flags & 2u8) != 0u8
+    c.painted_planks = (flags & 4u8) != 0u8
+    c.prismarite_rate_pct = (prim.read_u16_le(raw, 12u64) ?? 0u16).to_u32()
+    c.euc_transition_size = (prim.read_u16_le(raw, 14u64) ?? 0u16).to_u32()
+    c.euc_saturation_pct = raw[16u64].to_u32()
+    c.euc_brightness_pct = raw[17u64].to_u32()
+    let off: u64 = 24u64
+    let i: u64 = 0u64
+    while i < nb {
+        let eb: u8 = raw[off]
+        if eb > 1u8 { return .None }
+        c.biome_enabled[i] = eb == 1u8
+        c.biome_weight[i] = (prim.read_u16_le(raw, off + 1u64) ?? 0u16).to_u32()
+        off += 3u64
+        i += 1u64
+    }
+    i = 0u64
+    while i < ng {
+        c.group_weight[i] = (prim.read_u16_le(raw, off) ?? 0u16).to_u32()
+        off += 2u64
+        i += 1u64
+    }
+    i = 0u64
+    while i < nv {
+        let ev: u8 = raw[off]
+        if ev > 1u8 { return .None }
+        c.vanilla_enabled[i] = ev == 1u8
+        off += 1u64
+        i += 1u64
+    }
+    clamp_config(mut c, cat)
+    .Some(c)
+}
+
+/// Loads `RuConfig` from `marrow.Save` (blob + scalar overrides), falling back safely to defaults.
+pub fn load_ru_config(cat: RuCatalog) -> RuConfig needs { marrow.Save } {
+    let buf: [u8; 1024] = [0u8; 1024]
+    let got: i64 = marrow.Save.load_blob(RU_CFG_BLOB_KEY, mut buf)
+    let c: RuConfig = if got > 0i64 && got <= 1024i64 {
+        decode_config(buf[0u64..got.to_u64()], cat) ?? default_config(cat)
+    } else {
+        default_config(cat)
+    }
+    let pp: str = marrow.Save.cfg_get("regionsunexplored.painted_planks", if c.painted_planks { "true" } else { "false" })
+    c.painted_planks = pp == "true" || pp == "1"
+    let cd: str = marrow.Save.cfg_get("regionsunexplored.custom_dirts", if c.custom_dirts { "true" } else { "false" })
+    c.custom_dirts = cd == "true" || cd == "1"
+    let so: str = marrow.Save.cfg_get("regionsunexplored.small_oak_trees", if c.small_oak_trees { "true" } else { "false" })
+    c.small_oak_trees = so == "true" || so == "1"
+    let wm: str = marrow.Save.cfg_get("regionsunexplored.weight_mult_pct", "${c.weight_mult_pct}")
+    c.weight_mult_pct = parse_u32_or(wm, c.weight_mult_pct)
+    let bm: str = marrow.Save.cfg_get("regionsunexplored.branch_mode", "${branch_mode_to_u8(c.branch_mode)}")
+    c.branch_mode = branch_mode_from_u8(parse_u32_or(bm, 0u32).to_u8())
+    clamp_config(mut c, cat)
+    c
+}
+
+/// Persists `RuConfig` to `marrow.Save`.
+pub fn save_ru_config(c: RuConfig, cat: RuCatalog) needs { marrow.Save } {
+    let cc: RuConfig = clone_config(c)
+    clamp_config(mut cc, cat)
+    let raw: Vec<u8> = encode_config(cc)
+    let _ = marrow.Save.save_blob(RU_CFG_BLOB_KEY, raw.view_of())
+    marrow.Save.cfg_set("regionsunexplored.painted_planks", if cc.painted_planks { "true" } else { "false" })
+    marrow.Save.cfg_set("regionsunexplored.custom_dirts", if cc.custom_dirts { "true" } else { "false" })
+    marrow.Save.cfg_set("regionsunexplored.small_oak_trees", if cc.small_oak_trees { "true" } else { "false" })
+    marrow.Save.cfg_set("regionsunexplored.weight_mult_pct", "${cc.weight_mult_pct}")
+    marrow.Save.cfg_set("regionsunexplored.branch_mode", "${branch_mode_to_u8(cc.branch_mode)}")
+}
+
+/// Encodes tracked `redstone_bulb` and `ash_vent` positions into a bounded binary blob.
+pub fn encode_world_state(bulbs: [BlockCoord], vents: [BlockCoord]) -> Vec<u8> {
+    let nb: u64 = std.num.min(bulbs.len(), RU_MAX_TRACKED_POS)
+    let nv: u64 = std.num.min(vents.len(), RU_MAX_TRACKED_POS)
+    let out: std.bytes.Bytes = std.bytes.Bytes.with_capacity(16u64 + (nb + nv) * 16u64)
+    out.push_u32_le(WLD_MAGIC)
+    out.push_u32_le(1u32)
+    out.push_u32_le(nb.to_u32())
+    out.push_u32_le(nv.to_u32())
+    let i: u64 = 0u64
+    while i < nb {
+        push_coord(mut out, bulbs[i])
+        i += 1u64
+    }
+    i = 0u64
+    while i < nv {
+        push_coord(mut out, vents[i])
+        i += 1u64
+    }
+    std.bytes.Bytes.into_vec(move out)
+}
+
+priv fn push_i32_le(mut out: std.bytes.Bytes, v: i32) {
+    let u: u32 = if v < 0i32 { (v.to_i64() + 4_294_967_296i64).to_u32() } else { v.to_u32() }
+    out.push_u32_le(u)
+}
+
+priv fn push_coord(mut out: std.bytes.Bytes, c: BlockCoord) {
+    push_i32_le(mut out, c.dim)
+    push_i32_le(mut out, c.x)
+    push_i32_le(mut out, c.y)
+    push_i32_le(mut out, c.z)
+}
+
+/// Decodes tracked `redstone_bulb` and `ash_vent` positions, returning `.None` on corrupt data.
+pub fn decode_world_state(raw: [u8]) -> Option<(Vec<BlockCoord>, Vec<BlockCoord>)> {
+    if raw.len() < 16u64 { return .None }
+    if (prim.read_u32_le(raw, 0u64) ?? 0u32) != WLD_MAGIC || (prim.read_u32_le(raw, 4u64) ?? 0u32) != 1u32 { return .None }
+    let nb: u64 = (prim.read_u32_le(raw, 8u64) ?? 0u32).to_u64()
+    let nv: u64 = (prim.read_u32_le(raw, 12u64) ?? 0u32).to_u64()
+    if nb > RU_MAX_TRACKED_POS || nv > RU_MAX_TRACKED_POS { return .None }
+    if raw.len() != 16u64 + (nb + nv) * 16u64 { return .None }
+    let bulbs: Vec<BlockCoord> = Vec.with_capacity<BlockCoord>(nb)
+    let vents: Vec<BlockCoord> = Vec.with_capacity<BlockCoord>(nv)
+    let off: u64 = 16u64
+    let i: u64 = 0u64
+    while i < nb {
+        bulbs.push(BlockCoord {
+            dim: (prim.read_i32_le(raw, off) ?? 0i32),
+            x: (prim.read_i32_le(raw, off + 4u64) ?? 0i32),
+            y: (prim.read_i32_le(raw, off + 8u64) ?? 0i32),
+            z: (prim.read_i32_le(raw, off + 12u64) ?? 0i32),
+        })
+        off += 16u64
+        i += 1u64
+    }
+    i = 0u64
+    while i < nv {
+        vents.push(BlockCoord {
+            dim: (prim.read_i32_le(raw, off) ?? 0i32),
+            x: (prim.read_i32_le(raw, off + 4u64) ?? 0i32),
+            y: (prim.read_i32_le(raw, off + 8u64) ?? 0i32),
+            z: (prim.read_i32_le(raw, off + 12u64) ?? 0i32),
+        })
+        off += 16u64
+        i += 1u64
+    }
+    .Some((bulbs, vents))
+}
+
+/// Returns a closed `RuScreen` initialized with a copy of `cfg`.
+pub fn closed_screen(cfg: RuConfig) -> RuScreen {
+    RuScreen {
+        open: false,
+        saw_open: false,
+        close_req: false,
+        save_pending: false,
+        pending_open_ticks: 0u8,
+        tab: .Biomes,
+        scroll_row: 0u32,
+        dim_filter: 0u8,
+        draft: clone_config(cfg),
+    }
+}

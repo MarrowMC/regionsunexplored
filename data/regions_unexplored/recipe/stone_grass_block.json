@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "stone_grass",
+  "key": {
+    "#": "minecraft:stone",
+    "X": "#regions_unexplored:grass"
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:stone_grass_block"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "regions_unexplored:block/cattail_top",
+    "particle": "regions_unexplored:block/cattail_top"
+  }
+}

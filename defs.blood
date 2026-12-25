@@ -1,0 +1,502 @@
+namespace regionsunexplored
+
+// Declarative `MCNT` v1 content registration for Regions Unexplored 0.7.0+beta3:
+// - 830 blocks (25 wood sets, 88 signs/hanging signs, 48 painted, 16 snowbelles,
+//   87 potted plants, 44 natural sets, chalk, soils, bioshrooms, prismarite, cave/nether)
+// - 726 items (with MITX food, consume effects, suspicious stew effects, compost, fuel,
+//   paired block IDs, and double-high placement; 32 boat items await core boat entity bases)
+// - 1 entity (ashen; 32 boat/chest_boat entities blocked on core)
+// - 14 particle types (6 simple + 8 colored registered as simple pending ColorParticleOption)
+// - 38 sound events (routed via sounds.json "type": "event" to vanilla block sounds)
+// - 1 creative tab (`regions_unexplored:main`, icon `prismarite_cluster`)
+
+priv fn map_sound(code: u32) -> content.BlockSound {
+    match code {
+        1u32 => .Wood,
+        2u32 => .Gravel,
+        3u32 => .Grass,
+        4u32 => .LilyPad,
+        5u32 => .Metal,
+        6u32 => .Glass,
+        7u32 => .Wool,
+        8u32 => .Sand,
+        9u32 => .Snow,
+        10u32 => .WetGrass,
+        11u32 => .Bamboo,
+        12u32 => .SweetBerryBush,
+        13u32 => .Crop,
+        14u32 => .Vine,
+        15u32 => .Stem,
+        16u32 => .Nylium,
+        17u32 => .Fungus,
+        18u32 => .Roots,
+        19u32 => .Shroomlight,
+        20u32 => .WeepingVines,
+        21u32 => .Basalt,
+        22u32 => .WartBlock,
+        23u32 => .Netherrack,
+        24u32 => .NetherSprouts,
+        25u32 => .AmethystBlock,
+        26u32 => .AmethystCluster,
+        27u32 => .SmallAmethystBud,
+        28u32 => .LargeAmethystBud,
+        29u32 => .Tuff,
+        30u32 => .Calcite,
+        31u32 => .PointedDripstone,
+        32u32 => .CaveVines,
+        33u32 => .Azalea,
+        34u32 => .FloweringAzalea,
+        35u32 => .MossCarpet,
+        36u32 => .PinkPetals,
+        37u32 => .LeafLitter,
+        38u32 => .Moss,
+        39u32 => .RootedDirt,
+        40u32 => .HangingRoots,
+        41u32 => .AzaleaLeaves,
+        42u32 => .GlowLichen,
+        43u32 => .Deepslate,
+        44u32 => .MangroveRoots,
+        45u32 => .Mud,
+        46u32 => .MudBricks,
+        47u32 => .PackedMud,
+        48u32 => .HangingSign,
+        49u32 => .NetherWoodHangingSign,
+        50u32 => .BambooWoodHangingSign,
+        51u32 => .BambooWood,
+        52u32 => .NetherWood,
+        53u32 => .CherryWood,
+        54u32 => .CherrySapling,
+        55u32 => .CherryLeaves,
+        56u32 => .CherryWoodHangingSign,
+        57u32 => .Lantern,
+        58u32 => .Froglight,
+        59u32 => .Cobweb,
+        60u32 => .CactusFlower,
+        61u32 => .DecoratedPot,
+        62u32 => .SculkSensor,
+        63u32 => .Sculk,
+        _ => .Stone,
+    }
+}
+
+priv fn add_prop(
+    mut b: content.ContentPackBuilder,
+    ns: str,
+    name: str,
+    values: str,
+    kind: u8,
+    bits: u8,
+    count: u16,
+    min_val: i16,
+    def_val: u16,
+) {
+    b.add_state_prop(ns, name, values, content.StatePropSpec {
+        id_hash: 0u64,
+        name_off: 0u32,
+        name_len: 0u32,
+        values_off: 0u32,
+        values_len: 0u32,
+        kind,
+        bit_width: bits,
+        value_count: count,
+        min_val,
+        default_val: def_val,
+    })
+}
+
+priv fn register_state_props(mut b: content.ContentPackBuilder) {
+    add_prop(mut b, RU_NS, "snowy", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "moisture", "0,1,2,3,4,5,6,7", content.PROP_INT, 3u8, 8u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS_AGE2, "age", "0,1,2", content.PROP_INT, 2u8, 3u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS_AGE3, "age", "0,1,2,3", content.PROP_INT, 2u8, 4u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS_AGE4, "age", "0,1,2,3,4", content.PROP_INT, 3u8, 5u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS_AGE25, "age", "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25", content.PROP_INT, 5u8, 26u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "flower_amount", "1,2,3,4", content.PROP_INT, 2u8, 4u16, 1i16, 0u16)
+    add_prop(mut b, RU_NS, "smouldering", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "closed", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "tip", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 1u16)
+    add_prop(mut b, RU_NS, "transition_block", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "leaves", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "natural", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "cactus_shape", "up_down,north_south,east_west,north_up,south_up,east_up,west_up", content.PROP_ENUM, 3u8, 7u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "hanging_prismarite_shape", "tip,frustum,column", content.PROP_ENUM, 2u8, 3u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "thickness", "tip,tip_merge,frustum,middle,base", content.PROP_ENUM, 3u8, 5u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "vertical_direction", "up,down", content.PROP_ENUM, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "tall_hyacinth_stock_shape", "base_tip,base_frustum,base,middle,frustum,tip", content.PROP_ENUM, 3u8, 6u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "north", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "south", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "east", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "west", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "up", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "down", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 1u16)
+    add_prop(mut b, RU_NS, "stage", "0,1", content.PROP_INT, 1u8, 2u16, 0i16, 0u16)
+    add_prop(mut b, RU_NS, "distance", "1,2,3,4,5,6,7", content.PROP_INT, 3u8, 7u16, 1i16, 6u16)
+    add_prop(mut b, RU_NS, "persistent", "false,true", content.PROP_BOOL, 1u8, 2u16, 0i16, 0u16)
+}
+
+priv fn link1(mut b: content.ContentPackBuilder, id: str, h0: u64) {
+    let ps: [u64; 1] = [h0]
+    let _ = b.set_block_state_props(RU_NS, id, ps)
+}
+
+priv fn link2(mut b: content.ContentPackBuilder, id: str, h0: u64, h1: u64) {
+    let ps: [u64; 2] = [h0, h1]
+    let _ = b.set_block_state_props(RU_NS, id, ps)
+}
+
+priv fn link3(mut b: content.ContentPackBuilder, id: str, h0: u64, h1: u64, h2: u64) {
+    let ps: [u64; 3] = [h0, h1, h2]
+    let _ = b.set_block_state_props(RU_NS, id, ps)
+}
+
+priv fn apply_prop_profile(mut b: content.ContentPackBuilder, id: str, pp: u32) {
+    if pp == 0u32 { return }
+    if pp == 1u32 { link1(mut b, id, ru_hash("snowy")) }
+    else if pp == 2u32 { link1(mut b, id, ru_hash("moisture")) }
+    else if pp == 3u32 { link1(mut b, id, content.id_hash(RU_NS_AGE2, "age")) }
+    else if pp == 4u32 { link1(mut b, id, content.id_hash(RU_NS_AGE3, "age")) }
+    else if pp == 5u32 { link1(mut b, id, content.id_hash(RU_NS_AGE4, "age")) }
+    else if pp == 6u32 { link1(mut b, id, ru_hash("flower_amount")) }
+    else if pp == 7u32 { link1(mut b, id, ru_hash("smouldering")) }
+    else if pp == 8u32 { link1(mut b, id, ru_hash("closed")) }
+    else if pp == 9u32 { link1(mut b, id, ru_hash("tip")) }
+    else if pp == 10u32 { link1(mut b, id, ru_hash("transition_block")) }
+    else if pp == 11u32 { link1(mut b, id, ru_hash("leaves")) }
+    else if pp == 12u32 { link1(mut b, id, ru_hash("natural")) }
+    else if pp == 13u32 { link1(mut b, id, ru_hash("cactus_shape")) }
+    else if pp == 14u32 { link1(mut b, id, ru_hash("hanging_prismarite_shape")) }
+    else if pp == 15u32 { link2(mut b, id, ru_hash("thickness"), ru_hash("vertical_direction")) }
+    else if pp == 16u32 { link1(mut b, id, ru_hash("tall_hyacinth_stock_shape")) }
+    else if pp == 17u32 {
+        let ps: [u64; 6] = [
+            ru_hash("north"), ru_hash("south"), ru_hash("east"),
+            ru_hash("west"), ru_hash("up"), ru_hash("down"),
+        ]
+        let _ = b.set_block_state_props(RU_NS, id, ps)
+    }
+    else if pp == 18u32 { link1(mut b, id, ru_hash("stage")) }
+    else if pp == 19u32 { link2(mut b, id, ru_hash("distance"), ru_hash("persistent")) }
+    else if pp == 20u32 { link3(mut b, id, content.id_hash(RU_NS_AGE4, "age"), ru_hash("distance"), ru_hash("persistent")) }
+    else if pp == 21u32 { link1(mut b, id, content.id_hash(RU_NS_AGE25, "age")) }
+}
+
+priv fn qb(x0: i16, y0: i16, z0: i16, x1: i16, y1: i16, z1: i16) -> content.QuarterBox {
+    content.QuarterBox.from_pixels(x0, y0, z0, x1, y1, z1)
+}
+
+priv fn set_solid_box(mut b: content.ContentPackBuilder, id: str, x0: i16, y0: i16, z0: i16, x1: i16, y1: i16, z1: i16) {
+    let bx: [content.QuarterBox; 1] = [qb(x0, y0, z0, x1, y1, z1)]
+    let sk: u16 = content.MSH2_STATE_DEFAULT
+    let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_OUTLINE, bx)
+    let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_COLLISION, bx)
+    let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_RAYCAST, bx)
+}
+
+priv fn set_outline_box(mut b: content.ContentPackBuilder, id: str, x0: i16, y0: i16, z0: i16, x1: i16, y1: i16, z1: i16) {
+    let bx: [content.QuarterBox; 1] = [qb(x0, y0, z0, x1, y1, z1)]
+    let empty: [content.QuarterBox; 0] = []
+    let sk: u16 = content.MSH2_STATE_DEFAULT
+    let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_OUTLINE, bx)
+    let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_COLLISION, empty)
+    let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_RAYCAST, bx)
+}
+
+priv fn apply_shape(mut b: content.ContentPackBuilder, id: str, shape: u32) {
+    if shape == 0u32 { return }
+    if shape == 1u32 { set_outline_box(mut b, id, 5i16, 0i16, 5i16, 11i16, 10i16, 11i16) }
+    else if shape == 2u32 { set_outline_box(mut b, id, 3i16, 0i16, 3i16, 13i16, 8i16, 13i16) }
+    else if shape == 3u32 || shape == 4u32 || shape == 18u32 { set_outline_box(mut b, id, 2i16, 0i16, 2i16, 14i16, 13i16, 14i16) }
+    else if shape == 5u32 { set_outline_box(mut b, id, 0i16, 0i16, 0i16, 16i16, 3i16, 16i16) }
+    else if shape == 6u32 { set_solid_box(mut b, id, 1i16, 0i16, 1i16, 15i16, 2i16, 15i16) }
+    else if shape == 7u32 { set_solid_box(mut b, id, 0i16, 0i16, 0i16, 16i16, 15i16, 16i16) }
+    else if shape == 8u32 { set_solid_box(mut b, id, 5i16, 0i16, 5i16, 11i16, 6i16, 11i16) }
+    else if shape == 9u32 { set_outline_box(mut b, id, 2i16, 0i16, 2i16, 14i16, 12i16, 14i16) }
+    else if shape == 10u32 { set_outline_box(mut b, id, 5i16, 0i16, 5i16, 11i16, 6i16, 11i16) }
+    else if shape == 11u32 { set_solid_box(mut b, id, 3i16, 0i16, 3i16, 13i16, 7i16, 13i16) }
+    else if shape == 12u32 { set_solid_box(mut b, id, 4i16, 0i16, 4i16, 12i16, 16i16, 12i16) }
+    else if shape == 13u32 { set_solid_box(mut b, id, 2i16, 0i16, 2i16, 14i16, 16i16, 14i16) }
+    else if shape == 14u32 { set_solid_box(mut b, id, 3i16, 3i16, 3i16, 13i16, 13i16, 13i16) }
+    else if shape == 15u32 || shape == 19u32 { set_outline_box(mut b, id, 1i16, 0i16, 1i16, 15i16, 16i16, 15i16) }
+    else if shape == 16u32 || shape == 22u32 { set_outline_box(mut b, id, 0i16, 0i16, 0i16, 16i16, 1i16, 16i16) }
+    else if shape == 17u32 { set_solid_box(mut b, id, 4i16, 0i16, 4i16, 12i16, 16i16, 12i16) }
+    else if shape == 20u32 { set_outline_box(mut b, id, 2i16, 0i16, 2i16, 14i16, 16i16, 14i16) }
+    else if shape == 21u32 {
+        let out_b: [content.QuarterBox; 1] = [qb(0i16, 0i16, 0i16, 16i16, 16i16, 16i16)]
+        let col_b: [content.QuarterBox; 1] = [qb(0i16, 0i16, 0i16, 16i16, 14i16, 16i16)]
+        let sk: u16 = content.MSH2_STATE_DEFAULT
+        let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_OUTLINE, out_b)
+        let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_COLLISION, col_b)
+        let _ = b.set_block_shape_msh2_channel(RU_NS, id, sk, content.MSH2_CH_RAYCAST, out_b)
+    }
+    else if shape == 23u32 { set_solid_box(mut b, id, 0i16, 0i16, 0i16, 16i16, 1i16, 16i16) }
+    else if shape == 24u32 { set_outline_box(mut b, id, 0i16, 0i16, 0i16, 16i16, 16i16, 16i16) }
+    else if shape == 26u32 { set_solid_box(mut b, id, 4i16, 0i16, 4i16, 12i16, 5i16, 12i16) }
+}
+
+priv fn register_blocks(mut b: content.ContentPackBuilder) {
+    let chunks: Vec<str> = Vec.new<str>()
+    raw_block_chunks(mut chunks)
+    let ci: u64 = 0u64
+    while ci < chunks.len() {
+        let ls: Vec<str> = chunks[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 23u64 {
+                    let id: str = p[0u64].clone()
+                    let base: u32 = parse_u32_or(p[1u64], 0u32)
+                    let base_ref: str = p[2u64].clone()
+                    let hard: f32 = parse_i32_or(p[3u64], 150i32).to_f32() * 0.01f32
+                    let blast: f32 = parse_i32_or(p[4u64], 150i32).to_f32() * 0.01f32
+                    let light: u8 = parse_u32_or(p[5u64], 0u32).to_u8()
+                    let tier: u8 = parse_u32_or(p[6u64], 0u32).to_u8()
+                    let tool: u16 = parse_u32_or(p[7u64], 0u32).to_u16()
+                    let layer: u8 = parse_u32_or(p[8u64], 0u32).to_u8()
+                    let flags: u32 = parse_u32_or(p[9u64], 0u32)
+                    let sbits: u16 = parse_u32_or(p[10u64], 0u32).to_u16()
+                    let pp: u32 = parse_u32_or(p[11u64], 0u32)
+                    let snd: u32 = parse_u32_or(p[12u64], 0u32)
+                    let mc_rgb: u32 = parse_u32_or(p[13u64], 0u32)
+                    let map_color: u32 = if mc_rgb == 0u32 { 0u32 } else { 0xFF00_0000u32 | mc_rgb }
+                    let shape: u32 = parse_u32_or(p[14u64], 0u32)
+                    let mblx: u32 = parse_u32_or(p[15u64], 0u32)
+                    let push: u8 = parse_u32_or(p[16u64], 0u32).to_u8()
+                    let offset: u8 = parse_u32_or(p[17u64], 0u32).to_u8()
+                    let support: u8 = parse_u32_or(p[18u64], 0u32).to_u8()
+                    let support_tag: str = p[19u64].clone()
+                    let fire_ig: u16 = parse_u32_or(p[20u64], 0u32).to_u16()
+                    let fire_bn: u16 = parse_u32_or(p[21u64], 0u32).to_u16()
+                    let clone_item: str = p[22u64].clone()
+
+                    let def: content.BlockDef = content.BlockDef {
+                        id_hash: 0u64, name_off: 0u32, name_len: 0u32,
+                        hardness: hard, blast_res: blast, light_level: light,
+                        min_tool_tier: tier, tool_kind_mask: tool, render_layer: layer,
+                        flags, state_bits: sbits, model_id: 0u32, loot_table_id: 0u32,
+                        map_color,
+                    }
+                    if base == 0u32 { b.add_block(RU_NS, id, def) }
+                    else if base == 1u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.stairs(base_ref)) }
+                    else if base == 2u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Slab) }
+                    else if base == 3u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Wall) }
+                    else if base == 4u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Fence) }
+                    else if base == 5u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.FenceGate) }
+                    else if base == 6u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Pane) }
+                    else if base == 7u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Door) }
+                    else if base == 8u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Trapdoor) }
+                    else if base == 9u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Button) }
+                    else if base == 10u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.PressurePlate) }
+                    else if base == 11u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Pillar) }
+                    else if base == 12u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.standing_sign(base_ref)) }
+                    else if base == 13u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.wall_sign(base_ref)) }
+                    else if base == 14u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.ceiling_hanging_sign(base_ref)) }
+                    else if base == 15u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.wall_hanging_sign(base_ref)) }
+
+                    let _ = b.set_block_sound(RU_NS, id, map_sound(snd))
+                    if base == 0u32 {
+                        apply_prop_profile(mut b, id, pp)
+                        apply_shape(mut b, id, shape)
+                    }
+                    if mblx != 0u32 || push != 0u8 || offset != 0u8 || support != 0u8
+                        || fire_ig != 0u16 || fire_bn != 0u16 || !clone_item.is_empty() {
+                        let ex: content.BlockExtras = content.block_extras_default()
+                        ex.flags = mblx
+                        ex.push_reaction = push
+                        // Guard: Mc264Adapter omits Properties.dynamicShape() when offset_type != NONE on colliding blocks (GAP-RU-00b).
+                        ex.offset_type = if (flags & content.BLK_NO_COLLISION) != 0u32 { offset } else { content.OFFSET_NONE }
+                        ex.support_rule = support
+                        ex.support_tag = support_tag
+                        ex.fire_ignite = fire_ig
+                        ex.fire_burn = fire_bn
+                        if !clone_item.is_empty() {
+                            ex.clone_item_hash = full_hash(clone_item)
+                        }
+                        let _ = b.set_block_extras(RU_NS, id, ex)
+                    }
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+}
+
+priv fn register_items(mut b: content.ContentPackBuilder) {
+    let chunks: Vec<str> = Vec.new<str>()
+    raw_item_chunks(mut chunks)
+    let ci: u64 = 0u64
+    while ci < chunks.len() {
+        let ls: Vec<str> = chunks[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 12u64 {
+                    let id: str = p[0u64].clone()
+                    let max_stack: u16 = parse_u32_or(p[1u64], 64u32).to_u16()
+                    let cat: u8 = parse_u32_or(p[2u64], 0u32).to_u8()
+                    let nut: u16 = parse_u32_or(p[3u64], 0u32).to_u16()
+                    let sat: f32 = parse_u32_or(p[4u64], 0u32).to_f32() * 0.01f32
+                    let flags: u32 = parse_u32_or(p[5u64], 0u32)
+                    let mitx_flags: u32 = parse_u32_or(p[6u64], 0u32)
+                    let paired: str = p[7u64].clone()
+                    let comp_bps: u16 = parse_u32_or(p[8u64], 0u32).to_u16()
+                    let fuel_t: u32 = parse_u32_or(p[9u64], 0u32)
+                    let ceff: str = p[10u64].clone()
+                    let seff: str = p[11u64].clone()
+
+                    let def: content.ItemDef = content.ItemDef {
+                        id_hash: 0u64, name_off: 0u32, name_len: 0u32,
+                        max_stack, durability: 0u32,
+                        rarity: content.RARITY_COMMON,
+                        category: cat,
+                        attack_dmg: 0.0f32, attack_speed: 0.0f32, mining_speed: 0.0f32,
+                        harvest_tier: 0u8, enchantability: 0u16,
+                        armor_slot: content.ARMOR_NONE,
+                        armor_pts: 0.0f32, toughness: 0.0f32, knockback_res: 0.0f32,
+                        energy_cap: 0u64,
+                        nutrition: nut, saturation: sat,
+                        flags, block_id: 0u32, model_id: 0u32,
+                        tab_id: content.CREATIVE_TAB_UNASSIGNED,
+                    }
+                    b.add_item_in_tab(RU_NS, id, def, RU_NS, RU_TAB_PATH)
+
+                    if mitx_flags != 0u32 || !paired.is_empty() || comp_bps != 0u16
+                        || fuel_t != 0u32 || !ceff.is_empty() || !seff.is_empty() {
+                        let ex: content.ItemExtras = content.item_extras_empty()
+                        ex.flags = mitx_flags
+                        if (mitx_flags & content.MITX_FLAG_HAS_CONSUMABLE) != 0u32 {
+                            ex.use_anim = content.USE_ANIM_EAT
+                            ex.consume_seconds = 1.6f32
+                        }
+                        ex.block_id = paired
+                        ex.compost_chance_bps = comp_bps
+                        ex.fuel_burn_ticks = fuel_t
+                        if !ceff.is_empty() {
+                            let ep: Vec<str> = ceff.split(":")
+                            if ep.len() >= 5u64 {
+                                ex.consume_effects.push(content.ItemExtraEffect {
+                                    effect_id: "${ep[0u64]}:${ep[1u64]}",
+                                    duration_ticks: parse_i32_or(ep[2u64], 200i32),
+                                    amplifier: parse_u32_or(ep[3u64], 0u32).to_u16(),
+                                    chance_bps: parse_u32_or(ep[4u64], 10000u32).to_u16(),
+                                    flags: 0u8,
+                                })
+                            }
+                        }
+                        if !seff.is_empty() {
+                            let sp: Vec<str> = seff.split(":")
+                            if sp.len() >= 3u64 {
+                                ex.stew_effects.push(content.ItemExtraEffect {
+                                    effect_id: "${sp[0u64]}:${sp[1u64]}",
+                                    duration_ticks: parse_i32_or(sp[2u64], 100i32),
+                                    amplifier: 0u16,
+                                    chance_bps: 10000u16,
+                                    flags: 0u8,
+                                })
+                            }
+                        }
+                        let _ = b.set_item_extras(RU_NS, id, ex)
+                    }
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+}
+
+priv fn add_part(mut b: content.ContentPackBuilder, path: str, rgba: u32, size: f32, grav: f32, life: u16, flags: u32) {
+    b.add_particle(RU_NS, path, content.ParticleDef {
+        id_hash: 0u64, name_off: 0u32, name_len: 0u32,
+        color_rgba: rgba, size, gravity: grav, lifetime_ticks: life, tex_id: 0u32, flags,
+    })
+}
+
+/// Builds the raw `MCNT` v1 content-definition section bytes for Regions Unexplored.
+pub fn build_content_defs() -> Vec<u8> {
+    let b: content.ContentPackBuilder = content.ContentPackBuilder.new()
+    register_state_props(mut b)
+    register_blocks(mut b)
+    register_items(mut b)
+
+    // Creative tab (`regions_unexplored:main`, icon `prismarite_cluster`)
+    b.add_creative_tab_with_icon(
+        RU_NS, RU_TAB_PATH, "item_group.regions_unexplored.main",
+        content.CreativeTabDef {
+            id_hash: 0u64, name_off: 0u32, name_len: 0u32, title_off: 0u32, title_len: 0u32,
+            icon_item_id: content.CREATIVE_TAB_ICON_NONE, sort_order: 0u16, flags: 0u16,
+        },
+        RU_NS, "prismarite_cluster",
+    )
+
+    // Entity: `regions_unexplored:ashen` (fire-immune, non-drowning hostile zombie variant).
+    // Full Zombie model/eyes-layer/AI/SpawnPlacements and 32 boat/chest_boat entities are tracked in PARITY.md.
+    b.add_entity(RU_NS, "ashen", content.EntityDef {
+        id_hash: 0u64, name_off: 0u32, name_len: 0u32,
+        width: 0.6f32, height: 1.95f32, eye_height: 1.74f32,
+        max_hp: 20.0f32, move_speed: 0.23f32, attack_dmg: 3.0f32, armor: 2.0f32,
+        tracking_range: 8u16, update_interval: 3u8,
+        spawn_group: content.SPAWN_MONSTER,
+        flags: content.ENT_FIRE_IMMUNE | content.ENT_PUSHABLE | content.ENT_SUMMONABLE
+            | content.ENT_SAVEABLE | content.ENT_HOSTILE | content.ENT_MOB_RENDERER
+            | content.ENT_NO_DROWN | content.ENT_CAN_RIDE_BOAT,
+        model_id: 0u32,
+    })
+
+    // 14 particles (6 SimpleParticleType + 8 ColorParticleOption registered as sprite-backed defaults)
+    let lf: u32 = content.PART_FLAG_PHYSICS | content.PART_FLAG_RANDOM_SPRITE | content.PART_FLAG_FADE_HALF
+    add_part(mut b, "leaves/small", 0x6BA83AFFu32, 0.14f32, 0.08f32, 120u16, lf)
+    add_part(mut b, "leaves/standard", 0x6BA83AFFu32, 0.16f32, 0.08f32, 120u16, lf)
+    add_part(mut b, "leaves/large", 0x6BA83AFFu32, 0.20f32, 0.07f32, 140u16, lf)
+    add_part(mut b, "leaves/pine", 0x424C2EFFu32, 0.14f32, 0.09f32, 110u16, lf)
+    add_part(mut b, "leaves/magnolia", 0x6BA83AFFu32, 0.16f32, 0.07f32, 130u16, lf)
+    add_part(mut b, "leaves/magnolia_pink", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lf)
+    add_part(mut b, "leaves/magnolia_white", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lf)
+    add_part(mut b, "leaves/magnolia_blue", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lf)
+    add_part(mut b, "spore/ground", 0xFFFFFFFFu32, 0.12f32, 0.0f32, 60u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
+    add_part(mut b, "spore/falling", 0x8EE5FFFFu32, 0.12f32, 0.04f32, 80u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
+    add_part(mut b, "spore/floating", 0x8EE5FFFFu32, 0.12f32, -0.01f32, 90u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
+    add_part(mut b, "floating_hyacinth", 0x9BB8FFFFu32, 0.14f32, -0.01f32, 100u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
+    add_part(mut b, "prismarite_sparkle", 0xFFE8FFFFu32, 0.09f32, -0.005f32, 40u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF | content.PART_FLAG_RANDOM_SPRITE)
+    add_part(mut b, "mycotoxic_spore", 0xFFFFFFFFu32, 0.12f32, 0.01f32, 80u16, content.PART_FLAG_FADE_HALF | content.PART_FLAG_RANDOM_SPRITE)
+
+    // 38 sound events
+    let sc: Vec<str> = Vec.new<str>()
+    raw_sound_chunks(mut sc)
+    let ci: u64 = 0u64
+    while ci < sc.len() {
+        let ls: Vec<str> = sc[ci].lines()
+        let li: u64 = 0u64
+        while li < ls.len() {
+            if !ls[li].is_empty() {
+                let p: Vec<str> = ls[li].split("|")
+                if p.len() >= 1u64 {
+                    let sub: str = if p.len() >= 2u64 { p[1u64].clone() } else { "".clone() }
+                    b.add_sound(RU_NS, p[0u64], sub, content.SoundDef {
+                        id_hash: 0u64, name_off: 0u32, name_len: 0u32,
+                        subtitle_off: 0u32, subtitle_len: 0u32,
+                        volume: 1.0f32, pitch: 1.0f32, range: 0.0f32, flags: 0u32,
+                    })
+                }
+            }
+            li += 1u64
+        }
+        ci += 1u64
+    }
+
+    b.finish()
+}
+
+/// Auto-discovered `marrow fuse` content exporter emitting `SECT_CONTENT_DEFS`.
+pub fn build_regionsunexplored_mcnt_clot() -> Vec<u8> {
+    let clot: pack.ClotBuilder = pack.ClotBuilder.new()
+    let _ = clot.add_mod(RU_MOD_ID, RU_VERSION, 2u8, 0u64, 0u64)
+    let topo: [u16; 1] = [0u16]
+    clot.set_topo_order(topo)
+    let mcnt: Vec<u8> = build_content_defs()
+    let total: u32 = RU_BLOCK_COUNT + RU_ITEM_COUNT + RU_ENTITY_COUNT + RU_PARTICLE_COUNT + RU_SOUND_COUNT + RU_TAB_COUNT
+    clot.set_section_bytes(pack.SECT_CONTENT_DEFS, total, mcnt.view_of())
+    clot.finish()
+}

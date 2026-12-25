@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "regions_unexplored:blue_bioshroom",
+          "properties": {
+            "stage": "0"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "regions_unexplored:pink_bioshroom",
+          "properties": {
+            "stage": "0"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "regions_unexplored:tall_blue_bioshroom",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "regions_unexplored:tall_pink_bioshroom",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

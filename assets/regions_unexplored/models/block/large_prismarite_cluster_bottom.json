@@ -1,0 +1,17 @@
+{
+  "parent": "regions_unexplored:block/large_prismarite_cluster_bottom_base",
+  "textures": {
+    "0": {
+      "force_translucent": true,
+      "sprite": "regions_unexplored:block/large_prismarite_cluster_bottom"
+    },
+    "1": {
+      "force_translucent": true,
+      "sprite": "regions_unexplored:block/large_prismarite_cluster_bottom_shine"
+    },
+    "particle": {
+      "force_translucent": true,
+      "sprite": "regions_unexplored:block/large_prismarite_cluster_bottom"
+    }
+  }
+}

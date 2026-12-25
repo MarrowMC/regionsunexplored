@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "shrubs",
+  "key": {
+    "#": "regions_unexplored:pink_magnolia_sapling"
+  },
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:pink_magnolia_shrub"
+  }
+}

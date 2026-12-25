@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "stone_grass",
+  "key": {
+    "#": "regions_unexplored:chalk",
+    "X": "#regions_unexplored:grass"
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:chalk_grass_block"
+  }
+}

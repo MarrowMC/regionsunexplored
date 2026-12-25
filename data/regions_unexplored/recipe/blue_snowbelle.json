@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "snowbelle",
+  "ingredients": [
+    "#c:dyes/blue",
+    "#regions_unexplored:snowbelle"
+  ],
+  "result": {
+    "id": "regions_unexplored:blue_snowbelle"
+  }
+}

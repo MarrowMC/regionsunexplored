@@ -1,0 +1,17 @@
+{
+  "parent": "regions_unexplored:block/hanging_prismarite_frustum_base",
+  "textures": {
+    "0": {
+      "force_translucent": true,
+      "sprite": "regions_unexplored:block/hanging_prismarite_frustum"
+    },
+    "1": {
+      "force_translucent": true,
+      "sprite": "regions_unexplored:block/hanging_prismarite_frustum_shine"
+    },
+    "particle": {
+      "force_translucent": true,
+      "sprite": "regions_unexplored:block/hanging_prismarite_frustum"
+    }
+  }
+}

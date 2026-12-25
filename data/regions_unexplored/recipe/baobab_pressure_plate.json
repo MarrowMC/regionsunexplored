@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "regions_unexplored:baobab_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "regions_unexplored:baobab_pressure_plate"
+  }
+}

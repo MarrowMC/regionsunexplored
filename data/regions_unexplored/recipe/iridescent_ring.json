@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "regions_unexplored:prismarite_cluster"
+  },
+  "pattern": [
+    " P ",
+    "G G",
+    " G "
+  ],
+  "result": {
+    "id": "regions_unexplored:iridescent_ring"
+  }
+}

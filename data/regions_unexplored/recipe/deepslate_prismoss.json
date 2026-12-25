@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "prismoss",
+  "key": {
+    "#": "minecraft:deepslate",
+    "X": "regions_unexplored:prismoss_sprout"
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:deepslate_prismoss"
+  }
+}

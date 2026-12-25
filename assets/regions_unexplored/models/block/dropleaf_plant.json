@@ -1,0 +1,8 @@
+{
+  "parent": "regions_unexplored:block/dropleaf_plant_base",
+  "textures": {
+    "particle": "regions_unexplored:block/dropleaf_leaf_green",
+    "stem": "regions_unexplored:block/dropleaf_stem",
+    "leaf": "regions_unexplored:block/dropleaf_leaf_green"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "viridescent_nylium",
+  "key": {
+    "#": "minecraft:stone",
+    "X": "#c:mushrooms"
+  },
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "result": {
+    "id": "regions_unexplored:viridescent_nylium"
+  }
+}

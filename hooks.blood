@@ -1,0 +1,1009 @@
+namespace regionsunexplored
+
+// Marrow lifecycle, block, item-tooltip, crafting, screen, command, and network hooks
+// for Regions Unexplored (Unofficial Marrow Port).
+
+priv const HK_SNEAK: u32 = 1u32 << 0u32
+priv const HK_CREATIVE: u32 = 1u32 << 2u32
+priv const HK_OFFHAND_SLOT: u16 = 40u16
+priv const HK_MAX_C2S_PER_TICK: u32 = 16u32
+
+/// Allocates a fresh boxed `RuLiveState` with parsed catalog and default config.
+pub fn new_live_state_boxed() -> std.Box<RuLiveState> {
+    let cat: RuCatalog = build_catalog()
+    let cfg: RuConfig = default_config(cat)
+    let sc: RuScreen = closed_screen(cfg)
+    std.Box.new<RuLiveState>(RuLiveState {
+        cat,
+        cfg,
+        screen: sc,
+        server_tick: 0u64,
+        client_tick: 0u64,
+        rng: 0x5255_3037_3042_3301u64,
+        net_ch: full_hash("regionsunexplored:main"),
+        has_server: false,
+        local_pid: 0u32,
+        redstone_bulbs: Vec.new<BlockCoord>(),
+        ash_vents: Vec.new<BlockCoord>(),
+        dusktraps: Vec.new<DusktrapTimer>(),
+        players: Vec.new<u32>(),
+    })
+}
+
+priv fn hk_claim() -> Option<marrow.StateLease<std.Box<RuLiveState>>> needs { marrow.Core } {
+    marrow.state_claim<std.Box<RuLiveState>>() { new_live_state_boxed() }
+}
+
+/// Drops persistent boxed runtime state (used by isolated `SimHost` tests).
+pub fn reset_live_state() needs { marrow.Core } {
+    marrow.state_drop<std.Box<RuLiveState>>()
+}
+
+priv fn add_unique_coord(mut list: Vec<BlockCoord>, c: BlockCoord) {
+    let i: u64 = 0u64
+    while i < list.len() {
+        if list[i] == c { return }
+        i += 1u64
+    }
+    if list.len() < RU_MAX_TRACKED_POS {
+        list.push(c)
+    }
+}
+
+priv fn remove_coord(mut list: Vec<BlockCoord>, c: BlockCoord) {
+    let i: u64 = 0u64
+    while i < list.len() {
+        if list[i] == c {
+            let last: u64 = list.len() - 1u64
+            if i != last { list[i] = list[last] }
+            let _ = try { list.pop()? } catch { NotFound { .. } => c }
+            return
+        }
+        i += 1u64
+    }
+}
+
+priv fn add_unique_player(mut list: Vec<u32>, pid: u32) {
+    if pid == 0u32 { return }
+    let i: u64 = 0u64
+    while i < list.len() {
+        if list[i] == pid { return }
+        i += 1u64
+    }
+    if list.len() < 256u64 { list.push(pid) }
+}
+
+priv fn consume_one_held(pid: u32, slot: u16, held: marrow.StackHandle, creative: bool) needs { marrow.WorldWrite } {
+    if creative || marrow.stack_handle_is_empty(held) || held.amount <= 0i64 { return }
+    if held.amount <= 1i64 {
+        let _ = marrow.WorldWrite.set_player_slot(pid, slot, marrow.stack_handle_empty())
+    } else {
+        let next: marrow.StackHandle = marrow.StackHandle {
+            key: held.key,
+            amount: held.amount - 1i64,
+            aux_val: held.aux_val,
+        }
+        let _ = marrow.WorldWrite.set_player_slot(pid, slot, next)
+    }
+}
+
+priv fn open_config_deferred(mut st: RuLiveState, ticks: u8) {
+    let sc: RuScreen = closed_screen(st.cfg)
+    sc.open = true
+    sc.pending_open_ticks = ticks
+    st.screen = sc
+}
+
+priv fn hk_render_cfg(mut st: RuLiveState) needs { marrow.Ui, marrow.Input } {
+    render_config_screen(mut st.screen, st.cat)
+}
+
+/// Initializes runtime state and loads persisted `RuConfig`.
+pub fn on_init() needs { marrow.Core, marrow.Save } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let cfg: RuConfig = load_ru_config(sl[0u64].cat)
+    sl[0u64].cfg = cfg
+    sl[0u64].screen = closed_screen(sl[0u64].cfg)
+}
+
+/// Clears session-only UI state and drops tracked transient data on shutdown.
+pub fn on_shutdown() needs { marrow.Core } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].screen = closed_screen(sl[0u64].cfg)
+    sl[0u64].dusktraps.clear()
+    sl[0u64].players.clear()
+}
+
+/// Reloads `RuConfig` from `marrow.Save`.
+pub fn on_config_reload() needs { marrow.Core, marrow.Save } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].cfg = load_ru_config(sl[0u64].cat)
+}
+
+/// Loads tracked world blocks, restores `redstone_bulb` power, and clears any ghost screen.
+pub fn on_world_load() needs { marrow.Core, marrow.WorldWrite, marrow.Save } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].has_server = true
+    sl[0u64].cfg = load_ru_config(sl[0u64].cat)
+    sl[0u64].screen = closed_screen(sl[0u64].cfg)
+    sl[0u64].redstone_bulbs.clear()
+    sl[0u64].ash_vents.clear()
+    sl[0u64].dusktraps.clear()
+    let buf: [u8; 16384] = [0u8; 16384]
+    let got: i64 = marrow.Save.load_blob(RU_WORLD_BLOB_KEY, mut buf)
+    if got > 0i64 && got <= 16384i64 {
+        if decode_world_state(buf[0u64..got.to_u64()]) is .Some((bulbs, vents)) {
+            let i: u64 = 0u64
+            while i < bulbs.len() {
+                let c: BlockCoord = bulbs[i]
+                marrow.WorldWrite.redstone_set(c.dim, c.x, c.y, c.z, REDSTONE_BULB_POWER)
+                i += 1u64
+            }
+            sl[0u64].redstone_bulbs = bulbs
+            sl[0u64].ash_vents = vents
+        }
+    }
+}
+
+/// Persists tracked `redstone_bulb` and `ash_vent` positions and config.
+pub fn on_world_save() needs { marrow.Core, marrow.Save } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let raw: Vec<u8> = encode_world_state(sl[0u64].redstone_bulbs.view_of(), sl[0u64].ash_vents.view_of())
+    let _ = marrow.Save.save_blob(RU_WORLD_BLOB_KEY, raw.view_of())
+    save_ru_config(sl[0u64].cfg, sl[0u64].cat)
+}
+
+/// Tracks joined players for `iridescent_ring` held sparkle particles.
+pub fn on_player_join() needs { marrow.Core } {
+    let ev: marrow.EventContext = marrow.Core.event_context()
+    if ev.player_id == 0u32 { return }
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].has_server = true
+    sl[0u64].local_pid = ev.player_id
+    add_unique_player(mut sl[0u64].players, ev.player_id)
+}
+
+/// Server tick: re-opens `dusktrap`s, emits `ash_vent` smoke/lava, and spawns `iridescent_ring` sparkles.
+pub fn on_server_tick() needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].has_server = true
+    sl[0u64].server_tick += 1u64
+    let now: u64 = sl[0u64].server_tick
+
+    // 1. Re-open closed dusktraps after cooldown.
+    let i: u64 = 0u64
+    while i < sl[0u64].dusktraps.len() {
+        let dt: DusktrapTimer = sl[0u64].dusktraps[i]
+        if now >= dt.reopen_tick {
+            let nm: str = state_name_of(marrow.WorldRead.get_block(dt.pos.dim, dt.pos.x, dt.pos.y, dt.pos.z))
+            if state_block_id(nm) == "regions_unexplored:dusktrap" {
+                let _ = set_state_str(dt.pos.dim, dt.pos.x, dt.pos.y, dt.pos.z, "regions_unexplored:dusktrap[closed=false,half=lower]")
+                let _ = set_state_str(dt.pos.dim, dt.pos.x, dt.pos.y + 1i32, dt.pos.z, "regions_unexplored:dusktrap[closed=false,half=upper]")
+            }
+            let last: u64 = sl[0u64].dusktraps.len() - 1u64
+            if i != last { sl[0u64].dusktraps[i] = sl[0u64].dusktraps[last] }
+            let _ = try { sl[0u64].dusktraps.pop()? } catch { NotFound { .. } => dt }
+        } else {
+            i += 1u64
+        }
+    }
+
+    // 2. Ash vent ambient smoke & lava particles (every 10 ticks, 3x over magma_block).
+    if (now % 10u64) == 0u64 && !sl[0u64].ash_vents.is_empty() {
+        let smoke_h: u64 = mc_hash("smoke")
+        let lava_h: u64 = mc_hash("lava")
+        let vi: u64 = 0u64
+        let cap: u64 = std.num.min(sl[0u64].ash_vents.len(), 64u64)
+        while vi < cap {
+            let c: BlockCoord = sl[0u64].ash_vents[vi]
+            let id: str = state_block_id(state_name_of(marrow.WorldRead.get_block(c.dim, c.x, c.y, c.z)))
+            if id == "regions_unexplored:ash_vent" {
+                let below: str = state_block_id(state_name_of(marrow.WorldRead.get_block(c.dim, c.x, c.y - 1i32, c.z)))
+                let mult: u32 = if below == "minecraft:magma_block" { 3u32 } else { 1u32 }
+                let pos: marrow.Vec3d = marrow.Vec3d { x: c.x.to_f64() + 0.5f64, y: c.y.to_f64() + 0.85f64, z: c.z.to_f64() + 0.5f64 }
+                let del: marrow.Vec3d = marrow.Vec3d { x: 0.18f64, y: 0.12f64, z: 0.18f64 }
+                let _ = marrow.WorldWrite.spawn_particle(c.dim, smoke_h, pos, del, 0.02f32, 6u32 * mult, 0u64, 0u32)
+                if (now % 20u64) == 0u64 {
+                    let _ = marrow.WorldWrite.spawn_particle(c.dim, lava_h, pos, del, 0.0f32, mult, 0u64, 0u32)
+                }
+            }
+            vi += 1u64
+        }
+    }
+
+    // 3. Iridescent Ring held sparkle particles (mainhand or offhand, 50% per tick).
+    if !sl[0u64].players.is_empty() && (now & 1u64) == 0u64 {
+        let ring_h: u64 = ru_hash("iridescent_ring")
+        let sp_h: u64 = ru_hash("prismarite_sparkle")
+        let pi: u64 = 0u64
+        while pi < sl[0u64].players.len() {
+            let pid: u32 = sl[0u64].players[pi]
+            let sel: u16 = marrow.WorldRead.player_selected_slot(pid.to_u64()).to_u16()
+            let mh: marrow.StackHandle = marrow.WorldRead.player_slot_get(pid, sel)
+            let oh: marrow.StackHandle = marrow.WorldRead.player_slot_get(pid, HK_OFFHAND_SLOT)
+            let holding: bool = (!marrow.stack_handle_is_empty(mh) && mh.key.bits == ring_h)
+                || (!marrow.stack_handle_is_empty(oh) && oh.key.bits == ring_h)
+            if holding {
+                let p: marrow.Vec3d = marrow.WorldRead.player_pos(pid)
+                let dim: i32 = marrow.WorldRead.player_dim(pid)
+                let pos: marrow.Vec3d = marrow.Vec3d { x: p.x, y: p.y + 0.9f64, z: p.z }
+                let del: marrow.Vec3d = marrow.Vec3d { x: 0.45f64, y: 0.45f64, z: 0.45f64 }
+                let _ = marrow.WorldWrite.spawn_particle(dim, sp_h, pos, del, 0.0f32, 1u32, 0u64, 0u32)
+            }
+            pi += 1u64
+        }
+    }
+}
+
+/// Client tick: manages deferred `ConfigScreen` open, save, and close lifecycle.
+pub fn on_client_tick() needs { marrow.Core, marrow.Ui, marrow.Save, marrow.Net } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].client_tick += 1u64
+
+    if sl[0u64].screen.pending_open_ticks > 0u8 {
+        sl[0u64].screen.pending_open_ticks -= 1u8
+        if sl[0u64].screen.pending_open_ticks == 0u8 {
+            let _ = marrow.Ui.open_local_screen(RU_SCREEN_CONFIG)
+        }
+    }
+
+    if sl[0u64].screen.save_pending {
+        sl[0u64].screen.save_pending = false
+        let next: RuConfig = clone_config(sl[0u64].screen.draft)
+        clamp_config(mut next, sl[0u64].cat)
+        save_ru_config(next, sl[0u64].cat)
+        if !sl[0u64].has_server {
+            let body: Vec<u8> = encode_config(next)
+            let pkt: std.bytes.Bytes = std.bytes.Bytes.with_capacity(1u64 + body.len())
+            pkt.push_byte(C2S_SAVE_CONFIG)
+            pkt.push_bytes(body.view_of())
+            let raw: Vec<u8> = std.bytes.Bytes.into_vec(move pkt)
+            let _ = marrow.Net.send_server(sl[0u64].net_ch, raw.view_of())
+        }
+        sl[0u64].cfg = next
+    }
+
+    if sl[0u64].screen.open {
+        if sl[0u64].screen.close_req {
+            sl[0u64].screen = closed_screen(sl[0u64].cfg)
+            let _ = marrow.Ui.close_local_screen()
+        } else if marrow.Ui.gui_screen_open() {
+            sl[0u64].screen.saw_open = true
+        } else if sl[0u64].screen.saw_open && sl[0u64].screen.pending_open_ticks == 0u8 {
+            sl[0u64].screen = closed_screen(sl[0u64].cfg)
+        }
+    }
+}
+
+/// Closes the `ConfigScreen` on `Escape`.
+pub fn on_input() needs { marrow.Core, marrow.Input } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    if sl[0u64].screen.open && marrow.Input.key_just_pressed(marrow.KEY_ESCAPE) {
+        sl[0u64].screen.close_req = true
+    }
+}
+
+/// Handles `SCREEN_EVENT_OPEN_CONFIG` (`has_config_screen: true` / Mod Menu).
+pub fn on_screen_lifecycle() needs { marrow.Core, marrow.Ui } {
+    let .Some(ev) = marrow.Ui.screen_event() else { return }
+    if ev.kind != marrow.SCREEN_EVENT_OPEN_CONFIG { return }
+    let target: str = marrow.Core.command_text()
+    let is_self: bool = target.is_empty() || target == RU_MOD_ID || target == RU_NS
+        || ev.target_mod_hash == full_hash(RU_MOD_ID) || ev.target_mod_hash == full_hash(RU_NS)
+    if !is_self { return }
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let sc: RuScreen = closed_screen(sl[0u64].cfg)
+    sc.open = true
+    sl[0u64].screen = sc
+    let _ = marrow.Ui.open_local_screen(RU_SCREEN_CONFIG)
+}
+
+/// Renders the `ConfigScreen` when active.
+pub fn on_hud_2d() needs { marrow.Core, marrow.Ui, marrow.Input } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    if !sl[0u64].screen.open || !marrow.Ui.gui_screen_open() { return }
+    hk_render_cfg(mut sl[0u64])
+}
+
+/// Applies the rainbow name styling for `regions_unexplored:iridescent_ring`.
+pub fn on_item_tooltip() needs { marrow.Core, marrow.Ui } {
+    let .Some(ctx) = marrow.Ui.tooltip_context() else { return }
+    if ctx.item_hash == ru_hash("iridescent_ring") {
+        let styled: str = format_iridescent_name("Iridescent Ring")
+        let _ = marrow.Ui.tooltip_set_name(styled, 0xFFFF_FFFFu32, 0u8)
+    }
+}
+
+/// Tracks placed `redstone_bulb` (signal 13), `ash_vent`, and updates `brimwood_log_magma` / `snowy` / shapes.
+pub fn on_block_place() needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite } {
+    let ev: marrow.EventContext = marrow.Core.event_context()
+    let pos: BlockCoord = BlockCoord { dim: ev.dim, x: ev.x, y: ev.y, z: ev.z }
+    let sid: u32 = marrow.WorldRead.get_block(pos.dim, pos.x, pos.y, pos.z)
+    let nm: str = state_name_of(sid)
+    let id: str = state_block_id(nm)
+    if id.is_empty() { return }
+
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    if id == "regions_unexplored:redstone_bulb" {
+        add_unique_coord(mut sl[0u64].redstone_bulbs, pos)
+        marrow.WorldWrite.redstone_set(pos.dim, pos.x, pos.y, pos.z, REDSTONE_BULB_POWER)
+    } else if id == "regions_unexplored:ash_vent" {
+        add_unique_coord(mut sl[0u64].ash_vents, pos)
+    } else if id == "regions_unexplored:brimwood_log_magma" {
+        update_neighbor_shape(sl[0u64].cat, pos.dim, pos.x, pos.y, pos.z, id, nm)
+    } else if id == "regions_unexplored:hanging_prismarite"
+        || id == "regions_unexplored:redstone_spike"
+        || id == "regions_unexplored:icicle"
+        || id == "regions_unexplored:tall_hyacinth_stock"
+        || id == "regions_unexplored:saguaro_cactus" {
+        update_neighbor_shape(sl[0u64].cat, pos.dim, pos.x, pos.y, pos.z, id, nm)
+    }
+}
+
+/// Cleans up tracked `redstone_bulb` and `ash_vent` positions on block break.
+pub fn on_block_break() needs { marrow.Core, marrow.WorldWrite } {
+    let ev: marrow.EventContext = marrow.Core.event_context()
+    let pos: BlockCoord = BlockCoord { dim: ev.dim, x: ev.x, y: ev.y, z: ev.z }
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let before: u64 = sl[0u64].redstone_bulbs.len()
+    remove_coord(mut sl[0u64].redstone_bulbs, pos)
+    if sl[0u64].redstone_bulbs.len() != before {
+        marrow.WorldWrite.redstone_set(pos.dim, pos.x, pos.y, pos.z, 0u8)
+    }
+    remove_coord(mut sl[0u64].ash_vents, pos)
+}
+
+/// Handles right-click interactions: berry/duskmelon/apple harvest, segmented stacking,
+/// flower-pot insert/extract, axe stripping, shovel flattening, and hoe tilling.
+pub fn on_block_interact() needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite } {
+    let ev: marrow.EventContext = marrow.Core.event_context()
+    if ev.hand != 0u8 || ev.player_id == 0u32 { return }
+    let pid: u32 = ev.player_id
+    let sneak: bool = (ev.flags & HK_SNEAK) != 0u32
+    let creative: bool = (ev.flags & HK_CREATIVE) != 0u32
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    sl[0u64].local_pid = pid
+    add_unique_player(mut sl[0u64].players, pid)
+
+    let sel: u16 = marrow.WorldRead.player_selected_slot(pid.to_u64()).to_u16()
+    let held: marrow.StackHandle = marrow.WorldRead.player_slot_get(pid, sel)
+    let held_h: u64 = if marrow.stack_handle_is_empty(held) { 0u64 } else { held.key.bits }
+    let sid: u32 = marrow.WorldRead.get_block(ev.dim, ev.x, ev.y, ev.z)
+    let nm: str = state_name_of(sid)
+    let id: str = state_block_id(nm)
+    if id.is_empty() { return }
+    let bh: u64 = full_hash(id)
+
+    // 1. Salmonberry bush harvest (age 2..3 -> drops 1..3 salmonberry, resets to age=1).
+    if id == "regions_unexplored:salmonberry_bush" {
+        let age: u32 = state_prop_u32(nm, "age", 0u32)
+        if age < 3u32 && held_h == mc_hash("bone_meal") { return }
+        if age >= 2u32 {
+            let roll: u32 = rng_bound(mut sl[0u64].rng, 2u32)
+            let cnt: u32 = salmonberry_harvest_count(age, roll)
+            drop_item_at(ev.dim, ev.x, ev.y, ev.z, ru_hash("salmonberry"), cnt)
+            let _ = set_state_str(ev.dim, ev.x, ev.y, ev.z, "regions_unexplored:salmonberry_bush[age=1]")
+            play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("block.sweet_berry_bush.pick_berries"), 1.0f32, 1.0f32)
+            marrow.Core.cancel_event()
+        }
+        return
+    }
+
+    // 2. Duskmelon harvest (age 2 -> drops 1..2 duskmelon_slice, resets to age=0).
+    if id == "regions_unexplored:duskmelon" {
+        let age: u32 = state_prop_u32(nm, "age", 0u32)
+        if age >= 2u32 {
+            let roll: u32 = rng_bound(mut sl[0u64].rng, 2u32)
+            let cnt: u32 = duskmelon_harvest_count(age, roll)
+            drop_item_at(ev.dim, ev.x, ev.y, ev.z, ru_hash("duskmelon_slice"), cnt)
+            let _ = set_state_str(ev.dim, ev.x, ev.y, ev.z, "regions_unexplored:duskmelon[age=0]")
+            play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("block.sweet_berry_bush.pick_berries"), 1.0f32, 0.9f32)
+            marrow.Core.cancel_event()
+        }
+        return
+    }
+
+    // 3. Apple oak leaves harvest (age 4 -> drops 1 minecraft:apple, resets to age=0).
+    if id == "regions_unexplored:apple_oak_leaves" {
+        let age: u32 = state_prop_u32(nm, "age", 0u32)
+        if age >= 4u32 {
+            let dist: str = state_prop_str(nm, "distance", "1")
+            let pers: str = state_prop_str(nm, "persistent", "false")
+            let wl: str = state_prop_str(nm, "waterlogged", "false")
+            drop_item_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("apple"), 1u32)
+            let _ = set_state_str(ev.dim, ev.x, ev.y, ev.z, "regions_unexplored:apple_oak_leaves[age=0,distance=${dist},persistent=${pers},waterlogged=${wl}]")
+            play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("block.sweet_berry_bush.pick_berries"), 1.0f32, 1.0f32)
+            marrow.Core.cancel_event()
+        }
+        return
+    }
+
+    // 4. Segmented ground cover stacking (clover, coneflowers, leaf litter: flower_amount 1..4).
+    if !sneak && held_h == bh && sl[0u64].cat.segmented_hashes.contains(bh) {
+        let cur: u32 = state_prop_u32(nm, "flower_amount", 1u32)
+        let nxt: u32 = segmented_next_amount(cur)
+        if nxt > 0u32 {
+            let fac: str = state_prop_str(nm, "facing", "north")
+            if set_state_str(ev.dim, ev.x, ev.y, ev.z, "${id}[facing=${fac},flower_amount=${nxt}]") {
+                consume_one_held(pid, sel, held, creative)
+                let snd: u64 = if id.ends_with("_leaf_litter") { mc_hash("block.leaf_litter.place") } else { mc_hash("block.pink_petals.place") }
+                play_sound_at(ev.dim, ev.x, ev.y, ev.z, snd, 1.0f32, 1.0f32)
+                marrow.Core.cancel_event()
+            }
+        }
+        return
+    }
+
+    // 5. Flower pot insert (vanilla flower_pot + RU plant) & extract (potted_* + empty hand).
+    if !sneak && id == "minecraft:flower_pot" && held_h != 0u64 {
+        if sl[0u64].cat.plant_to_potted.get_cloned(held_h) is .Some(pot_id) {
+            if set_state_str(ev.dim, ev.x, ev.y, ev.z, "regions_unexplored:${pot_id}") {
+                consume_one_held(pid, sel, held, creative)
+                marrow.Core.cancel_event()
+            }
+            return
+        }
+    }
+    if !sneak && held_h == 0u64 {
+        if sl[0u64].cat.potted_to_plant.get_cloned(bh) is .Some(plant_id) {
+            if set_state_str(ev.dim, ev.x, ev.y, ev.z, "minecraft:flower_pot") {
+                drop_item_at(ev.dim, ev.x, ev.y, ev.z, ru_hash(plant_id), 1u32)
+                marrow.Core.cancel_event()
+            }
+            return
+        }
+    }
+
+    if sneak || held_h == 0u64 { return }
+
+    // 6. Axe stripping (preserves axis=x/y/z when present).
+    if sl[0u64].cat.axe_hashes.contains(held_h) {
+        if sl[0u64].cat.strip_map.get_cloned(bh) is .Some(dst) {
+            let ax: str = state_prop_str(nm, "axis", "")
+            let ok: bool = if !ax.is_empty() {
+                set_state_str(ev.dim, ev.x, ev.y, ev.z, "${dst}[axis=${ax}]")
+                    || set_state_str(ev.dim, ev.x, ev.y, ev.z, dst)
+            } else {
+                set_state_str(ev.dim, ev.x, ev.y, ev.z, dst)
+            }
+            if ok {
+                play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("item.axe.strip"), 1.0f32, 1.0f32)
+                if !creative { let _ = marrow.WorldWrite.damage_player_item(pid, sel, 1u32) }
+                marrow.Core.cancel_event()
+            }
+            return
+        }
+    }
+
+    // 7. Shovel flattening (requires non-down face and air above).
+    if ev.face != 0u8 && sl[0u64].cat.shovel_hashes.contains(held_h) {
+        if sl[0u64].cat.shovel_map.get_cloned(bh) is .Some(dst) {
+            if is_air_at(ev.dim, ev.x, ev.y + 1i32, ev.z) {
+                if set_state_str(ev.dim, ev.x, ev.y, ev.z, dst) {
+                    play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("item.shovel.flatten"), 1.0f32, 1.0f32)
+                    if !creative { let _ = marrow.WorldWrite.damage_player_item(pid, sel, 1u32) }
+                    marrow.Core.cancel_event()
+                }
+            }
+            return
+        }
+    }
+
+    // 8. Hoe tilling (requires non-down face and air above).
+    if ev.face != 0u8 && sl[0u64].cat.hoe_hashes.contains(held_h) {
+        if sl[0u64].cat.till_map.get_cloned(bh) is .Some(dst) {
+            if is_air_at(ev.dim, ev.x, ev.y + 1i32, ev.z) {
+                if set_state_str(ev.dim, ev.x, ev.y, ev.z, dst) {
+                    play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("item.hoe.till"), 1.0f32, 1.0f32)
+                    if !creative { let _ = marrow.WorldWrite.damage_player_item(pid, sel, 1u32) }
+                    marrow.Core.cancel_event()
+                }
+            }
+            return
+        }
+    }
+}
+
+/// Handles `MBLX` extended block events: random tick, bonemeal, entity inside, step-on, and neighbor update.
+pub fn on_block_event() needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite } {
+    let .Some(bev) = marrow.WorldWrite.block_event() else { return }
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    hk_block_event(mut sl[0u64], bev)
+}
+
+priv fn hk_block_event(mut st: RuLiveState, bev: marrow.BlockHookEvent) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let dim: i32 = bev.dim
+    let x: i32 = bev.x
+    let y: i32 = bev.y
+    let z: i32 = bev.z
+    let bh: u64 = bev.block_hash
+
+    // Entity inside / step-on hazards
+    if bev.kind == marrow.BEV_ENTITY_INSIDE {
+        if (bev.flags & marrow.BEV_FLAG_LIVING) == 0u32 || bev.entity_id == 0u64 { return }
+        let eid: ai.EntityId = ai.EntityId { bits: bev.entity_id }
+        if bh == ru_hash("dorcel") {
+            let _ = marrow.WorldWrite.apply_damage(eid, ru_hash("dorcel"), 1.0f32, ai.EntityId.null())
+        } else if bh == ru_hash("barrel_cactus") {
+            let _ = marrow.WorldWrite.apply_damage(eid, mc_hash("cactus"), 0.25f32, ai.EntityId.null())
+        } else if bh == ru_hash("saguaro_cactus") {
+            let _ = marrow.WorldWrite.apply_damage(eid, mc_hash("cactus"), 1.0f32, ai.EntityId.null())
+        } else if bh == ru_hash("salmonberry_bush") {
+            let nm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y, z))
+            if state_prop_u32(nm, "age", 0u32) >= 1u32 {
+                let _ = marrow.WorldWrite.apply_damage(eid, mc_hash("sweet_berry_bush"), 1.0f32, ai.EntityId.null())
+            }
+        } else if bh == ru_hash("dusktrap") {
+            let nm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y, z))
+            let ly: i32 = if state_prop_str(nm, "half", "lower") == "upper" { y - 1i32 } else { y }
+            if state_prop_str(nm, "closed", "false") == "false" {
+                let _ = set_state_str(dim, x, ly, z, "regions_unexplored:dusktrap[closed=true,half=lower]")
+                let _ = set_state_str(dim, x, ly + 1i32, z, "regions_unexplored:dusktrap[closed=true,half=upper]")
+                if st.dusktraps.len() < RU_MAX_TRACKED_POS {
+                    st.dusktraps.push(DusktrapTimer { pos: BlockCoord { dim, x, y: ly, z }, reopen_tick: st.server_tick + 40u64 })
+                }
+            }
+            let _ = marrow.WorldWrite.apply_damage(eid, ru_hash("dusk_trap"), 1.0f32, ai.EntityId.null())
+        }
+        return
+    }
+
+    if bev.kind == marrow.BEV_STEP_ON {
+        if (bev.flags & marrow.BEV_FLAG_LIVING) == 0u32 || bev.entity_id == 0u64 { return }
+        if bh == ru_hash("brimwood_log_magma") {
+            let safe: bool = (bev.flags & (marrow.BEV_FLAG_FIRE_IMMUNE | marrow.BEV_FLAG_STEPPING_CAREFULLY | marrow.BEV_FLAG_FROST_WALKER)) != 0u32
+            if !safe {
+                let eid: ai.EntityId = ai.EntityId { bits: bev.entity_id }
+                let _ = marrow.WorldWrite.apply_damage(eid, mc_hash("hot_floor"), 1.0f32, ai.EntityId.null())
+            }
+        }
+        return
+    }
+
+    let nm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y, z))
+    let id: str = state_block_id(nm)
+    if id.is_empty() { return }
+
+    if bev.kind == marrow.BEV_NEIGHBOR_CHANGED {
+        update_neighbor_shape(st.cat, dim, x, y, z, id, nm)
+        return
+    }
+
+    if bev.kind == marrow.BEV_BONEMEAL_CHECK {
+        if id == "regions_unexplored:salmonberry_bush" && state_prop_u32(nm, "age", 0u32) >= 3u32 {
+            let _ = marrow.WorldWrite.block_event_reply(marrow.BEV_REPLY_CANCEL, 0u32, 0u32)
+        } else if id == "regions_unexplored:duskmelon" && state_prop_u32(nm, "age", 0u32) >= 2u32 {
+            let _ = marrow.WorldWrite.block_event_reply(marrow.BEV_REPLY_CANCEL, 0u32, 0u32)
+        } else if id == "regions_unexplored:apple_oak_leaves" && state_prop_u32(nm, "age", 0u32) >= 4u32 {
+            let _ = marrow.WorldWrite.block_event_reply(marrow.BEV_REPLY_CANCEL, 0u32, 0u32)
+        }
+        return
+    }
+
+    if bev.kind == marrow.BEV_BONEMEAL_APPLY {
+        apply_bonemeal_ru(mut st, dim, x, y, z, bh, id, nm)
+        return
+    }
+
+    if bev.kind == marrow.BEV_RANDOM_TICK {
+        apply_random_tick_ru(mut st, dim, x, y, z, bh, id, nm)
+    }
+}
+
+priv fn apply_bonemeal_ru(mut st: RuLiveState, dim: i32, x: i32, y: i32, z: i32, bh: u64, id: str, nm: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if id == "regions_unexplored:salmonberry_bush" {
+        let nxt: u32 = salmonberry_next_age(state_prop_u32(nm, "age", 0u32))
+        let _ = set_state_str(dim, x, y, z, "regions_unexplored:salmonberry_bush[age=${nxt}]")
+        return
+    }
+    if id == "regions_unexplored:duskmelon" {
+        let nxt: u32 = duskmelon_next_age(state_prop_u32(nm, "age", 0u32))
+        let _ = set_state_str(dim, x, y, z, "regions_unexplored:duskmelon[age=${nxt}]")
+        return
+    }
+    if id == "regions_unexplored:apple_oak_leaves" {
+        let nxt: u32 = apple_leaves_next_age(state_prop_u32(nm, "age", 0u32))
+        let dist: str = state_prop_str(nm, "distance", "1")
+        let pers: str = state_prop_str(nm, "persistent", "false")
+        let wl: str = state_prop_str(nm, "waterlogged", "false")
+        let _ = set_state_str(dim, x, y, z, "regions_unexplored:apple_oak_leaves[age=${nxt},distance=${dist},persistent=${pers},waterlogged=${wl}]")
+        return
+    }
+    if st.cat.bonemeal_seg_hashes.contains(bh) {
+        let cur: u32 = state_prop_u32(nm, "flower_amount", 1u32)
+        let nxt: u32 = segmented_next_amount(cur)
+        if nxt > 0u32 {
+            let fac: str = state_prop_str(nm, "facing", "north")
+            let _ = set_state_str(dim, x, y, z, "${id}[facing=${fac},flower_amount=${nxt}]")
+        } else {
+            drop_item_at(dim, x, y, z, bh, 1u32)
+        }
+        return
+    }
+    if id == "regions_unexplored:meadow_sage" || id == "regions_unexplored:tassel"
+        || id == "regions_unexplored:day_lily" || id == "regions_unexplored:cattail"
+        || st.cat.shrub_hashes.contains(bh) {
+        drop_item_at(dim, x, y, z, bh, 1u32)
+        return
+    }
+    if id == "regions_unexplored:short_sandy_grass" || id == "regions_unexplored:short_red_sandy_grass" || id == "regions_unexplored:bladed_grass" {
+        if is_air_at(dim, x, y + 1i32, z) {
+            let tall: str = if id == "regions_unexplored:short_sandy_grass" { "regions_unexplored:tall_sandy_grass" }
+                else if id == "regions_unexplored:short_red_sandy_grass" { "regions_unexplored:tall_red_sandy_grass" }
+                else { "regions_unexplored:bladed_tall_grass" }
+            let _ = set_state_str(dim, x, y, z, "${tall}[half=lower]")
+            let _ = set_state_str(dim, x, y + 1i32, z, "${tall}[half=upper]")
+        }
+        return
+    }
+    if id == "regions_unexplored:dropleaf" || id == "regions_unexplored:glistering_ivy"
+        || id == "regions_unexplored:hanging_earlight" || id == "regions_unexplored:kapok_vines"
+        || id == "regions_unexplored:spanish_moss" {
+        grow_vine_down(dim, x, y, z, id, nm)
+        return
+    }
+    if st.cat.tip_vine_hashes.contains(bh) {
+        if is_air_at(dim, x, y - 1i32, z) {
+            let _ = set_state_str(dim, x, y, z, "${id}[tip=false]")
+            let _ = set_state_str(dim, x, y - 1i32, z, "${id}[tip=true]")
+        }
+        return
+    }
+    if st.cat.sapling_by_hash.lookup(bh) is .Some(si) {
+        let is_bio: bool = id.ends_with("_bioshroom")
+        let stage: u32 = state_prop_u32(nm, "stage", 0u32)
+        if !is_bio && stage == 0u32 {
+            let _ = set_state_str(dim, x, y, z, "${id}[stage=1]")
+        } else {
+            let _ = grow_sapling(st.cat.saplings[si], dim, x, y, z, mut st.rng)
+        }
+        return
+    }
+    if id.ends_with("_grass_block") || id.ends_with("_nylium") || id.ends_with("prismoss") {
+        let k: u32 = 0u32
+        while k < 6u32 {
+            let dx: i32 = rng_bound(mut st.rng, 5u32).to_i32() - 2i32
+            let dz: i32 = rng_bound(mut st.rng, 5u32).to_i32() - 2i32
+            if is_air_at(dim, x + dx, y + 1i32, z + dz) && !is_air_at(dim, x + dx, y, z + dz) {
+                let sprout: str = if id.ends_with("prismoss") { "regions_unexplored:prismoss_sprout" }
+                    else if id.contains("viridescent") { "regions_unexplored:bladed_grass" }
+                    else if id == "regions_unexplored:brimsprout_nylium" { "regions_unexplored:brimsprout" }
+                    else if id == "regions_unexplored:mycotoxic_nylium" { "regions_unexplored:mycotoxic_grass" }
+                    else if id == "regions_unexplored:glistering_nylium" { "regions_unexplored:glistering_sprout" }
+                    else if id == "regions_unexplored:cobalt_nylium" { "regions_unexplored:cobalt_roots" }
+                    else if id == "regions_unexplored:alpha_grass_block" {
+                        if (k & 1u32) == 0u32 { "regions_unexplored:alpha_dandelion" } else { "regions_unexplored:alpha_rose" }
+                    } else { "regions_unexplored:grass_sprouts" }
+                let _ = set_state_str(dim, x + dx, y + 1i32, z + dz, sprout)
+            }
+            k += 1u32
+        }
+    }
+}
+
+priv fn grow_vine_down(dim: i32, x: i32, y: i32, z: i32, id: str, nm: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let age: u32 = state_prop_u32(nm, "age", 0u32)
+    if age < 25u32 && is_air_at(dim, x, y - 1i32, z) {
+        let _ = set_state_str(dim, x, y, z, "${id}_plant")
+        let _ = set_state_str(dim, x, y - 1i32, z, "${id}[age=${age + 1u32}]")
+    }
+}
+
+priv fn apply_random_tick_ru(mut st: RuLiveState, dim: i32, x: i32, y: i32, z: i32, bh: u64, id: str, nm: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if id == "regions_unexplored:salmonberry_bush" {
+        let age: u32 = state_prop_u32(nm, "age", 0u32)
+        let (bl, sk) = marrow.WorldRead.light_at(dim, x, y + 1i32, z)
+        if age < 3u32 && (bl >= 9u8 || sk >= 9u8) && rng_bound(mut st.rng, 5u32) == 0u32 {
+            let _ = set_state_str(dim, x, y, z, "regions_unexplored:salmonberry_bush[age=${age + 1u32}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:duskmelon" {
+        let age: u32 = state_prop_u32(nm, "age", 0u32)
+        if age < 2u32 && rng_bound(mut st.rng, 5u32) == 0u32 {
+            let _ = set_state_str(dim, x, y, z, "regions_unexplored:duskmelon[age=${age + 1u32}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:apple_oak_leaves" {
+        let age: u32 = state_prop_u32(nm, "age", 0u32)
+        if age < 4u32 && rng_bound(mut st.rng, 6u32) == 0u32 {
+            let dist: str = state_prop_str(nm, "distance", "1")
+            let pers: str = state_prop_str(nm, "persistent", "false")
+            let wl: str = state_prop_str(nm, "waterlogged", "false")
+            let _ = set_state_str(dim, x, y, z, "regions_unexplored:apple_oak_leaves[age=${age + 1u32},distance=${dist},persistent=${pers},waterlogged=${wl}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:peat_farmland" || id == "regions_unexplored:silt_farmland" {
+        let cur: u32 = state_prop_u32(nm, "moisture", 0u32)
+        let wet: bool = has_nearby_water(dim, x, y, z)
+        let has_above: bool = !is_air_at(dim, x, y + 1i32, z)
+        let nxt: i32 = farmland_next_moisture(cur, wet, has_above)
+        if nxt < 0i32 {
+            let dirt: str = if id == "regions_unexplored:peat_farmland" { "regions_unexplored:peat_dirt" } else { "regions_unexplored:silt_dirt" }
+            let _ = set_state_str(dim, x, y, z, dirt)
+        } else if nxt.to_u32() != cur {
+            let _ = set_state_str(dim, x, y, z, "${id}[moisture=${nxt}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:peat_grass_block" || id == "regions_unexplored:silt_grass_block" || id == "regions_unexplored:alpha_grass_block" {
+        let (bl, sk) = marrow.WorldRead.light_at(dim, x, y + 1i32, z)
+        if bl >= 9u8 || sk >= 9u8 {
+            let target_dirt: str = if id == "regions_unexplored:peat_grass_block" { "regions_unexplored:peat_dirt" }
+                else if id == "regions_unexplored:silt_grass_block" { "regions_unexplored:silt_dirt" }
+                else { "minecraft:dirt" }
+            let dx: i32 = rng_bound(mut st.rng, 3u32).to_i32() - 1i32
+            let dy: i32 = rng_bound(mut st.rng, 5u32).to_i32() - 3i32
+            let dz: i32 = rng_bound(mut st.rng, 3u32).to_i32() - 1i32
+            let nid: str = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x + dx, y + dy, z + dz)))
+            if nid == target_dirt && is_air_at(dim, x + dx, y + dy + 1i32, z + dz) {
+                let _ = set_state_str(dim, x + dx, y + dy, z + dz, "${id}[snowy=false]")
+            }
+        }
+        return
+    }
+    if id == "regions_unexplored:dropleaf" || id == "regions_unexplored:glistering_ivy"
+        || id == "regions_unexplored:hanging_earlight" || id == "regions_unexplored:kapok_vines"
+        || id == "regions_unexplored:spanish_moss" {
+        if rng_bound(mut st.rng, 10u32) == 0u32 {
+            grow_vine_down(dim, x, y, z, id, nm)
+        }
+        return
+    }
+    if st.cat.sapling_by_hash.lookup(bh) is .Some(si) {
+        if !id.ends_with("_bioshroom") && rng_bound(mut st.rng, 7u32) == 0u32 {
+            let (bl, sk) = marrow.WorldRead.light_at(dim, x, y + 1i32, z)
+            if bl >= 9u8 || sk >= 9u8 {
+                let stage: u32 = state_prop_u32(nm, "stage", 0u32)
+                if stage == 0u32 {
+                    let _ = set_state_str(dim, x, y, z, "${id}[stage=1]")
+                } else {
+                    let _ = grow_sapling(st.cat.saplings[si], dim, x, y, z, mut st.rng)
+                }
+            }
+        }
+    }
+}
+
+priv fn update_neighbor_shape(cat: RuCatalog, dim: i32, x: i32, y: i32, z: i32, id: str, nm: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if id == "regions_unexplored:brimwood_log_magma" {
+        let above: str = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y + 1i32, z)))
+        let want: str = if above == "regions_unexplored:brimwood_log" { "true" } else { "false" }
+        if state_prop_str(nm, "transition_block", "false") != want {
+            let _ = set_state_str(dim, x, y, z, "regions_unexplored:brimwood_log_magma[transition_block=${want}]")
+        }
+        return
+    }
+    if nm.contains("snowy=") {
+        let want: str = if is_snow_at(dim, x, y + 1i32, z) { "true" } else { "false" }
+        if state_prop_str(nm, "snowy", "false") != want {
+            let _ = set_state_str(dim, x, y, z, "${id}[snowy=${want}]")
+        }
+        return
+    }
+    if cat.tip_vine_hashes.contains(full_hash(id)) {
+        let below: str = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y - 1i32, z)))
+        let want: str = if below == id { "false" } else { "true" }
+        if state_prop_str(nm, "tip", "true") != want {
+            let _ = set_state_str(dim, x, y, z, "${id}[tip=${want}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:hanging_prismarite" {
+        let bnm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y - 1i32, z))
+        let same_b: bool = state_block_id(bnm) == id
+        let b_tip: bool = same_b && state_prop_str(bnm, "hanging_prismarite_shape", "tip") == "tip"
+        let idx: u8 = hanging_prismarite_shape_idx(same_b, b_tip)
+        let want: str = if idx == 0u8 { "tip" } else if idx == 1u8 { "frustum" } else { "column" }
+        if state_prop_str(nm, "hanging_prismarite_shape", "tip") != want {
+            let _ = set_state_str(dim, x, y, z, "${id}[hanging_prismarite_shape=${want}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:redstone_spike" || id == "regions_unexplored:icicle" {
+        let vd: str = state_prop_str(nm, "vertical_direction", "up")
+        let wl: str = state_prop_str(nm, "waterlogged", "false")
+        let dy: i32 = if vd == "down" { -1i32 } else { 1i32 }
+        let anm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y + dy, z))
+        let bnm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y - dy, z))
+        let a_is_self: bool = state_block_id(anm) == id
+        let a_vd: str = state_prop_str(anm, "vertical_direction", "")
+        let same_a: bool = a_is_self && a_vd == vd
+        let opp_a: bool = a_is_self && a_vd != vd
+        let a_th: str = state_prop_str(anm, "thickness", "tip")
+        let a_tip: bool = same_a && (a_th == "tip" || a_th == "tip_merge")
+        let same_b: bool = state_block_id(bnm) == id && state_prop_str(bnm, "vertical_direction", "") == vd
+        let idx: u8 = speleothem_thickness_idx(same_a, opp_a, a_tip, same_b)
+        let want: str = match idx {
+            1u8 => "tip_merge",
+            2u8 => "frustum",
+            3u8 => "middle",
+            4u8 => "base",
+            _ => "tip",
+        }
+        if state_prop_str(nm, "thickness", "tip") != want {
+            let _ = set_state_str(dim, x, y, z, "${id}[thickness=${want},vertical_direction=${vd},waterlogged=${wl}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:tall_hyacinth_stock" {
+        let wl: str = state_prop_str(nm, "waterlogged", "false")
+        let bnm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y - 1i32, z))
+        let anm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y + 1i32, z))
+        let sb: bool = state_block_id(bnm) == id
+        let sa: bool = state_block_id(anm) == id
+        let at: bool = sa && state_prop_str(anm, "tall_hyacinth_stock_shape", "tip").ends_with("tip")
+        let idx: u8 = hyacinth_stock_shape_idx(sb, sa, at)
+        let want: str = match idx {
+            0u8 => "base_tip",
+            1u8 => "base_frustum",
+            2u8 => "base",
+            3u8 => "middle",
+            4u8 => "frustum",
+            _ => "tip",
+        }
+        if state_prop_str(nm, "tall_hyacinth_stock_shape", "base_tip") != want {
+            let _ = set_state_str(dim, x, y, z, "${id}[tall_hyacinth_stock_shape=${want},waterlogged=${wl}]")
+        }
+        return
+    }
+    if id == "regions_unexplored:saguaro_cactus" {
+        let b: bool = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y - 1i32, z))) == id
+        let a: bool = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y + 1i32, z))) == id
+        let n: bool = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y, z - 1i32))) == id
+        let s: bool = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y, z + 1i32))) == id
+        let e: bool = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x + 1i32, y, z))) == id
+        let w: bool = state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x - 1i32, y, z))) == id
+        let idx: u8 = saguaro_shape_idx(b, a, n, s, e, w)
+        let want: str = match idx {
+            1u8 => "north_south",
+            2u8 => "east_west",
+            3u8 => "north_up",
+            4u8 => "south_up",
+            5u8 => "east_up",
+            6u8 => "west_up",
+            _ => "up_down",
+        }
+        if state_prop_str(nm, "cactus_shape", "up_down") != want {
+            let _ = set_state_str(dim, x, y, z, "${id}[cactus_shape=${want}]")
+        }
+    }
+}
+
+/// Evaluates the config-gated `regions_unexplored:painted_planks_custom` 3x3 recipe (16 colors).
+pub fn on_craft_eval() needs { marrow.Core, marrow.WorldWrite } {
+    let .Some(ci) = marrow.WorldWrite.craft_input() else { return }
+    if ci.recipe_hash != ru_hash("painted_planks_custom") { return }
+    if ci.width != 3u8 || ci.height != 3u8 || ci.slots.len() < 9u64 { return }
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let grid: [u64; 9] = [0u64; 9]
+    let i: u64 = 0u64
+    while i < 9u64 {
+        let sh: marrow.StackHandle = ci.slots[i]
+        grid[i] = if marrow.stack_handle_is_empty(sh) || sh.amount <= 0i64 { 0u64 } else { sh.key.bits }
+        i += 1u64
+    }
+    let out_h: u64 = match_painted_planks_grid(sl[0u64].cat, sl[0u64].cfg.painted_planks, 3u32, 3u32, grid)
+    if out_h != 0u64 {
+        let _ = marrow.WorldWrite.set_craft_output(make_item_handle(out_h, 8u32), [])
+    }
+}
+
+/// Processes server-bound `C2S_SAVE_CONFIG` packets with strict `perm_level >= 2` and codec checks.
+pub fn on_net_c2s() needs { marrow.Core, marrow.Net, marrow.WorldRead, marrow.Save } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let buf: [u8; 1024] = [0u8; 1024]
+    let n: u32 = 0u32
+    while n < HK_MAX_C2S_PER_TICK {
+        let .Some((sender, len)) = marrow.Net.recv(sl[0u64].net_ch, mut buf) else { break }
+        let ulen: u64 = len.to_u64()
+        if sender != 0u32 && ulen >= 25u64 && ulen <= RU_NET_MAX_BYTES && buf[0u64] == C2S_SAVE_CONFIG {
+            let perm: u8 = marrow.WorldRead.player_perm_level(sender)
+            if can_save_server_config(perm) {
+                if decode_config(buf[1u64..ulen], sl[0u64].cat) is .Some(cfg) {
+                    save_ru_config(cfg, sl[0u64].cat)
+                    sl[0u64].cfg = cfg
+                }
+            }
+        }
+        n += 1u32
+    }
+}
+
+/// Processes client-bound `S2C_OPEN_CONFIG` packets.
+pub fn on_net_s2c() needs { marrow.Core, marrow.Net } {
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let buf: [u8; 32] = [0u8; 32]
+    let n: u32 = 0u32
+    while n < 8u32 {
+        let .Some((_s, len)) = marrow.Net.recv(sl[0u64].net_ch, mut buf) else { break }
+        if len >= 1u32 && buf[0u64] == S2C_OPEN_CONFIG {
+            open_config_deferred(mut sl[0u64], 2u8)
+        }
+        n += 1u32
+    }
+}
+
+/// Handles `/regionsunexplored` (alias `/ru`) `[help|config|status|reload]`.
+pub fn on_command_exec() needs { marrow.Core, marrow.WorldWrite, marrow.Save, marrow.Net } {
+    let ev: marrow.CommandEvent = marrow.current_command_event()
+    let raw: str = ev.text.trim().clone()
+    let body: str = if raw.starts_with("/") { raw[1u64..raw.len()].clone() } else { raw }
+    let tok: Vec<str> = body.split(" ")
+    if tok.is_empty() { return }
+    if tok[0u64] != "regionsunexplored" && tok[0u64] != "ru" { return }
+    marrow.Core.cancel_event()
+
+    let .Some(lease) = hk_claim() else { return }
+    defer marrow.state_release<std.Box<RuLiveState>>(move lease)
+    let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+    let pid: u32 = ev.sender_id
+    let sub: str = if tok.len() >= 2u64 { tok[1u64].clone() } else { "help".clone() }
+
+    if sub == "config" {
+        if sl[0u64].has_server {
+            open_config_deferred(mut sl[0u64], 2u8)
+        }
+        if pid != 0u32 {
+            let pkt: [u8; 1] = [S2C_OPEN_CONFIG]
+            let _ = marrow.Net.send_player(pid, sl[0u64].net_ch, pkt)
+        }
+        return
+    }
+    if sub == "status" {
+        let en: u32 = count_enabled_biomes(sl[0u64].cfg)
+        let msg: str = "Regions Unexplored v${RU_VERSION}: ${RU_BLOCK_COUNT} blocks, ${RU_ITEM_COUNT} items, ${en}/${RU_ACTIVE_BIOME_COUNT} active biomes (${RU_BIOME_COUNT} registered), painted_planks=${sl[0u64].cfg.painted_planks}"
+        if pid != 0u32 { let _ = marrow.WorldWrite.send_player_message(pid, 0u8, msg) }
+        return
+    }
+    if sub == "reload" {
+        if ev.perm_level < 2u8 {
+            if pid != 0u32 { let _ = marrow.WorldWrite.send_player_message(pid, 0u8, "Permission denied (requires level 2).") }
+            return
+        }
+        sl[0u64].cfg = load_ru_config(sl[0u64].cat)
+        if pid != 0u32 { let _ = marrow.WorldWrite.send_player_message(pid, 0u8, "Regions Unexplored config reloaded.") }
+        return
+    }
+    if pid != 0u32 {
+        let _ = marrow.WorldWrite.send_player_message(pid, 0u8, "Usage: /regionsunexplored [help|config|status|reload]")
+    }
+}

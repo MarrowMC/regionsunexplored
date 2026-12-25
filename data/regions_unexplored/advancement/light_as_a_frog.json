@@ -1,0 +1,28 @@
+{
+  "parent": "regions_unexplored:pioneer",
+  "criteria": {
+    "lily_pad": {
+      "conditions": {
+        "blocks": "regions_unexplored:giant_lily_pad"
+      },
+      "trigger": "minecraft:enter_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.regions_unexplored.light_as_a_frog.description"
+    },
+    "icon": {
+      "id": "regions_unexplored:flowering_lily_pad"
+    },
+    "title": {
+      "translate": "advancements.regions_unexplored.light_as_a_frog.title"
+    }
+  },
+  "requirements": [
+    [
+      "lily_pad"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

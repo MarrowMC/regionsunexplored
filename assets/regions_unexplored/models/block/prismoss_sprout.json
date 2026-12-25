@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/tinted_cross",
+  "textures": {
+    "cross": "regions_unexplored:block/prismoss_sprout",
+    "particle": "regions_unexplored:block/prismoss_sprout"
+  }
+}

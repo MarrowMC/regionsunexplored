@@ -1,0 +1,28 @@
+{
+  "parent": "regions_unexplored:eternal_expedition",
+  "criteria": {
+    "dorcel": {
+      "conditions": {
+        "blocks": "regions_unexplored:dorcel"
+      },
+      "trigger": "minecraft:enter_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.regions_unexplored.downer.description"
+    },
+    "icon": {
+      "id": "regions_unexplored:dorcel"
+    },
+    "title": {
+      "translate": "advancements.regions_unexplored.downer.title"
+    }
+  },
+  "requirements": [
+    [
+      "dorcel"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

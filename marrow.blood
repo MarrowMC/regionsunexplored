@@ -1,0 +1,72 @@
+// Unofficial Marrow port of Apollounknowndev/RegionsUnexplored (0.7.0+beta3, MIT).
+// Not made by, endorsed by, or affiliated with Apollo, UHQ_Games, Mojang, or Microsoft.
+Mod {
+    id: "regionsunexplored"
+    name: "Regions Unexplored (Unofficial Marrow Port)"
+    version: "0.0.1"
+    description: "64 active Overworld, cave, and Nether biomes (78 registered), 25 wood sets with signs and hanging signs, painted planks, chalk, bioshrooms, prismarite, soils, and flora. Unofficial Marrow port of Apollounknowndev/RegionsUnexplored (0.7.0+beta3)."
+    side: .Both
+    sdk: "^0.3.8"
+    mc: ["26.4.1"]
+    license: "MIT"
+    icon: "assets/regions_unexplored/icon.png"
+    repo: "https://github.com/MarrowMC/regionsunexplored"
+    homepage: "https://github.com/MarrowMC/regionsunexplored"
+    issues: "https://github.com/MarrowMC/regionsunexplored/issues"
+    authors: ["MarrowMC", "Apollo (upstream)", "UHQ_Games (upstream)"]
+    contributors: [
+        Credit { name: "MarrowMC (unofficial port)", role: "Author", homepage: "https://github.com/MarrowMC/regionsunexplored" },
+        Credit { name: "Apollo (upstream owner and developer)", role: "Author", homepage: "https://github.com/Apollounknowndev/RegionsUnexplored" },
+        Credit { name: "UHQ_Games (upstream former owner and developer)", role: "Author", homepage: "https://github.com/Apollounknowndev/RegionsUnexplored" },
+        Credit { name: "KelloVerra (upstream texture artist)", role: "Contributor" },
+        Credit { name: "KirboSoftware (upstream contributor)", role: "Contributor" },
+        Credit { name: "voidsongdragonfly (upstream contributor)", role: "Contributor" },
+        Credit { name: "Upstream translators (ja_jp, ru_ru, uk_ua, zh_cn)", role: "Contributor" }
+    ]
+    links: [
+        Link { key: "modmenu.source", url: "https://github.com/MarrowMC/regionsunexplored" },
+        Link { key: "regionsunexplored.upstream", url: "https://github.com/Apollounknowndev/RegionsUnexplored" }
+    ]
+    namespaces: ["regions_unexplored"]
+    has_config_screen: true
+    include_c_tags: true
+    caps: [.WorldRead, .WorldWrite, .Hud, .Input, .Assets, .Net, .Save]
+    hooks: [
+        .Init,
+        .Shutdown,
+        .ServerTick,
+        .ClientTick,
+        .Input,
+        .Hud2d,
+        .ItemTooltip,
+        .BlockPlace,
+        .BlockBreak,
+        .BlockInteract,
+        .BlockEvent,
+        .WorldLoad,
+        .WorldSave,
+        .PlayerJoin,
+        .NetC2s,
+        .NetS2c,
+        .ConfigReload,
+        .CommandExec,
+        .ScreenLifecycle,
+        .CraftEval,
+    ]
+    commands: [
+        Command {
+            name: "regionsunexplored"
+            aliases: ["ru"]
+            side: .Server
+            perm_level: 0
+            executable: true
+            children: [
+                Literal { name: "help", perm_level: 0, executable: true },
+                Literal { name: "config", perm_level: 0, executable: true },
+                Literal { name: "status", perm_level: 0, executable: true },
+                Literal { name: "reload", perm_level: 2, executable: true },
+            ]
+        }
+    ]
+    deps: []
+}

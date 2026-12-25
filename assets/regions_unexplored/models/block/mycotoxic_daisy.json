@@ -1,0 +1,7 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "regions_unexplored:block/mycotoxic_daisy_top",
+    "particle": "regions_unexplored:block/mycotoxic_daisy_top"
+  }
+}

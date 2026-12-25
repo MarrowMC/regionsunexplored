@@ -1,0 +1,420 @@
+{
+  "block.baobab.button_click_off": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_button.click_off",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.button.click"
+  },
+  "block.baobab.button_click_on": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_button.click_on",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.button.click"
+  },
+  "block.baobab.door_close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_door.close",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.door.toggle"
+  },
+  "block.baobab.door_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_door.open",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.door.toggle"
+  },
+  "block.baobab.fence_gate_close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fence_gate.close",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.fence_gate.toggle"
+  },
+  "block.baobab.fence_gate_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fence_gate.open",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.fence_gate.toggle"
+  },
+  "block.baobab.hanging_sign_place": {
+    "sounds": [
+      {
+        "name": "minecraft:block.hanging_sign.place",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.baobab.hanging_sign_step": {
+    "sounds": [
+      {
+        "name": "minecraft:block.hanging_sign.step",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.baobab.trapdoor_close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_trapdoor.close",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.trapdoor.close"
+  },
+  "block.baobab.trapdoor_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_trapdoor.open",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.trapdoor.open"
+  },
+  "block.baobab.place": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.baobab.step": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.step",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.baobab.pressure_plate_click_off": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_pressure_plate.click_off",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.pressure_plate.click"
+  },
+  "block.baobab.pressure_plate_click_on": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_pressure_plate.click_on",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.pressure_plate.click"
+  },
+  "block.redwood.button_click_off": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_button.click_off",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.button.click"
+  },
+  "block.redwood.button_click_on": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_button.click_on",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.button.click"
+  },
+  "block.redwood.door_close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_door.close",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.door.toggle"
+  },
+  "block.redwood.door_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_door.open",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.door.toggle"
+  },
+  "block.redwood.fence_gate_close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fence_gate.close",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.fence_gate.toggle"
+  },
+  "block.redwood.fence_gate_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fence_gate.open",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.fence_gate.toggle"
+  },
+  "block.redwood.hanging_sign_place": {
+    "sounds": [
+      {
+        "name": "minecraft:block.hanging_sign.place",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.redwood.hanging_sign_step": {
+    "sounds": [
+      {
+        "name": "minecraft:block.hanging_sign.step",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.redwood.trapdoor_close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_trapdoor.close",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.trapdoor.close"
+  },
+  "block.redwood.trapdoor_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_trapdoor.open",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.trapdoor.open"
+  },
+  "block.redwood.place": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.place",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.redwood.step": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.step",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.redwood.pressure_plate_click_off": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_pressure_plate.click_off",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.pressure_plate.click"
+  },
+  "block.redwood.pressure_plate_click_on": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wooden_pressure_plate.click_on",
+        "type": "event",
+        "pitch": 0.74,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.pressure_plate.click"
+  },
+  "block.leaf_litter.break": {
+    "sounds": [
+      {
+        "name": "minecraft:block.leaf_litter.break",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.leaf_litter.fall": {
+    "sounds": [
+      {
+        "name": "minecraft:block.leaf_litter.fall",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.fall"
+  },
+  "block.leaf_litter.hit": {
+    "sounds": [
+      {
+        "name": "minecraft:block.leaf_litter.hit",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.leaf_litter.place": {
+    "sounds": [
+      {
+        "name": "minecraft:block.leaf_litter.place",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.leaf_litter.step": {
+    "sounds": [
+      {
+        "name": "minecraft:block.leaf_litter.step",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.tall_grass.break": {
+    "sounds": [
+      {
+        "name": "minecraft:block.grass.break",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.tall_grass.fall": {
+    "sounds": [
+      {
+        "name": "minecraft:block.grass.fall",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.fall"
+  },
+  "block.tall_grass.hit": {
+    "sounds": [
+      {
+        "name": "minecraft:block.grass.hit",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.tall_grass.place": {
+    "sounds": [
+      {
+        "name": "minecraft:block.grass.place",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.tall_grass.step": {
+    "sounds": [
+      {
+        "name": "minecraft:block.grass.step",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  }
+}

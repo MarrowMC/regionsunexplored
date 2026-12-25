@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "overgrown_bone_block",
+  "ingredients": [
+    "minecraft:bone_block",
+    "regions_unexplored:glistering_nylium"
+  ],
+  "result": {
+    "id": "regions_unexplored:overgrown_bone_block"
+  }
+}
