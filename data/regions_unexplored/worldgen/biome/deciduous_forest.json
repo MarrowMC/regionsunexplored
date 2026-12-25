@@ -176,6 +176,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/old_growth_forest",
+      "regions_unexplored:tree/fallen/oak_dense",
       "regions_unexplored:shrub/group/old_growth_forest",
       "regions_unexplored:patch/fern_sparse",
       "regions_unexplored:patch/short_grass_sparse"

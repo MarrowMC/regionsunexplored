@@ -106,9 +106,12 @@
       "minecraft:ore_quartz_nether",
       "minecraft:ore_ancient_debris_large",
       "minecraft:ore_debris_small",
+      "regions_unexplored:nether/obsidian_spire",
+      "regions_unexplored:nether/tree/blackstone_basin",
       "regions_unexplored:nether/patch/cobalt_roots",
       "regions_unexplored:nether/patch/cobalt_earlight",
-      "regions_unexplored:nether/tall_cobalt_earlight"
+      "regions_unexplored:nether/tall_cobalt_earlight",
+      "regions_unexplored:nether/patch/hanging_earlight"
     ]
   ],
   "has_precipitation": false,

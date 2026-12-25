@@ -1,0 +1,64 @@
+{
+  "entries": [
+    {
+      "templates": [
+        "minecraft:woodland_mansion/"
+      ],
+      "processor_list": "regions_unexplored:structure_repalette/woodland_mansion"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dark_oak_and_baobab"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dark_oak_and_dead"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dark_oak_and_eucalyptus"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dark_oak_and_joshua"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dark_oak_and_kapok"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dark_oak_and_larch"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dead_and_dark_oak"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dead_and_larch"
+    },
+    {
+      "templates": [
+        "minecraft:shipwreck/"
+      ],
+      "processor_list": "regions_unexplored:shipwreck_palette/dead_and_spruce"
+    }
+  ]
+}

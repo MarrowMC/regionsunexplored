@@ -6,7 +6,7 @@ Mod {
     version: "0.0.1"
     description: "64 active Overworld, cave, and Nether biomes (78 registered), 25 wood sets with signs and hanging signs, painted planks, chalk, bioshrooms, prismarite, soils, and flora. Unofficial Marrow port of Apollounknowndev/RegionsUnexplored (0.7.0+beta3)."
     side: .Both
-    sdk: "^0.3.8"
+    sdk: "^0.3.9"
     mc: ["26.4.1"]
     license: "MIT"
     icon: "assets/regions_unexplored/icon.png"
@@ -52,6 +52,7 @@ Mod {
         .CommandExec,
         .ScreenLifecycle,
         .CraftEval,
+        .FeaturePlace,
     ]
     commands: [
         Command {

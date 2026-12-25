@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 4,
+  "params": "r:baobab_log|r:baobab_leaves|r:baobab_branch|9|3|0"
+}

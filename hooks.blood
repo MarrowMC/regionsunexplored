@@ -462,26 +462,7 @@ pub fn on_block_interact() needs { marrow.Core, marrow.WorldRead, marrow.WorldWr
         return
     }
 
-    // 5. Flower pot insert (vanilla flower_pot + RU plant) & extract (potted_* + empty hand).
-    if !sneak && id == "minecraft:flower_pot" && held_h != 0u64 {
-        if sl[0u64].cat.plant_to_potted.get_cloned(held_h) is .Some(pot_id) {
-            if set_state_str(ev.dim, ev.x, ev.y, ev.z, "regions_unexplored:${pot_id}") {
-                consume_one_held(pid, sel, held, creative)
-                marrow.Core.cancel_event()
-            }
-            return
-        }
-    }
-    if !sneak && held_h == 0u64 {
-        if sl[0u64].cat.potted_to_plant.get_cloned(bh) is .Some(plant_id) {
-            if set_state_str(ev.dim, ev.x, ev.y, ev.z, "minecraft:flower_pot") {
-                drop_item_at(ev.dim, ev.x, ev.y, ev.z, ru_hash(plant_id), 1u32)
-                marrow.Core.cancel_event()
-            }
-            return
-        }
-    }
-
+    // 5. All 87 potted_* blocks use native BLOCK_BASE_FLOWER_POT (FlowerPotBlock.POTTED_BY_CONTENT).
     if sneak || held_h == 0u64 { return }
 
     // 6. Axe stripping (preserves axis=x/y/z when present).
@@ -574,6 +555,23 @@ priv fn hk_block_event(mut st: RuLiveState, bev: marrow.BlockHookEvent) needs { 
                 }
             }
             let _ = marrow.WorldWrite.apply_damage(eid, ru_hash("dusk_trap"), 1.0f32, ai.EntityId.null())
+        }
+        return
+    }
+
+    if bev.kind == marrow.BEV_FALL_ON {
+        if (bev.flags & marrow.BEV_FLAG_LIVING) == 0u32 || bev.entity_id == 0u64 { return }
+        let fd_milli: i32 = marrow.block_event_fall_distance_milli(bev)
+        if (bh == ru_hash("peat_farmland") || bh == ru_hash("silt_farmland")) && fd_milli > 500i32 {
+            let dirt: str = if bh == ru_hash("peat_farmland") { "regions_unexplored:peat_dirt" } else { "regions_unexplored:silt_dirt" }
+            let _ = set_state_str(dim, x, y, z, dirt)
+        } else if (bh == ru_hash("redstone_spike") || bh == ru_hash("icicle")) && fd_milli > 1000i32 {
+            let snm: str = state_name_of(marrow.WorldRead.get_block(dim, x, y, z))
+            if state_prop_str(snm, "vertical_direction", "up") == "up" && state_prop_str(snm, "thickness", "tip") == "tip" {
+                let dmg: f32 = std.num.max(1.0f32, (fd_milli.to_f32() * 0.001f32) * 2.0f32)
+                let eid: ai.EntityId = ai.EntityId { bits: bev.entity_id }
+                let _ = marrow.WorldWrite.apply_damage(eid, mc_hash("stalagmite"), dmg, ai.EntityId.null())
+            }
         }
         return
     }
@@ -685,7 +683,7 @@ priv fn apply_bonemeal_ru(mut st: RuLiveState, dim: i32, x: i32, y: i32, z: i32,
         if !is_bio && stage == 0u32 {
             let _ = set_state_str(dim, x, y, z, "${id}[stage=1]")
         } else {
-            let _ = grow_sapling(st.cat.saplings[si], dim, x, y, z, mut st.rng)
+            grow_sapling_via_feature(st.cat.saplings[si], dim, x, y, z, mut st.rng)
         }
         return
     }
@@ -790,7 +788,7 @@ priv fn apply_random_tick_ru(mut st: RuLiveState, dim: i32, x: i32, y: i32, z: i
                 if stage == 0u32 {
                     let _ = set_state_str(dim, x, y, z, "${id}[stage=1]")
                 } else {
-                    let _ = grow_sapling(st.cat.saplings[si], dim, x, y, z, mut st.rng)
+                    grow_sapling_via_feature(st.cat.saplings[si], dim, x, y, z, mut st.rng)
                 }
             }
         }
@@ -1006,4 +1004,53 @@ pub fn on_command_exec() needs { marrow.Core, marrow.WorldWrite, marrow.Save, ma
     if pid != 0u32 {
         let _ = marrow.WorldWrite.send_player_message(pid, 0u8, "Usage: /regionsunexplored [help|config|status|reload]")
     }
+}
+
+priv fn is_same_sapling(dim: i32, x: i32, y: i32, z: i32, full_id: str) -> bool needs { marrow.WorldRead } {
+    state_block_id(state_name_of(marrow.WorldRead.get_block(dim, x, y, z))) == full_id
+}
+
+priv fn grow_sapling_via_feature(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng: u64) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let full_id: str = "regions_unexplored:${spec.id}"
+    let mega: bool = (spec.id == "redwood_sapling" || spec.id == "baobab_sapling"
+        || spec.id == "blackwood_sapling" || spec.id == "cypress_sapling"
+        || spec.id == "larch_sapling" || spec.id == "golden_larch_sapling")
+        && is_same_sapling(dim, x + 1i32, y, z, full_id)
+        && is_same_sapling(dim, x, y, z + 1i32, full_id)
+        && is_same_sapling(dim, x + 1i32, y, z + 1i32, full_id)
+    let fid: str = sapling_feature_id(spec.id, mega, mut rng)
+    if !fid.is_empty() {
+        let is_vanilla_tree: bool = fid == "regions_unexplored:tree/alpha_oak"
+            || fid == "regions_unexplored:tree/apple_oak"
+            || fid == "regions_unexplored:tree/blackwood"
+            || fid == "regions_unexplored:tree/dead"
+            || fid == "regions_unexplored:tree/flowering_oak"
+            || fid == "regions_unexplored:tree/big_flowering_oak"
+        if is_vanilla_tree {
+            // Clear synchronously (UPDATE_CLIENTS | KNOWN_SHAPE = 18) before synchronous vanilla TreeFeature.place.
+            let orig: u32 = marrow.WorldRead.get_block(dim, x, y, z)
+            let _ = marrow.WorldWrite.set_block_flags(dim, x, y, z, 0u32, 18u32)
+            if marrow.WorldWrite.place_feature(dim, x, y, z, full_hash(fid)) {
+                return
+            }
+            let _ = marrow.WorldWrite.set_block_flags(dim, x, y, z, orig, 18u32)
+        } else if marrow.WorldWrite.place_feature(dim, x, y, z, full_hash(fid)) {
+            return
+        }
+    }
+    let _ = grow_sapling(spec, dim, x, y, z, mut rng)
+}
+
+/// Dispatches custom `marrow:feature` worldgen placements (`EXT_HOOK_ID_FEATURE_PLACE = 15`).
+pub fn on_feature_place(ev: marrow.FeaturePlaceEvent) needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite } {
+    if ev.feature_hash != full_hash(RU_FEATURE_DISPATCH_ID) { return }
+    let bm: BranchMode = if hk_claim() is .Some(lease) {
+        let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
+        let m: BranchMode = sl[0u64].cfg.branch_mode
+        marrow.state_release<std.Box<RuLiveState>>(move lease)
+        m
+    } else {
+        .PlaceBranches
+    }
+    place_ru_feature(ev, bm)
 }

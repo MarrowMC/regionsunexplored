@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 5,
+  "params": "r:palm_log|r:palm_leaves|r:palm_beard|3|3"
+}

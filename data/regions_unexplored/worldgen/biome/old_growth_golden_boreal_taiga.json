@@ -196,6 +196,8 @@
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
       "minecraft:patch_berry_common",
+      "regions_unexplored:tree/group/old_growth_golden_boreal_taiga",
+      "regions_unexplored:tree/fallen/larch",
       "regions_unexplored:shrub/group/old_growth_golden_boreal_taiga",
       "regions_unexplored:patch/azure_daisy",
       "regions_unexplored:patch/short_grass"

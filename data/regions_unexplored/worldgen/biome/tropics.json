@@ -194,6 +194,7 @@
       "minecraft:patch_firefly_bush_near_water",
       "minecraft:vines",
       "minecraft:patch_melon",
+      "regions_unexplored:tree/group/tropics",
       "regions_unexplored:shrub/group/tropics",
       "regions_unexplored:patch/hibiscus",
       "regions_unexplored:patch/elephant_ear_dense"

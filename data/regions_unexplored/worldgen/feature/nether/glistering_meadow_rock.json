@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 21,
+  "params": "m:blackstone|m:basalt|2|4|1"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 1,
+  "params": "r:maple_log|r:red_maple_leaves|r:maple_branch|8|3|1|r:red_maple_leaf_litter"
+}

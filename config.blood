@@ -518,6 +518,28 @@ pub fn save_ru_config(c: RuConfig, cat: RuCatalog) needs { marrow.Save } {
     marrow.Save.cfg_set("regionsunexplored.small_oak_trees", if cc.small_oak_trees { "true" } else { "false" })
     marrow.Save.cfg_set("regionsunexplored.weight_mult_pct", "${cc.weight_mult_pct}")
     marrow.Save.cfg_set("regionsunexplored.branch_mode", "${branch_mode_to_u8(cc.branch_mode)}")
+    // Persist per-biome, group, and vanilla-change .bcfg subkeys read by Mc264WorldgenConfig.
+    let bi: u64 = 0u64
+    while bi < cat.biomes.len() && bi < cc.biome_enabled.len() {
+        if cat.biomes[bi].active {
+            let bid: str = cat.biomes[bi].id.clone()
+            marrow.Save.cfg_set("biome_${bid}", if cc.biome_enabled[bi] { "true" } else { "false" })
+            if cat.biomes[bi].mode == 0u8 && bi < cc.biome_weight.len() {
+                marrow.Save.cfg_set("biome_w_${bid}", "${cc.biome_weight[bi]}")
+            }
+        }
+        bi += 1u64
+    }
+    let gi: u64 = 0u64
+    while gi < cat.groups.len() && gi < cc.group_weight.len() {
+        marrow.Save.cfg_set("group_w_${cat.groups[gi].id}", "${cc.group_weight[gi]}")
+        gi += 1u64
+    }
+    let vi: u64 = 0u64
+    while vi < cat.vanilla_changes.len() && vi < cc.vanilla_enabled.len() {
+        marrow.Save.cfg_set("vc_${cat.vanilla_changes[vi].key}", if cc.vanilla_enabled[vi] { "true" } else { "false" })
+        vi += 1u64
+    }
 }
 
 /// Encodes tracked `redstone_bulb` and `ash_vent` positions into a bounded binary blob.

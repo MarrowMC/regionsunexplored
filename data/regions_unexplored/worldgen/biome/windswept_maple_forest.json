@@ -135,7 +135,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "regions_unexplored:rock/group/windswept_maple_forest"
     ],
     [
       "minecraft:monster_room",
@@ -187,7 +188,10 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/windswept_maple_forest",
+      "regions_unexplored:tree/fallen/maple",
       "regions_unexplored:shrub/group/windswept_maple_forest",
+      "regions_unexplored:patch/purple_coneflower",
       "regions_unexplored:patch/short_grass_sparse"
     ],
     [

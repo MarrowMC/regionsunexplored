@@ -11,8 +11,8 @@ pub const RU_ITEM_COUNT: u32 = 726u32
 pub const RU_SOUND_COUNT: u32 = 38u32
 /// Total registered particle type count in `regions_unexplored`.
 pub const RU_PARTICLE_COUNT: u32 = 14u32
-/// Total registered entity type count in `regions_unexplored` (Ashen; 32 boats blocked on core).
-pub const RU_ENTITY_COUNT: u32 = 1u32
+/// Total registered entity type count in `regions_unexplored` (1 Ashen + 16 boats + 16 chest boats).
+pub const RU_ENTITY_COUNT: u32 = 33u32
 /// Total registered creative tab count.
 pub const RU_TAB_COUNT: u32 = 1u32
 /// Total biome count in `data/regions_unexplored/worldgen/biome/`.

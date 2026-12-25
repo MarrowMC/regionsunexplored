@@ -90,7 +90,11 @@
     ],
     [],
     [
-      "regions_unexplored:nether/large_pointed_redstone"
+      "regions_unexplored:nether/pointed_redstone",
+      "regions_unexplored:nether/large_pointed_redstone",
+      "regions_unexplored:nether/pointed_redstone_cluster",
+      "regions_unexplored:patch/redstone_bud",
+      "regions_unexplored:patch/redstone_bulb"
     ]
   ],
   "has_precipitation": false,

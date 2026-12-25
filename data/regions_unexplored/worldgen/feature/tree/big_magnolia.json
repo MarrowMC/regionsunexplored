@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 7,
+  "params": "r:magnolia_log|r:magnolia_leaves|r:magnolia_branch|9|3|1"
+}

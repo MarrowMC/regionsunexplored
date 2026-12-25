@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 10,
+  "params": "r:dead_log|r:dead_leaves|r:dead_branch|6|3"
+}

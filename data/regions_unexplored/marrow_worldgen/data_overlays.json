@@ -1,0 +1,34 @@
+{
+  "overlays": [
+    {
+      "id": "birch_aspen_trees",
+      "config_key": "regionsunexplored.vc_birch_aspen_trees",
+      "config_default": true,
+      "priority": 100
+    },
+    {
+      "id": "common_grass_sprouts",
+      "config_key": "regionsunexplored.vc_common_grass_sprouts",
+      "config_default": true,
+      "priority": 100
+    },
+    {
+      "id": "forest_fancy_oaks",
+      "config_key": "regionsunexplored.vc_forest_fancy_oaks",
+      "config_default": true,
+      "priority": 100
+    },
+    {
+      "id": "oak_taller_trees",
+      "config_key": "regionsunexplored.vc_oak_taller_trees",
+      "config_default": true,
+      "priority": 100
+    },
+    {
+      "id": "taiga_pine_trees",
+      "config_key": "regionsunexplored.vc_taiga_pine_trees",
+      "config_default": true,
+      "priority": 100
+    }
+  ]
+}

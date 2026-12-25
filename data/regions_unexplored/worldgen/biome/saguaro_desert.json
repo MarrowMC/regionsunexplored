@@ -195,6 +195,7 @@
       "minecraft:patch_sugar_cane_desert",
       "minecraft:patch_pumpkin",
       "regions_unexplored:patch/cactus_dense",
+      "regions_unexplored:tree/group/saguaro_desert",
       "regions_unexplored:single/barrel_cactus",
       "regions_unexplored:patch/sandy_grass_sparse"
     ],

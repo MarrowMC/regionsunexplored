@@ -1,0 +1,1237 @@
+namespace regionsunexplored
+
+// Clean-room procedural Blood worldgen features backing all 131 `marrow:feature`
+// JSON entries (32 archetypes) via `.FeaturePlace` (`on_feature_place`), plus
+// sapling-to-feature ID resolution for `WorldWrite.place_feature`.
+
+/// Canonical `marrow:feature` dispatch ID shared by all Regions Unexplored custom features.
+pub const RU_FEATURE_DISPATCH_ID: str = "regions_unexplored:feature"
+
+/// Expands compact `r:<path>` / `m:<path>` IDs from `marrow:feature` `params`.
+pub fn expand_short_id(s: str) -> str {
+    if s.starts_with("r:") && s.len() > 2u64 {
+        let p: str = s[2u64..s.len()].clone()
+        return "regions_unexplored:${p}"
+    }
+    if s.starts_with("m:") && s.len() > 2u64 {
+        let p: str = s[2u64..s.len()].clone()
+        return "minecraft:${p}"
+    }
+    s.clone()
+}
+
+/// Maps a sapling or bioshroom block path (without namespace) to its registered `worldgen/feature` ID.
+pub fn sapling_feature_id(id: str, mega: bool, mut rng: u64) -> str {
+    if id == "alpha_sapling" { return "regions_unexplored:tree/alpha_oak".clone() }
+    if id == "apple_oak_sapling" {
+        return if rng_bound(mut rng, 5u32) == 0u32 { "regions_unexplored:tree/big_apple_oak".clone() } else { "regions_unexplored:tree/apple_oak".clone() }
+    }
+    if id == "ashen_sapling" { return "regions_unexplored:tree/ashen".clone() }
+    if id == "bamboo_sapling" { return "regions_unexplored:tree/bamboo".clone() }
+    if id == "baobab_sapling" {
+        return if mega { "regions_unexplored:tree/ultra_baobab".clone() } else { "regions_unexplored:tree/mega_baobab".clone() }
+    }
+    if id == "blackwood_sapling" {
+        return if mega || rng_bound(mut rng, 4u32) == 0u32 { "regions_unexplored:tree/big_blackwood".clone() } else { "regions_unexplored:tree/blackwood".clone() }
+    }
+    if id == "blue_magnolia_sapling" {
+        return if rng_bound(mut rng, 4u32) == 0u32 { "regions_unexplored:tree/big_blue_magnolia".clone() } else { "regions_unexplored:tree/blue_magnolia".clone() }
+    }
+    if id == "pink_magnolia_sapling" {
+        return if rng_bound(mut rng, 4u32) == 0u32 { "regions_unexplored:tree/big_pink_magnolia".clone() } else { "regions_unexplored:tree/pink_magnolia".clone() }
+    }
+    if id == "white_magnolia_sapling" {
+        return if rng_bound(mut rng, 4u32) == 0u32 { "regions_unexplored:tree/big_white_magnolia".clone() } else { "regions_unexplored:tree/white_magnolia".clone() }
+    }
+    if id == "magnolia_sapling" {
+        return if rng_bound(mut rng, 4u32) == 0u32 { "regions_unexplored:tree/big_magnolia".clone() } else { "regions_unexplored:tree/magnolia".clone() }
+    }
+    if id == "brimwood_sapling" {
+        return if rng_bound(mut rng, 3u32) == 0u32 { "regions_unexplored:nether/tree/tall_brim_willow".clone() } else { "regions_unexplored:nether/tree/brim_willow".clone() }
+    }
+    if id == "cobalt_sapling" { return "regions_unexplored:nether/tree/cobalt".clone() }
+    if id == "cypress_sapling" {
+        return if mega { "regions_unexplored:tree/giant_cypress".clone() } else { "regions_unexplored:tree/cypress".clone() }
+    }
+    if id == "dead_pine_sapling" { return "regions_unexplored:tree/dead_pine".clone() }
+    if id == "dead_sapling" { return "regions_unexplored:tree/dead".clone() }
+    if id == "eucalyptus_sapling" {
+        return if rng_bound(mut rng, 2u32) == 0u32 { "regions_unexplored:tree/eucalyptus".clone() } else { "regions_unexplored:tree/small_eucalyptus".clone() }
+    }
+    if id == "flowering_sapling" {
+        return if rng_bound(mut rng, 5u32) == 0u32 { "regions_unexplored:tree/big_flowering_oak".clone() } else { "regions_unexplored:tree/flowering_oak".clone() }
+    }
+    if id == "golden_larch_sapling" {
+        return if mega { "regions_unexplored:tree/larch_golden_large".clone() } else { "regions_unexplored:tree/larch_golden".clone() }
+    }
+    if id == "larch_sapling" {
+        return if mega { "regions_unexplored:tree/larch_large".clone() } else { "regions_unexplored:tree/larch".clone() }
+    }
+    if id == "joshua_sapling" {
+        let r: u32 = rng_bound(mut rng, 3u32)
+        if r == 0u32 { return "regions_unexplored:tree/joshua_small".clone() }
+        if r == 1u32 { return "regions_unexplored:tree/joshua_medium".clone() }
+        return "regions_unexplored:tree/joshua_large".clone()
+    }
+    if id == "kapok_sapling" { return "regions_unexplored:tree/kapok".clone() }
+    if id == "maple_sapling" {
+        return if rng_bound(mut rng, 5u32) == 0u32 { "regions_unexplored:tree/big_maple".clone() } else { "regions_unexplored:tree/maple".clone() }
+    }
+    if id == "orange_maple_sapling" {
+        return if rng_bound(mut rng, 5u32) == 0u32 { "regions_unexplored:tree/big_orange_maple".clone() } else { "regions_unexplored:tree/orange_maple".clone() }
+    }
+    if id == "red_maple_sapling" {
+        return if rng_bound(mut rng, 5u32) == 0u32 { "regions_unexplored:tree/big_red_maple".clone() } else { "regions_unexplored:tree/red_maple".clone() }
+    }
+    if id == "palm_sapling" {
+        return if rng_bound(mut rng, 3u32) == 0u32 { "regions_unexplored:tree/tall_palm".clone() } else { "regions_unexplored:tree/palm".clone() }
+    }
+    if id == "pine_sapling" { return "regions_unexplored:tree/pine".clone() }
+    if id == "redwood_sapling" {
+        return if mega { "regions_unexplored:tree/redwood_large".clone() } else { "regions_unexplored:tree/redwood_small".clone() }
+    }
+    if id == "saguaro_cactus_flower" { return "regions_unexplored:tree/saguaro_cactus".clone() }
+    if id == "silver_birch_sapling" {
+        return if rng_bound(mut rng, 3u32) == 0u32 { "regions_unexplored:tree/silver_birch_tall".clone() } else { "regions_unexplored:tree/silver_birch".clone() }
+    }
+    if id == "small_oak_sapling" { return "regions_unexplored:tree/small_oak".clone() }
+    if id == "socotra_sapling" {
+        return if mega || rng_bound(mut rng, 2u32) == 0u32 { "regions_unexplored:tree/large_socotra".clone() } else { "regions_unexplored:tree/small_socotra".clone() }
+    }
+    if id == "willow_sapling" {
+        return if rng_bound(mut rng, 3u32) == 0u32 { "regions_unexplored:tree/big_willow".clone() } else { "regions_unexplored:tree/willow".clone() }
+    }
+    if id == "sky_wisteria_sapling" { return "regions_unexplored:tree/wisteria_large_sky".clone() }
+    if id == "lavender_wisteria_sapling" { return "regions_unexplored:tree/wisteria_large_lavender".clone() }
+    if id == "salmon_wisteria_sapling" { return "regions_unexplored:tree/wisteria_large_salmon".clone() }
+    if id == "blue_bioshroom" { return "regions_unexplored:tree/giant_blue_bioshroom".clone() }
+    if id == "green_bioshroom" { return "regions_unexplored:tree/giant_green_bioshroom".clone() }
+    if id == "pink_bioshroom" { return "regions_unexplored:tree/giant_pink_bioshroom".clone() }
+    if id == "yellow_bioshroom" { return "regions_unexplored:nether/tree/yellow_bioshroom_large".clone() }
+    "".clone()
+}
+
+@derive(Copy)
+priv struct FgCtx {
+    pub dim: i32
+    pub ox: i32
+    pub oy: i32
+    pub oz: i32
+    pub min_y: i32
+    pub max_y: i32
+    pub branch_mode: BranchMode
+}
+
+priv fn fg_sid(id: str) -> u32 needs { marrow.WorldRead } {
+    if id.is_empty() { return 0u32 }
+    marrow.WorldRead.block_state_id(id) ?? 0u32
+}
+
+priv fn fg_leaf_sid(full_id: str) -> u32 needs { marrow.WorldRead } {
+    if full_id.is_empty() { return 0u32 }
+    if (full_id.ends_with("_leaves") || full_id.ends_with("_webbing")) && full_id != "regions_unexplored:joshua_leaves" {
+        let s: u32 = fg_sid("${full_id}[distance=1,persistent=true,waterlogged=false]")
+        if s != 0u32 { return s }
+    }
+    fg_sid(full_id)
+}
+
+priv fn fg_in_bounds(c: FgCtx, x: i32, y: i32, z: i32) -> bool {
+    let dx: i32 = x - c.ox
+    let dz: i32 = z - c.oz
+    y >= c.min_y + 1i32 && y <= c.max_y - 1i32
+        && dx >= -11i32 && dx <= 11i32
+        && dz >= -11i32 && dz <= 11i32
+}
+
+priv fn fg_is_soft(c: FgCtx, x: i32, y: i32, z: i32) -> bool needs { marrow.WorldRead } {
+    if !fg_in_bounds(c, x, y, z) { return false }
+    let sid: u32 = marrow.WorldRead.get_block(c.dim, x, y, z)
+    if sid == 0u32 { return true }
+    let id: str = state_block_id(state_name_of(sid))
+    id.is_empty()
+        || id == "minecraft:air" || id == "minecraft:cave_air" || id == "minecraft:void_air"
+        || id == "minecraft:snow" || id == "minecraft:vine"
+        || id.ends_with("_leaves") || id.ends_with("_sapling") || id.ends_with("_grass")
+        || id.ends_with("_fern") || id.ends_with("_sprouts") || id.ends_with("_sprout")
+        || id.ends_with("_leaf_litter") || id.ends_with("_vines") || id.ends_with("_bioshroom")
+        || id == "regions_unexplored:saguaro_cactus_flower" || id == "regions_unexplored:clover"
+        || id == "regions_unexplored:spanish_moss" || id == "regions_unexplored:brimsprout"
+        || id == "regions_unexplored:cobalt_roots" || id == "minecraft:dead_bush"
+}
+
+priv fn fg_is_air(c: FgCtx, x: i32, y: i32, z: i32) -> bool needs { marrow.WorldRead } {
+    if !fg_in_bounds(c, x, y, z) { return false }
+    let sid: u32 = marrow.WorldRead.get_block(c.dim, x, y, z)
+    if sid == 0u32 { return true }
+    let id: str = state_block_id(state_name_of(sid))
+    id.is_empty() || id == "minecraft:air" || id == "minecraft:cave_air" || id == "minecraft:void_air"
+}
+
+priv fn fg_is_water(c: FgCtx, x: i32, y: i32, z: i32) -> bool needs { marrow.WorldRead } {
+    if !fg_in_bounds(c, x, y, z) { return false }
+    let sid: u32 = marrow.WorldRead.get_block(c.dim, x, y, z)
+    if sid == 0u32 { return false }
+    state_block_id(state_name_of(sid)) == "minecraft:water"
+}
+
+priv fn fg_is_solid(c: FgCtx, x: i32, y: i32, z: i32) -> bool needs { marrow.WorldRead } {
+    if y < c.min_y || y > c.max_y { return false }
+    let sid: u32 = marrow.WorldRead.get_block(c.dim, x, y, z)
+    if sid == 0u32 { return false }
+    let id: str = state_block_id(state_name_of(sid))
+    !(id.is_empty() || id == "minecraft:air" || id == "minecraft:cave_air" || id == "minecraft:void_air"
+        || id == "minecraft:water" || id == "minecraft:lava" || id == "minecraft:snow"
+        || id.ends_with("_leaves") || id.ends_with("_grass") || id.ends_with("_sapling")
+        || id.ends_with("_vines") || id.ends_with("_leaf_litter") || id.ends_with("_sprout")
+        || id.ends_with("_sprouts") || id.ends_with("_flower") || id.ends_with("_flowers"))
+}
+
+priv fn fg_set(c: FgCtx, x: i32, y: i32, z: i32, sid: u32) needs { marrow.WorldWrite } {
+    if sid != 0u32 && fg_in_bounds(c, x, y, z) {
+        marrow.WorldWrite.set_block(c.dim, x, y, z, sid)
+    }
+}
+
+priv fn fg_set_soft(c: FgCtx, x: i32, y: i32, z: i32, sid: u32) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if sid != 0u32 && fg_is_soft(c, x, y, z) {
+        marrow.WorldWrite.set_block(c.dim, x, y, z, sid)
+    }
+}
+
+priv fn fg_set_air(c: FgCtx, x: i32, y: i32, z: i32, sid: u32) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if sid != 0u32 && fg_is_air(c, x, y, z) {
+        marrow.WorldWrite.set_block(c.dim, x, y, z, sid)
+    }
+}
+
+priv fn fg_set_str(c: FgCtx, x: i32, y: i32, z: i32, s: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let sid: u32 = fg_sid(s)
+    if sid != 0u32 { fg_set(c, x, y, z, sid) }
+}
+
+priv fn fg_is_ground(c: FgCtx, x: i32, y: i32, z: i32) -> bool needs { marrow.WorldRead } {
+    if !fg_is_solid(c, x, y, z) { return false }
+    let id: str = state_block_id(state_name_of(marrow.WorldRead.get_block(c.dim, x, y, z)))
+    !(id.ends_with("_bioshroom_block") || id.ends_with("_mushroom_block")
+        || id.ends_with("_log") || id.ends_with("_stem") || id.ends_with("_wood")
+        || id.ends_with("_webbing") || id.ends_with("_cactus"))
+}
+
+priv fn fg_check_column(c: FgCtx, x: i32, y: i32, z: i32, h: i32) -> bool needs { marrow.WorldRead } {
+    if y + h + 2i32 >= c.max_y || y <= c.min_y + 1i32 { return false }
+    if !fg_is_ground(c, x, y - 1i32, z) { return false }
+    let i: i32 = 1i32
+    while i <= h {
+        if !fg_is_soft(c, x, y + i, z) && !(i <= 2i32 && fg_is_water(c, x, y + i, z)) {
+            return false
+        }
+        i += 1i32
+    }
+    true
+}
+
+priv fn fg_disc(c: FgCtx, cx: i32, y: i32, cz: i32, r: i32, round: bool, sid: u32) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if sid == 0u32 { return }
+    let dx: i32 = -r
+    while dx <= r {
+        let dz: i32 = -r
+        while dz <= r {
+            let ax: i32 = if dx < 0i32 { -dx } else { dx }
+            let az: i32 = if dz < 0i32 { -dz } else { dz }
+            let skip: bool = if !round || r == 0i32 { false }
+                else if r <= 2i32 { ax == r && az == r }
+                else { (dx * dx + dz * dz) > (r * r + 1i32) }
+            if !skip { fg_set_air(c, cx + dx, y, cz + dz, sid) }
+            dz += 1i32
+        }
+        dx += 1i32
+    }
+}
+
+priv fn fg_blob(c: FgCtx, cx: i32, cy: i32, cz: i32, r: i32, sid: u32, mut rng: u64) needs { marrow.WorldRead, marrow.WorldWrite } {
+    fg_disc(c, cx, cy - 1i32, cz, r, true, sid)
+    fg_disc(c, cx, cy, cz, r, true, sid)
+    if r >= 2i32 {
+        fg_disc(c, cx, cy + 1i32, cz, r - 1i32, rng_bound(mut rng, 2u32) == 0u32, sid)
+        fg_set_air(c, cx, cy + 2i32, cz, sid)
+    } else {
+        fg_set_air(c, cx, cy + 1i32, cz, sid)
+    }
+}
+
+priv fn fg_branch_stub(c: FgCtx, x: i32, y: i32, z: i32, dir: u32, branch_id: str, log_id: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if c.branch_mode == .DontPlace || branch_id.is_empty() { return }
+    let (dx, dz, fac, ax): (i32, i32, str, str) = match dir & 3u32 {
+        0u32 => (0i32, -1i32, "north", "z"),
+        1u32 => (0i32, 1i32, "south", "z"),
+        2u32 => (1i32, 0i32, "east", "x"),
+        _ => (-1i32, 0i32, "west", "x"),
+    }
+    if !fg_is_air(c, x + dx, y, z + dz) { return }
+    if c.branch_mode == .PlaceLogs {
+        let lsid: u32 = fg_sid("${log_id}[axis=${ax}]")
+        fg_set_air(c, x + dx, y, z + dz, if lsid != 0u32 { lsid } else { fg_sid(log_id) })
+    } else {
+        let bsid: u32 = fg_sid("${branch_id}[facing=${fac}]")
+        fg_set_air(c, x + dx, y, z + dz, if bsid != 0u32 { bsid } else { fg_sid(branch_id) })
+    }
+}
+
+priv fn fg_scatter_litter(c: FgCtx, cx: i32, cy: i32, cz: i32, litter_id: str, mut rng: u64) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if litter_id.is_empty() { return }
+    let dirs: [str; 4] = ["north", "south", "east", "west"]
+    let i: u32 = 0u32
+    while i < 8u32 {
+        let dx: i32 = rng_bound(mut rng, 7u32).to_i32() - 3i32
+        let dz: i32 = rng_bound(mut rng, 7u32).to_i32() - 3i32
+        let dy: i32 = 2i32
+        while dy >= -2i32 {
+            let gy: i32 = cy + dy
+            if fg_is_air(c, cx + dx, gy, cz + dz) && fg_is_solid(c, cx + dx, gy - 1i32, cz + dz) {
+                let fac: str = dirs[rng_bound(mut rng, 4u32).to_u64()]
+                let amt: u32 = 1u32 + rng_bound(mut rng, 4u32)
+                fg_set_str(c, cx + dx, gy, cz + dz, "${litter_id}[facing=${fac},flower_amount=${amt}]")
+                break
+            }
+            dy -= 1i32
+        }
+        i += 1u32
+    }
+}
+
+priv fn fg_hang_vine(c: FgCtx, x: i32, y: i32, z: i32, vine_id: str, len: i32) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if vine_id.is_empty() || len <= 0i32 { return }
+    let actual: i32 = 0i32
+    while actual < len && fg_is_air(c, x, y - actual, z) {
+        actual += 1i32
+    }
+    if actual == 0i32 { return }
+    let is_wist: bool = vine_id.ends_with("_wisteria_vines")
+    let is_mc_vine: bool = vine_id == "minecraft:vine"
+    let i: i32 = 0i32
+    while i < actual {
+        let is_tip: bool = i == actual - 1i32
+        if is_wist {
+            let ts: str = if is_tip { "true" } else { "false" }
+            fg_set_str(c, x, y - i, z, "${vine_id}[tip=${ts}]")
+        } else if is_mc_vine {
+            // Use willow_leaves or up-attached vine strand
+            fg_set_str(c, x, y - i, z, "minecraft:vine[up=true]")
+        } else {
+            if is_tip { fg_set_str(c, x, y - i, z, "${vine_id}[age=20]") }
+            else { fg_set_str(c, x, y - i, z, "${vine_id}_plant") }
+        }
+        i += 1i32
+    }
+}
+
+priv fn p_str(p: Vec<str>, idx: u64, fb: str) -> str {
+    if idx < p.len() && !p[idx].is_empty() { expand_short_id(p[idx]) } else { fb.clone() }
+}
+
+priv fn p_i32(p: Vec<str>, idx: u64, fb: i32) -> i32 {
+    if idx < p.len() { parse_i32_or(p[idx], fb) } else { fb }
+}
+
+/// Dispatches one `marrow:feature` placement event (`variant` `1..=33`).
+pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let c: FgCtx = FgCtx {
+        dim: ev.dim, ox: ev.origin_x, oy: ev.origin_y, oz: ev.origin_z,
+        min_y: ev.min_y, max_y: ev.max_y, branch_mode,
+    }
+    let rng: u64 = if ev.seed == 0u64 { 0x5255_4645_4154_0001u64 } else { ev.seed }
+    let raw: str = marrow.feature_place_params(ev)
+    let p: Vec<str> = if raw.is_empty() { Vec.new<str>() } else { raw.split("|") }
+    let x: i32 = c.ox
+    let y: i32 = c.oy
+    let z: i32 = c.oz
+    let v: i32 = ev.variant
+
+    // 1: Maple / broadleaf (log|leaf|branch|h|rand|big|litter)
+    if v == 1i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:maple_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:maple_leaves")
+        let br_id: str = p_str(p, 2u64, "")
+        let h: i32 = p_i32(p, 3u64, 7i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        let big: bool = p_i32(p, 5u64, 0i32) != 0i32
+        let lit: str = p_str(p, 6u64, "")
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        if h >= 6i32 {
+            fg_branch_stub(c, x, y + 3i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+        }
+        if big {
+            let dirs: [(i32, i32); 4] = [(1i32, 0i32), (-1i32, 0i32), (0i32, 1i32), (0i32, -1i32)]
+            let k: u64 = 0u64
+            while k < 4u64 {
+                let (dx, dz) = dirs[k]
+                let by: i32 = y + h - 3i32 + (k.to_i32() & 1i32)
+                fg_set_soft(c, x + dx, by, z + dz, ls)
+                fg_set_soft(c, x + dx * 2i32, by + 1i32, z + dz * 2i32, ls)
+                fg_blob(c, x + dx * 2i32, by + 2i32, z + dz * 2i32, 2i32, fs, mut rng)
+                k += 1u64
+            }
+            fg_blob(c, x, y + h + 1i32, z, 3i32, fs, mut rng)
+        } else {
+            fg_disc(c, x, y + h - 3i32, z, 2i32, true, fs)
+            fg_disc(c, x, y + h - 2i32, z, 3i32, true, fs)
+            fg_disc(c, x, y + h - 1i32, z, 2i32, true, fs)
+            fg_disc(c, x, y + h, z, 2i32, true, fs)
+            fg_disc(c, x, y + h + 1i32, z, 1i32, true, fs)
+            fg_set_air(c, x, y + h + 2i32, z, fs)
+        }
+        fg_scatter_litter(c, x, y, z, lit, mut rng)
+        return
+    }
+
+    // 2: Fancy pine / larch / blackwood / stripped pine (log|leaf|branch|h|rand|skinny|stripped)
+    if v == 2i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:pine_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:pine_leaves")
+        let br_id: str = p_str(p, 2u64, "")
+        let h: i32 = p_i32(p, 3u64, 10i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 4i32)).to_u32()).to_i32()
+        let skinny: bool = p_i32(p, 5u64, 0i32) != 0i32
+        let stripped: bool = p_i32(p, 6u64, 0i32) != 0i32
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let sls: u32 = if stripped {
+            let s: u32 = fg_sid("regions_unexplored:stripped_pine_log")
+            if s != 0u32 { s } else { ls }
+        } else { ls }
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h {
+            fg_set(c, x, y + i, z, if stripped && i >= h / 3i32 { sls } else { ls })
+            i += 1i32
+        }
+        let start: i32 = if h >= 10i32 { h / 3i32 } else { 3i32 }
+        if start >= 3i32 {
+            fg_branch_stub(c, x, y + start - 1i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+        }
+        let ly: i32 = start
+        while ly <= h {
+            let rem: i32 = h - ly
+            if rem == 0i32 {
+                fg_set_air(c, x, y + ly, z, fs)
+                fg_set_air(c, x, y + ly + 1i32, z, fs)
+            } else if skinny {
+                if (rem % 2i32) == 1i32 || rem <= 2i32 {
+                    fg_disc(c, x, y + ly, z, 1i32, true, fs)
+                }
+            } else {
+                let r: i32 = if rem <= 2i32 { 1i32 }
+                    else if rem <= 5i32 { if (rem % 2i32) == 0i32 { 2i32 } else { 1i32 } }
+                    else if (rem % 3i32) == 0i32 { 3i32 }
+                    else if (rem % 2i32) == 0i32 { 2i32 }
+                    else { 1i32 }
+                let rr: i32 = if h < 11i32 && r > 2i32 { 2i32 } else { r }
+                fg_disc(c, x, y + ly, z, rr, true, fs)
+            }
+            ly += 1i32
+        }
+        return
+    }
+
+    // 3: Redwood (log|leaf|branch|h|rand|thick:1..3)
+    if v == 3i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:redwood_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:redwood_leaves")
+        let br_id: str = p_str(p, 2u64, "regions_unexplored:redwood_branch")
+        let h: i32 = p_i32(p, 3u64, 16i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 4i32)).to_u32()).to_i32()
+        let thick: i32 = p_i32(p, 5u64, 1i32)
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h {
+            fg_set(c, x, y + i, z, ls)
+            if thick >= 2i32 && i < h - 2i32 {
+                fg_set_soft(c, x + 1i32, y + i, z, ls)
+                fg_set_soft(c, x, y + i, z + 1i32, ls)
+                fg_set_soft(c, x + 1i32, y + i, z + 1i32, ls)
+            }
+            if thick >= 3i32 && i < 4i32 {
+                fg_set_soft(c, x - 1i32, y + i, z, ls)
+                fg_set_soft(c, x + 2i32, y + i, z + 1i32, ls)
+                fg_set_soft(c, x, y + i, z - 1i32, ls)
+                fg_set_soft(c, x + 1i32, y + i, z + 2i32, ls)
+            }
+            i += 1i32
+        }
+        fg_branch_stub(c, x, y + h / 2i32 - 2i32, z, 3u32, br_id, log_id)
+        let ly: i32 = h / 2i32
+        let max_r: i32 = if thick >= 3i32 { 4i32 } else if thick == 2i32 { 3i32 } else { 2i32 }
+        while ly <= h + 1i32 {
+            let rem: i32 = h + 1i32 - ly
+            let r: i32 = if rem == 0i32 { 0i32 }
+                else if rem <= 2i32 { 1i32 }
+                else if (rem % 3i32) == 0i32 { max_r }
+                else { std.num.max(1i32, max_r - 1i32) }
+            fg_disc(c, x, y + ly, z, r, true, fs)
+            if thick >= 2i32 && r >= 1i32 {
+                fg_disc(c, x + 1i32, y + ly, z + 1i32, r - 1i32, true, fs)
+            }
+            ly += 1i32
+        }
+        return
+    }
+
+    // 4: Baobab (log|leaf|branch|h|rand|ultra)
+    if v == 4i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:baobab_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:baobab_leaves")
+        let h: i32 = p_i32(p, 3u64, 9i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        let ultra: bool = p_i32(p, 5u64, 0i32) != 0i32
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let tr: i32 = if ultra { 1i32 } else { 0i32 }
+        let i: i32 = 0i32
+        while i < h {
+            if ultra {
+                let dx: i32 = -tr
+                while dx <= tr {
+                    let dz: i32 = -tr
+                    while dz <= tr {
+                        if i == 0i32 || !(dx != 0i32 && dz != 0i32 && i > h - 3i32) {
+                            fg_set(c, x + dx, y + i, z + dz, ls)
+                        }
+                        dz += 1i32
+                    }
+                    dx += 1i32
+                }
+            } else {
+                fg_set(c, x, y + i, z, ls)
+                fg_set_soft(c, x + 1i32, y + i, z, ls)
+                fg_set_soft(c, x, y + i, z + 1i32, ls)
+                fg_set_soft(c, x + 1i32, y + i, z + 1i32, ls)
+            }
+            i += 1i32
+        }
+        let reach: i32 = if ultra { 4i32 } else { 3i32 }
+        let dirs: [(i32, i32); 4] = [(1i32, 1i32), (-1i32, 1i32), (1i32, -1i32), (-1i32, -1i32)]
+        let k: u64 = 0u64
+        while k < 4u64 {
+            let (dx, dz) = dirs[k]
+            let s: i32 = 1i32
+            while s <= reach {
+                fg_set_soft(c, x + dx * s, y + h - 2i32 + (s / 2i32), z + dz * s, ls)
+                s += 1i32
+            }
+            let bx: i32 = x + dx * reach
+            let bz: i32 = z + dz * reach
+            let by: i32 = y + h - 1i32 + (reach / 2i32)
+            fg_disc(c, bx, by, bz, if ultra { 3i32 } else { 2i32 }, true, fs)
+            fg_disc(c, bx, by + 1i32, bz, if ultra { 2i32 } else { 1i32 }, true, fs)
+            k += 1u64
+        }
+        fg_disc(c, x, y + h + 1i32, z, if ultra { 4i32 } else { 3i32 }, true, fs)
+        fg_disc(c, x, y + h + 2i32, z, 2i32, true, fs)
+        return
+    }
+
+    // 5: Palm (log|leaf|beard|h|rand)
+    if v == 5i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:palm_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:palm_leaves")
+        let beard_id: str = p_str(p, 2u64, "regions_unexplored:palm_beard")
+        let h: i32 = p_i32(p, 3u64, 7i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let d: u32 = rng_bound(mut rng, 4u32)
+        let (lx, lz): (i32, i32) = match d { 0u32 => (1i32, 0i32), 1u32 => (-1i32, 0i32), 2u32 => (0i32, 1i32), _ => (0i32, -1i32) }
+        let cx: i32 = x
+        let cz: i32 = z
+        let i: i32 = 0i32
+        while i < h {
+            if h >= 6i32 && (i == h / 3i32 || i == (h * 2i32) / 3i32) { cx += lx; cz += lz }
+            fg_set(c, cx, y + i, cz, ls)
+            i += 1i32
+        }
+        let ty: i32 = y + h
+        if h >= 5i32 && !beard_id.is_empty() {
+            fg_branch_stub(c, cx, ty - 1i32, cz, 0u32, beard_id, log_id)
+            fg_branch_stub(c, cx, ty - 1i32, cz, 1u32, beard_id, log_id)
+            fg_branch_stub(c, cx, ty - 1i32, cz, 2u32, beard_id, log_id)
+            fg_branch_stub(c, cx, ty - 1i32, cz, 3u32, beard_id, log_id)
+        }
+        fg_disc(c, cx, ty, cz, 1i32, false, fs)
+        fg_set_air(c, cx, ty + 1i32, cz, fs)
+        let dirs: [(i32, i32); 4] = [(1i32, 0i32), (-1i32, 0i32), (0i32, 1i32), (0i32, -1i32)]
+        let k: u64 = 0u64
+        while k < 4u64 {
+            let (dx, dz) = dirs[k]
+            fg_set_air(c, cx + dx * 2i32, ty, cz + dz * 2i32, fs)
+            fg_set_air(c, cx + dx * 3i32, ty - 1i32, cz + dz * 3i32, fs)
+            if h >= 6i32 { fg_set_air(c, cx + dx * 4i32, ty - 2i32, cz + dz * 4i32, fs) }
+            k += 1u64
+        }
+        return
+    }
+
+    // 6: Willow / wisteria / cypress (log|leaf|vine|h|rand|giant)
+    if v == 6i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:willow_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:willow_leaves")
+        let vine_id: str = p_str(p, 2u64, "")
+        let h: i32 = p_i32(p, 3u64, 7i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        let giant: bool = p_i32(p, 5u64, 0i32) != 0i32
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h {
+            fg_set(c, x, y + i, z, ls)
+            if giant && i < h - 2i32 {
+                fg_set_soft(c, x + 1i32, y + i, z, ls)
+                fg_set_soft(c, x, y + i, z + 1i32, ls)
+                fg_set_soft(c, x + 1i32, y + i, z + 1i32, ls)
+            }
+            i += 1i32
+        }
+        // Buttress roots
+        fg_set_soft(c, x + 1i32, y, z, ls)
+        fg_set_soft(c, x - 1i32, y, z, ls)
+        let r: i32 = if giant { 4i32 } else { 3i32 }
+        fg_disc(c, x, y + h - 1i32, z, r, true, fs)
+        fg_disc(c, x, y + h, z, r, true, fs)
+        fg_disc(c, x, y + h + 1i32, z, r - 1i32, true, fs)
+        fg_disc(c, x, y + h + 2i32, z, 1i32, true, fs)
+        // Draping tendrils
+        let dx: i32 = -r
+        while dx <= r {
+            let dz: i32 = -r
+            while dz <= r {
+                let d2: i32 = dx * dx + dz * dz
+                if d2 >= (r - 1i32) * (r - 1i32) && d2 <= r * r + 1i32 && rng_bound(mut rng, 2u32) == 0u32 {
+                    let vl: i32 = 2i32 + rng_bound(mut rng, 3u32).to_i32()
+                    if vine_id == "minecraft:vine" {
+                        let vi: i32 = 0i32
+                        while vi < vl { fg_set_air(c, x + dx, y + h - 2i32 - vi, z + dz, fs); vi += 1i32 }
+                    } else {
+                        fg_hang_vine(c, x + dx, y + h - 2i32, z + dz, vine_id, vl)
+                    }
+                }
+                dz += 1i32
+            }
+            dx += 1i32
+        }
+        return
+    }
+
+    // 7: Sakura / magnolia (log|leaf|branch|h|rand|big)
+    if v == 7i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:magnolia_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:pink_magnolia_leaves")
+        let br_id: str = p_str(p, 2u64, "regions_unexplored:magnolia_branch")
+        let h: i32 = p_i32(p, 3u64, 6i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        let big: bool = p_i32(p, 5u64, 0i32) != 0i32
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        fg_branch_stub(c, x, y + 3i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+        let r: i32 = if big { 3i32 } else { 2i32 }
+        fg_set_soft(c, x + 1i32, y + h - 2i32, z, ls)
+        fg_set_soft(c, x - 1i32, y + h - 1i32, z + 1i32, ls)
+        fg_blob(c, x + 2i32, y + h - 1i32, z, 2i32, fs, mut rng)
+        fg_blob(c, x - 2i32, y + h, z + 1i32, 2i32, fs, mut rng)
+        fg_blob(c, x, y + h + 1i32, z, r, fs, mut rng)
+        return
+    }
+
+    // 8: Aspen / silver birch (log|leaf|branch|h|rand)
+    if v == 8i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:silver_birch_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:silver_birch_leaves")
+        let br_id: str = p_str(p, 2u64, "")
+        let h: i32 = p_i32(p, 3u64, 8i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 4i32)).to_u32()).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        fg_branch_stub(c, x, y + 3i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+        let ly: i32 = h / 2i32
+        while ly <= h {
+            let r: i32 = if ly == h || ly == h / 2i32 { 1i32 } else { 2i32 }
+            fg_disc(c, x, y + ly, z, r, true, fs)
+            ly += 1i32
+        }
+        fg_set_air(c, x, y + h + 1i32, z, fs)
+        if leaf_id == "regions_unexplored:silver_birch_leaves" {
+            fg_scatter_litter(c, x, y, z, "regions_unexplored:silver_birch_leaf_litter", mut rng)
+        }
+        return
+    }
+
+    // 9: Eucalyptus (0) / Kapok (1) / Socotra (2)
+    if v == 9i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:eucalyptus_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:eucalyptus_leaves")
+        let br_id: str = p_str(p, 2u64, "")
+        let h: i32 = p_i32(p, 3u64, 10i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        let mode: i32 = p_i32(p, 5u64, 0i32)
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        if mode == 1i32 {
+            // Kapok buttresses + wide umbrella + kapok_vines
+            fg_set_soft(c, x + 1i32, y, z, ls); fg_set_soft(c, x - 1i32, y, z, ls)
+            fg_set_soft(c, x, y, z + 1i32, ls); fg_set_soft(c, x, y, z - 1i32, ls)
+            fg_set_soft(c, x + 1i32, y + 1i32, z, ls); fg_set_soft(c, x - 1i32, y + 1i32, z, ls)
+            fg_disc(c, x, y + h, z, 4i32, true, fs)
+            fg_disc(c, x, y + h + 1i32, z, 3i32, true, fs)
+            fg_hang_vine(c, x + 3i32, y + h - 1i32, z, "regions_unexplored:kapok_vines", 5i32)
+            fg_hang_vine(c, x - 3i32, y + h - 1i32, z, "regions_unexplored:kapok_vines", 5i32)
+            fg_hang_vine(c, x, y + h - 1i32, z + 3i32, "regions_unexplored:kapok_vines", 5i32)
+            fg_hang_vine(c, x, y + h - 1i32, z - 3i32, "regions_unexplored:kapok_vines", 5i32)
+        } else if mode == 2i32 {
+            // Socotra dragon-blood umbrella
+            let r: i32 = if h >= 9i32 { 4i32 } else { 3i32 }
+            fg_set_soft(c, x + 1i32, y + h - 2i32, z, ls); fg_set_soft(c, x - 1i32, y + h - 2i32, z, ls)
+            fg_set_soft(c, x, y + h - 2i32, z + 1i32, ls); fg_set_soft(c, x, y + h - 2i32, z - 1i32, ls)
+            fg_disc(c, x, y + h, z, r, true, fs)
+            fg_disc(c, x, y + h + 1i32, z, r - 1i32, true, fs)
+        } else {
+            // Eucalyptus airy forked crown
+            fg_branch_stub(c, x, y + h / 2i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+            fg_set_soft(c, x + 1i32, y + h - 2i32, z, ls)
+            fg_set_soft(c, x - 1i32, y + h - 3i32, z, ls)
+            fg_blob(c, x + 1i32, y + h - 1i32, z, 2i32, fs, mut rng)
+            fg_blob(c, x - 1i32, y + h - 2i32, z, 2i32, fs, mut rng)
+            fg_blob(c, x, y + h + 1i32, z, 2i32, fs, mut rng)
+        }
+        return
+    }
+
+    // 10: Ashen / dead bog
+    if v == 10i32 {
+        let log_id: str = p_str(p, 0u64, "regions_unexplored:ashen_log")
+        let leaf_id: str = p_str(p, 1u64, "regions_unexplored:ashen_leaves")
+        let br_id: str = p_str(p, 2u64, "regions_unexplored:dead_branch")
+        let h: i32 = p_i32(p, 3u64, 6i32) + rng_bound(mut rng, std.num.max(1i32, p_i32(p, 4u64, 3i32)).to_u32()).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid(log_id)
+        let fs: u32 = fg_leaf_sid(leaf_id)
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        fg_branch_stub(c, x, y + h - 2i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+        fg_branch_stub(c, x, y + h - 3i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
+        fg_disc(c, x, y + h - 1i32, z, 1i32, false, fs)
+        fg_disc(c, x, y + h, z, 1i32, true, fs)
+        return
+    }
+
+    // 11: Joshua (0=small, 1=med, 2=large)
+    if v == 11i32 {
+        let sz: i32 = p_i32(p, 0u64, 1i32)
+        let h: i32 = 3i32 + sz * 2i32 + rng_bound(mut rng, 2u32).to_i32()
+        if !fg_check_column(c, x, y, z, h + 1i32) { return }
+        let ls: u32 = fg_sid("regions_unexplored:joshua_log")
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        fg_set_str(c, x, y + h, z, "regions_unexplored:joshua_leaves[half=lower,natural=true]")
+        fg_set_str(c, x, y + h + 1i32, z, "regions_unexplored:joshua_leaves[half=upper,natural=true]")
+        if sz >= 1i32 {
+            fg_set_soft(c, x + 1i32, y + h - 2i32, z, ls)
+            fg_set_soft(c, x + 1i32, y + h - 1i32, z, ls)
+            fg_set_str(c, x + 1i32, y + h, z, "regions_unexplored:joshua_leaves[half=lower,natural=true]")
+            fg_set_str(c, x + 1i32, y + h + 1i32, z, "regions_unexplored:joshua_leaves[half=upper,natural=true]")
+        }
+        if sz >= 2i32 {
+            fg_set_soft(c, x - 1i32, y + h - 3i32, z, ls)
+            fg_set_soft(c, x - 1i32, y + h - 2i32, z, ls)
+            fg_set_str(c, x - 1i32, y + h - 1i32, z, "regions_unexplored:joshua_leaves[half=lower,natural=true]")
+            fg_set_str(c, x - 1i32, y + h, z, "regions_unexplored:joshua_leaves[half=upper,natural=true]")
+        }
+        return
+    }
+
+    // 12: Bamboo tree
+    if v == 12i32 {
+        let h: i32 = 9i32 + rng_bound(mut rng, 5u32).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls0: u32 = fg_sid("regions_unexplored:bamboo_log[axis=y,leaves=false,waterlogged=false]")
+        let ls1: u32 = fg_sid("regions_unexplored:bamboo_log[axis=y,leaves=true,waterlogged=false]")
+        let fs: u32 = fg_leaf_sid("regions_unexplored:bamboo_leaves")
+        let i: i32 = 0i32
+        while i < h {
+            fg_set(c, x, y + i, z, if i >= h - 4i32 && ls1 != 0u32 { ls1 } else { ls0 })
+            i += 1i32
+        }
+        fg_disc(c, x, y + h - 2i32, z, 1i32, true, fs)
+        fg_disc(c, x, y + h - 1i32, z, 2i32, true, fs)
+        fg_disc(c, x, y + h, z, 1i32, true, fs)
+        return
+    }
+
+    // 13: Small oak / tree shrub (log|leaf|h|shrub)
+    if v == 13i32 {
+        let ls: u32 = fg_sid(p_str(p, 0u64, "regions_unexplored:small_oak_log"))
+        let fs: u32 = fg_leaf_sid(p_str(p, 1u64, "minecraft:oak_leaves"))
+        let h: i32 = p_i32(p, 2u64, 4i32) + rng_bound(mut rng, 2u32).to_i32()
+        let shrub: bool = p_i32(p, 3u64, 0i32) != 0i32
+        if !fg_check_column(c, x, y, z, if shrub { 2i32 } else { h }) { return }
+        if shrub {
+            fg_set(c, x, y, z, ls)
+            fg_disc(c, x, y, z, 1i32, false, fs)
+            fg_disc(c, x, y + 1i32, z, 1i32, true, fs)
+        } else {
+            let i: i32 = 0i32
+            while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+            fg_disc(c, x, y + h - 1i32, z, 1i32, false, fs)
+            fg_disc(c, x, y + h, z, 1i32, true, fs)
+        }
+        return
+    }
+
+    // 14: Saguaro cactus
+    if v == 14i32 {
+        let h: i32 = 4i32 + rng_bound(mut rng, 4u32).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ud: u32 = fg_sid("regions_unexplored:saguaro_cactus[cactus_shape=up_down]")
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ud); i += 1i32 }
+        if fg_is_air(c, x + 1i32, y + 2i32, z) {
+            fg_set_str(c, x + 1i32, y + 2i32, z, "regions_unexplored:saguaro_cactus[cactus_shape=west_up]")
+            fg_set_air(c, x + 1i32, y + 3i32, z, ud)
+            if h >= 6i32 { fg_set_air(c, x + 1i32, y + 4i32, z, ud) }
+        }
+        if h >= 5i32 && fg_is_air(c, x - 1i32, y + 3i32, z) {
+            fg_set_str(c, x - 1i32, y + 3i32, z, "regions_unexplored:saguaro_cactus[cactus_shape=east_up]")
+            fg_set_air(c, x - 1i32, y + 4i32, z, ud)
+        }
+        if rng_bound(mut rng, 2u32) == 0u32 {
+            fg_set_str(c, x, y + h, z, "regions_unexplored:saguaro_cactus_flower")
+        }
+        return
+    }
+
+    // 15: Brim willow (tall:0|1)
+    if v == 15i32 {
+        let tall: bool = p_i32(p, 0u64, 0i32) != 0i32
+        let h: i32 = (if tall { 9i32 } else { 6i32 }) + rng_bound(mut rng, 3u32).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid("regions_unexplored:brimwood_log")
+        let fs: u32 = fg_leaf_sid("regions_unexplored:brimwood_leaves")
+        fg_set_str(c, x, y, z, "regions_unexplored:brimwood_log_magma[transition_block=false]")
+        fg_set_str(c, x, y + 1i32, z, "regions_unexplored:brimwood_log_magma[transition_block=true]")
+        let i: i32 = 2i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        let r: i32 = if tall { 3i32 } else { 2i32 }
+        fg_disc(c, x, y + h - 1i32, z, r, true, fs)
+        fg_disc(c, x, y + h, z, r, true, fs)
+        fg_disc(c, x, y + h + 1i32, z, r - 1i32, true, fs)
+        fg_set_air(c, x + r, y + h - 2i32, z, fs)
+        fg_set_air(c, x - r, y + h - 2i32, z, fs)
+        fg_set_air(c, x, y + h - 2i32, z + r, fs)
+        fg_set_air(c, x, y + h - 2i32, z - r, fs)
+        return
+    }
+
+    // 16: Cobalt tree
+    if v == 16i32 {
+        let h: i32 = 4i32 + rng_bound(mut rng, 3u32).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid("regions_unexplored:cobalt_log")
+        let fs: u32 = fg_leaf_sid("regions_unexplored:cobalt_webbing")
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        fg_disc(c, x, y + h - 1i32, z, 2i32, true, fs)
+        fg_disc(c, x, y + h, z, 1i32, false, fs)
+        fg_hang_vine(c, x + 1i32, y + h - 2i32, z, "regions_unexplored:hanging_earlight", 2i32)
+        return
+    }
+
+    // 17: Giant / small bioshroom (stem|cap|glow|size)
+    if v == 17i32 {
+        let ss: u32 = fg_sid(p_str(p, 0u64, "regions_unexplored:blue_bioshroom_stem"))
+        let cs: u32 = fg_sid(p_str(p, 1u64, "regions_unexplored:blue_bioshroom_block"))
+        let gs: u32 = fg_sid(p_str(p, 2u64, "regions_unexplored:glowing_blue_bioshroom_block"))
+        let giant: bool = p_i32(p, 3u64, 1i32) != 0i32
+        let h: i32 = (if giant { 6i32 } else { 3i32 }) + rng_bound(mut rng, if giant { 4u32 } else { 2u32 }).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ss); i += 1i32 }
+        if giant {
+            fg_disc(c, x, y + h - 2i32, z, 1i32, false, gs)
+            let dx: i32 = -2i32
+            while dx <= 2i32 {
+                let dz: i32 = -2i32
+                while dz <= 2i32 {
+                    let ax: i32 = if dx < 0i32 { -dx } else { dx }
+                    let az: i32 = if dz < 0i32 { -dz } else { dz }
+                    if (ax == 2i32 || az == 2i32) && !(ax == 2i32 && az == 2i32) {
+                        fg_set_air(c, x + dx, y + h - 1i32, z + dz, cs)
+                        if ax + az == 2i32 { fg_set_air(c, x + dx, y + h - 2i32, z + dz, gs) }
+                    }
+                    dz += 1i32
+                }
+                dx += 1i32
+            }
+            fg_disc(c, x, y + h, z, 2i32, true, cs)
+            fg_disc(c, x, y + h + 1i32, z, 1i32, true, gs)
+        } else {
+            fg_disc(c, x, y + h - 1i32, z, 1i32, false, cs)
+            fg_set_air(c, x, y + h, z, gs)
+        }
+        return
+    }
+
+    // 18: Fallen tree (log|len)
+    if v == 18i32 {
+        let log_id: str = p_str(p, 0u64, "minecraft:oak_log")
+        let len: i32 = p_i32(p, 1u64, 5i32) + rng_bound(mut rng, 3u32).to_i32()
+        if !fg_is_solid(c, x, y - 1i32, z) || !fg_is_soft(c, x, y, z) { return }
+        let along_x: bool = rng_bound(mut rng, 2u32) == 0u32
+        let ax: str = if along_x { "x" } else { "z" }
+        let hs: u32 = fg_sid("${log_id}[axis=${ax}]")
+        let vs: u32 = fg_sid(log_id)
+        fg_set(c, x, y, z, vs)
+        let i: i32 = 2i32
+        while i < 2i32 + len {
+            let px: i32 = if along_x { x + i } else { x }
+            let pz: i32 = if along_x { z } else { z + i }
+            if !fg_is_soft(c, px, y, pz) || !fg_is_solid(c, px, y - 1i32, pz) { break }
+            fg_set(c, px, y, pz, if hs != 0u32 { hs } else { vs })
+            i += 1i32
+        }
+        return
+    }
+
+    // 19: Ice spire / 20: Obsidian spire
+    if v == 19i32 || v == 20i32 {
+        if !fg_is_solid(c, x, y - 1i32, z) { return }
+        let is_ice: bool = v == 19i32
+        let h: i32 = (if is_ice { 11i32 } else { 8i32 }) + rng_bound(mut rng, 7u32).to_i32()
+        let b0: u32 = fg_sid(if is_ice { "minecraft:packed_ice" } else { "minecraft:obsidian" })
+        let b1: u32 = fg_sid(if is_ice { "minecraft:blue_ice" } else { "regions_unexplored:cobalt_obsidian" })
+        let i: i32 = -1i32
+        while i < h {
+            let r: i32 = if i < h / 4i32 { 2i32 } else if i < (h * 2i32) / 3i32 { 1i32 } else { 0i32 }
+            let dx: i32 = -r
+            while dx <= r {
+                let dz: i32 = -r
+                while dz <= r {
+                    if r == 0i32 || (dx * dx + dz * dz) <= r * r {
+                        let use_alt: bool = rng_bound(mut rng, 4u32) == 0u32
+                        fg_set(c, x + dx, y + i, z + dz, if use_alt { b1 } else { b0 })
+                    }
+                    dz += 1i32
+                }
+                dx += 1i32
+            }
+            i += 1i32
+        }
+        return
+    }
+
+    // 21: Rock / nether_rock / basalt_blob / ocean_rock (blk1|blk2|minB|maxB|rad)
+    if v == 21i32 {
+        let b1: u32 = fg_sid(p_str(p, 0u64, "minecraft:stone"))
+        let b2: u32 = fg_sid(p_str(p, 1u64, "minecraft:stone"))
+        let mn: i32 = p_i32(p, 2u64, 3i32)
+        let mx: i32 = std.num.max(mn, p_i32(p, 3u64, 4i32))
+        let rad: i32 = p_i32(p, 4u64, 1i32)
+        if !fg_is_solid(c, x, y - 1i32, z) { return }
+        let cnt: i32 = mn + rng_bound(mut rng, (mx - mn + 1i32).to_u32()).to_i32()
+        let bi: i32 = 0i32
+        while bi < cnt {
+            let bx: i32 = x + rng_bound(mut rng, 3u32).to_i32() - 1i32
+            let bz: i32 = z + rng_bound(mut rng, 3u32).to_i32() - 1i32
+            let by: i32 = y + (if bi == 0i32 { 0i32 } else { rng_bound(mut rng, 2u32).to_i32() - 1i32 })
+            let dx: i32 = -rad
+            while dx <= rad {
+                let dy: i32 = -1i32
+                while dy <= rad {
+                    let dz: i32 = -rad
+                    while dz <= rad {
+                        if dx * dx + dy * dy + dz * dz <= rad * rad + 1i32 {
+                            fg_set(c, bx + dx, by + dy, bz + dz, if rng_bound(mut rng, 2u32) == 0u32 { b1 } else { b2 })
+                        }
+                        dz += 1i32
+                    }
+                    dy += 1i32
+                }
+                dx += 1i32
+            }
+            bi += 1i32
+        }
+        return
+    }
+
+    // 22: Rock pillar (rocky reef)
+    if v == 22i32 {
+        let st: u32 = fg_sid("minecraft:stone")
+        let ms: u32 = fg_sid("regions_unexplored:mossy_stone")
+        let h: i32 = 6i32 + rng_bound(mut rng, 8u32).to_i32()
+        let i: i32 = -2i32
+        while i < h {
+            let r: i32 = if i < h / 2i32 { 2i32 } else { 1i32 }
+            let dx: i32 = -r
+            while dx <= r {
+                let dz: i32 = -r
+                while dz <= r {
+                    if dx * dx + dz * dz <= r * r {
+                        fg_set(c, x + dx, y + i, z + dz, if i >= h - 2i32 { ms } else { st })
+                    }
+                    dz += 1i32
+                }
+                dx += 1i32
+            }
+            i += 1i32
+        }
+        return
+    }
+
+    // 23: Pointed redstone cluster / single spike
+    if v == 23i32 {
+        let single: bool = p_i32(p, 0u64, 0i32) == 2i32
+        let rr: u32 = fg_sid("regions_unexplored:raw_redstone_block")
+        let tries: i32 = if single { 1i32 } else { 6i32 }
+        let k: i32 = 0i32
+        while k < tries {
+            let px: i32 = if single { x } else { x + rng_bound(mut rng, 5u32).to_i32() - 2i32 }
+            let pz: i32 = if single { z } else { z + rng_bound(mut rng, 5u32).to_i32() - 2i32 }
+            if fg_is_solid(c, px, y - 1i32, pz) && fg_is_air(c, px, y, pz) {
+                fg_set(c, px, y - 1i32, pz, rr)
+                let h: i32 = 1i32 + rng_bound(mut rng, 3u32).to_i32()
+                let i: i32 = 0i32
+                while i < h && fg_is_air(c, px, y + i, pz) {
+                    let th: str = if i == h - 1i32 { "tip" } else if i == h - 2i32 { "frustum" } else { "base" }
+                    fg_set_str(c, px, y + i, pz, "regions_unexplored:redstone_spike[thickness=${th},vertical_direction=up,waterlogged=false]")
+                    i += 1i32
+                }
+            }
+            k += 1i32
+        }
+        return
+    }
+
+    // 24: Hanging prismarite
+    if v == 24i32 {
+        if !fg_is_solid(c, x, y + 1i32, z) || !fg_is_air(c, x, y, z) { return }
+        let len: i32 = 2i32 + rng_bound(mut rng, 4u32).to_i32()
+        let act: i32 = 0i32
+        while act < len && fg_is_air(c, x, y - act, z) { act += 1i32 }
+        let i: i32 = 0i32
+        while i < act {
+            let sh: str = if i == act - 1i32 { "tip" } else if i == act - 2i32 { "frustum" } else { "column" }
+            fg_set_str(c, x, y - i, z, "regions_unexplored:hanging_prismarite[hanging_prismarite_shape=${sh}]")
+            i += 1i32
+        }
+        return
+    }
+
+    // 25: Icicle up
+    if v == 25i32 {
+        if !fg_is_solid(c, x, y - 1i32, z) || !fg_is_air(c, x, y, z) { return }
+        let len: i32 = 1i32 + rng_bound(mut rng, 3u32).to_i32()
+        let act: i32 = 0i32
+        while act < len && fg_is_air(c, x, y + act, z) { act += 1i32 }
+        let i: i32 = 0i32
+        while i < act {
+            let th: str = if i == act - 1i32 { "tip" } else if i == act - 2i32 { "frustum" } else { "base" }
+            fg_set_str(c, x, y + i, z, "regions_unexplored:icicle[thickness=${th},vertical_direction=up,waterlogged=false]")
+            i += 1i32
+        }
+        return
+    }
+
+    // 26: Hanging vine patch (head|body|maxLen)
+    if v == 26i32 {
+        let head: str = p_str(p, 0u64, "regions_unexplored:glistering_ivy")
+        let max_l: i32 = p_i32(p, 2u64, 6i32)
+        let k: i32 = 0i32
+        while k < 12i32 {
+            let px: i32 = x + rng_bound(mut rng, 7u32).to_i32() - 3i32
+            let py: i32 = y + rng_bound(mut rng, 5u32).to_i32() - 2i32
+            let pz: i32 = z + rng_bound(mut rng, 7u32).to_i32() - 3i32
+            if fg_is_solid(c, px, py + 1i32, pz) && fg_is_air(c, px, py, pz) {
+                let l: i32 = 1i32 + rng_bound(mut rng, std.num.max(1i32, max_l).to_u32()).to_i32()
+                fg_hang_vine(c, px, py, pz, head, l)
+            }
+            k += 1i32
+        }
+        return
+    }
+
+    // 27: Giant lily (2x2 on water surface)
+    if v == 27i32 {
+        if !fg_is_water(c, x, y - 1i32, z) || !fg_is_water(c, x + 1i32, y - 1i32, z)
+            || !fg_is_water(c, x, y - 1i32, z + 1i32) || !fg_is_water(c, x + 1i32, y - 1i32, z + 1i32) { return }
+        if !fg_is_air(c, x, y, z) || !fg_is_air(c, x + 1i32, y, z)
+            || !fg_is_air(c, x, y, z + 1i32) || !fg_is_air(c, x + 1i32, y, z + 1i32) { return }
+        fg_set_str(c, x, y, z, "regions_unexplored:giant_lily_pad[facing=north]")
+        fg_set_str(c, x + 1i32, y, z, "regions_unexplored:giant_lily_pad[facing=east]")
+        fg_set_str(c, x + 1i32, y, z + 1i32, "regions_unexplored:giant_lily_pad[facing=south]")
+        fg_set_str(c, x, y, z + 1i32, "regions_unexplored:giant_lily_pad[facing=west]")
+        return
+    }
+
+    // 28: Tall hyacinth stock (0) / hyacinth plants (1)
+    if v == 28i32 {
+        let mode: i32 = p_i32(p, 0u64, 0i32)
+        if !fg_is_solid(c, x, y - 1i32, z) || !fg_is_water(c, x, y, z) { return }
+        if mode == 1i32 {
+            fg_set_str(c, x, y, z, "regions_unexplored:hyacinth_flowers[down=true,waterlogged=true]")
+            return
+        }
+        let h: i32 = 2i32 + rng_bound(mut rng, 5u32).to_i32()
+        let act: i32 = 0i32
+        while act < h && fg_is_water(c, x, y + act, z) { act += 1i32 }
+        let i: i32 = 0i32
+        while i < act {
+            let sh: str = if act == 1i32 { "base_tip" }
+                else if i == 0i32 { if act == 2i32 { "base_frustum" } else { "base" } }
+                else if i == act - 1i32 { "tip" }
+                else if i == act - 2i32 { "frustum" }
+                else { "middle" }
+            fg_set_str(c, x, y + i, z, "regions_unexplored:tall_hyacinth_stock[tall_hyacinth_stock_shape=${sh},waterlogged=true]")
+            i += 1i32
+        }
+        return
+    }
+
+    // 29: Marsh (0) / water edge (1)
+    if v == 29i32 {
+        let mud: u32 = fg_sid("regions_unexplored:peat_mud")
+        let wat: u32 = fg_sid("minecraft:water")
+        let dw: u32 = fg_sid("regions_unexplored:duckweed")
+        let r: i32 = 2i32 + rng_bound(mut rng, 2u32).to_i32()
+        let dx: i32 = -r
+        while dx <= r {
+            let dz: i32 = -r
+            while dz <= r {
+                if dx * dx + dz * dz <= r * r && fg_is_solid(c, x + dx, y - 1i32, z + dz) && fg_is_air(c, x + dx, y, z + dz) {
+                    if p_i32(p, 0u64, 0i32) == 0i32 && dx * dx + dz * dz < r * r {
+                        fg_set(c, x + dx, y - 1i32, z + dz, wat)
+                        if rng_bound(mut rng, 3u32) == 0u32 { fg_set_air(c, x + dx, y, z + dz, dw) }
+                    } else {
+                        fg_set(c, x + dx, y - 1i32, z + dz, mud)
+                    }
+                }
+                dz += 1i32
+            }
+            dx += 1i32
+        }
+        return
+    }
+
+    // 30: Carved limited pool (0) / overworld lava delta (1)
+    if v == 30i32 {
+        let is_lava: bool = p_i32(p, 0u64, 0i32) == 1i32
+        let fl: u32 = fg_sid(if is_lava { "minecraft:lava" } else { "minecraft:water" })
+        let rim: u32 = fg_sid(if is_lava { "minecraft:magma_block" } else { "regions_unexplored:silt_mud" })
+        let r: i32 = 2i32 + rng_bound(mut rng, 2u32).to_i32()
+        let dx: i32 = -r
+        while dx <= r {
+            let dz: i32 = -r
+            while dz <= r {
+                let d2: i32 = dx * dx + dz * dz
+                if d2 <= r * r && fg_is_solid(c, x + dx, y - 1i32, z + dz) && fg_is_air(c, x + dx, y, z + dz) {
+                    let inner: bool = d2 <= (r - 1i32) * (r - 1i32)
+                        && fg_is_solid(c, x + dx, y - 2i32, z + dz)
+                        && (!is_lava || rng_bound(mut rng, 4u32) == 0u32)
+                    fg_set(c, x + dx, y - 1i32, z + dz, if inner { fl } else { rim })
+                }
+                dz += 1i32
+            }
+            dx += 1i32
+        }
+        return
+    }
+
+    // 31: Multiface patch (block)
+    if v == 31i32 {
+        let blk: str = p_str(p, 0u64, "regions_unexplored:pink_magnolia_flowers")
+        let k: i32 = 0i32
+        while k < 10i32 {
+            let px: i32 = x + rng_bound(mut rng, 7u32).to_i32() - 3i32
+            let py: i32 = y + rng_bound(mut rng, 5u32).to_i32() - 2i32
+            let pz: i32 = z + rng_bound(mut rng, 7u32).to_i32() - 3i32
+            let wl: bool = fg_is_water(c, px, py, pz)
+            if (fg_is_air(c, px, py, pz) || wl) && fg_is_solid(c, px, py - 1i32, pz) {
+                let ws: str = if wl { "true" } else { "false" }
+                fg_set_str(c, px, py, pz, "${blk}[down=true,waterlogged=${ws}]")
+            }
+            k += 1i32
+        }
+        return
+    }
+
+    // 32: Apple oak (big:0|1)
+    if v == 32i32 {
+        let big: bool = p_i32(p, 0u64, 0i32) != 0i32
+        let h: i32 = (if big { 7i32 } else { 5i32 }) + rng_bound(mut rng, 2u32).to_i32()
+        if !fg_check_column(c, x, y, z, h) { return }
+        let ls: u32 = fg_sid("minecraft:oak_log")
+        let ol: u32 = fg_leaf_sid("minecraft:oak_leaves")
+        let a0: u32 = fg_sid("regions_unexplored:apple_oak_leaves[age=0,distance=1,persistent=true,waterlogged=false]")
+        let a4: u32 = fg_sid("regions_unexplored:apple_oak_leaves[age=4,distance=1,persistent=true,waterlogged=false]")
+        let i: i32 = 0i32
+        while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
+        let r: i32 = if big { 3i32 } else { 2i32 }
+        let dy: i32 = -2i32
+        while dy <= 1i32 {
+            let cr: i32 = if dy >= 0i32 { r - 1i32 } else { r }
+            let dx: i32 = -cr
+            while dx <= cr {
+                let dz: i32 = -cr
+                while dz <= cr {
+                    let ax: i32 = if dx < 0i32 { -dx } else { dx }
+                    let az: i32 = if dz < 0i32 { -dz } else { dz }
+                    if !(ax == cr && az == cr && cr > 0i32) {
+                        let roll: u32 = rng_bound(mut rng, 6u32)
+                        let sid: u32 = if roll == 0u32 { a4 } else if roll <= 2u32 { a0 } else { ol }
+                        fg_set_air(c, x + dx, y + h + dy, z + dz, sid)
+                    }
+                    dz += 1i32
+                }
+                dx += 1i32
+            }
+            dy += 1i32
+        }
+        return
+    }
+
+    // 33: Swamp-tree bioshroom indicator (places green/blue bioshroom when bioshroom_caves lies below)
+    if v == 33i32 {
+        if !fg_is_air(c, x, y, z) { return }
+        let sy: i32 = y - 24i32
+        let found: bool = false
+        while sy >= c.min_y + 8i32 {
+            let sid: u32 = marrow.WorldRead.get_block(c.dim, x, sy, z)
+            if sid != 0u32 {
+                let bid: str = state_block_id(state_name_of(sid))
+                if bid == "regions_unexplored:viridescent_nylium"
+                    || bid == "regions_unexplored:deepslate_viridescent_nylium"
+                    || bid == "regions_unexplored:blue_bioshroom_block"
+                    || bid == "regions_unexplored:green_bioshroom_block"
+                    || bid == "regions_unexplored:pink_bioshroom_block"
+                {
+                    found = true
+                    break
+                }
+            }
+            sy -= 2i32
+        }
+        if found {
+            let shroom: str = if rng_bound(mut rng, 2u32) == 0u32 {
+                "regions_unexplored:green_bioshroom"
+            } else {
+                "regions_unexplored:blue_bioshroom"
+            }
+            fg_set_str(c, x, y, z, shroom)
+        }
+    }
+}

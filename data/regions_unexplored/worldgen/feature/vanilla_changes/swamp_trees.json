@@ -1,0 +1,83 @@
+{
+  "type": "minecraft:sequence",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:weighted_random_selector",
+        "features": [
+          {
+            "data": {
+              "feature": "regions_unexplored:tree/willow_swamp",
+              "placement": []
+            },
+            "weight": 2
+          },
+          {
+            "data": {
+              "feature": "regions_unexplored:tree/oak_swamp",
+              "placement": []
+            },
+            "weight": 3
+          }
+        ]
+      },
+      "placement": []
+    },
+    {
+      "feature": {
+        "type": "marrow:feature",
+        "id": "regions_unexplored:feature",
+        "variant": 33,
+        "params": ""
+      },
+      "placement": [
+        {
+          "type": "minecraft:rarity_filter",
+          "chance": 2
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "type": "minecraft:uniform",
+            "max_inclusive": 1,
+            "min_inclusive": -1
+          },
+          "y": {
+            "type": "minecraft:uniform",
+            "max_inclusive": 3,
+            "min_inclusive": 2
+          },
+          "z": {
+            "type": "minecraft:uniform",
+            "max_inclusive": 1,
+            "min_inclusive": -1
+          }
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:air"
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "minecraft:oak_log",
+                  "regions_unexplored:willow_log"
+                ],
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

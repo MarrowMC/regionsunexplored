@@ -1,0 +1,7 @@
+{
+  "break_sound": "regions_unexplored:block.baobab.place",
+  "fall_sound": "regions_unexplored:block.baobab.step",
+  "hit_sound": "regions_unexplored:block.baobab.step",
+  "place_sound": "regions_unexplored:block.baobab.place",
+  "step_sound": "regions_unexplored:block.baobab.step"
+}

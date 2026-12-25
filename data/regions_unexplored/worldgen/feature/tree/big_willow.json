@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 6,
+  "params": "r:willow_log|r:willow_leaves|m:vine|10|3|1"
+}

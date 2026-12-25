@@ -1,0 +1,103 @@
+{
+  "entries": [
+    {
+      "target": "minecraft:street_plains",
+      "config_key": "regionsunexplored.custom_dirts",
+      "config_default": true,
+      "processors": [
+        {
+          "processor_type": "marrow:biome_block_swap",
+          "biomes": [
+            "#regions_unexplored:surface/silt"
+          ],
+          "replacements": {
+            "minecraft:dirt_path": "regions_unexplored:silt_dirt_path",
+            "minecraft:grass_block": "regions_unexplored:silt_grass_block"
+          },
+          "preserve_properties": true,
+          "config_key": "regionsunexplored.custom_dirts",
+          "config_default": true
+        },
+        {
+          "processor_type": "marrow:biome_block_swap",
+          "biomes": [
+            "#regions_unexplored:surface/peat"
+          ],
+          "replacements": {
+            "minecraft:dirt_path": "regions_unexplored:peat_dirt_path",
+            "minecraft:grass_block": "regions_unexplored:peat_grass_block"
+          },
+          "preserve_properties": true,
+          "config_key": "regionsunexplored.custom_dirts",
+          "config_default": true
+        }
+      ]
+    },
+    {
+      "target": "minecraft:street_savanna",
+      "config_key": "regionsunexplored.custom_dirts",
+      "config_default": true,
+      "processors": [
+        {
+          "processor_type": "marrow:biome_block_swap",
+          "biomes": [
+            "#regions_unexplored:surface/silt"
+          ],
+          "replacements": {
+            "minecraft:dirt_path": "regions_unexplored:silt_dirt_path",
+            "minecraft:grass_block": "regions_unexplored:silt_grass_block"
+          },
+          "preserve_properties": true,
+          "config_key": "regionsunexplored.custom_dirts",
+          "config_default": true
+        },
+        {
+          "processor_type": "marrow:biome_block_swap",
+          "biomes": [
+            "#regions_unexplored:surface/peat"
+          ],
+          "replacements": {
+            "minecraft:dirt_path": "regions_unexplored:peat_dirt_path",
+            "minecraft:grass_block": "regions_unexplored:peat_grass_block"
+          },
+          "preserve_properties": true,
+          "config_key": "regionsunexplored.custom_dirts",
+          "config_default": true
+        }
+      ]
+    },
+    {
+      "target": "minecraft:street_snowy_or_taiga",
+      "config_key": "regionsunexplored.custom_dirts",
+      "config_default": true,
+      "processors": [
+        {
+          "processor_type": "marrow:biome_block_swap",
+          "biomes": [
+            "#regions_unexplored:surface/silt"
+          ],
+          "replacements": {
+            "minecraft:dirt_path": "regions_unexplored:silt_dirt_path",
+            "minecraft:grass_block": "regions_unexplored:silt_grass_block"
+          },
+          "preserve_properties": true,
+          "config_key": "regionsunexplored.custom_dirts",
+          "config_default": true
+        },
+        {
+          "processor_type": "marrow:biome_block_swap",
+          "biomes": [
+            "#regions_unexplored:surface/peat"
+          ],
+          "replacements": {
+            "minecraft:dirt_path": "regions_unexplored:peat_dirt_path",
+            "minecraft:grass_block": "regions_unexplored:peat_grass_block"
+          },
+          "preserve_properties": true,
+          "config_key": "regionsunexplored.custom_dirts",
+          "config_default": true
+        }
+      ]
+    }
+  ]
+}

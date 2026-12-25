@@ -195,6 +195,7 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/baobab_savanna",
       "regions_unexplored:shrub/group/baobab_savanna",
       "regions_unexplored:patch/grass_sprouts"
     ],

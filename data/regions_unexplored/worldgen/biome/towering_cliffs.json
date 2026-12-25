@@ -202,6 +202,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/towering_cliffs",
+      "regions_unexplored:tree/fallen/pine",
       "regions_unexplored:shrub/group/towering_cliffs",
       "regions_unexplored:patch/hyssop",
       "regions_unexplored:patch/fern"

@@ -1,0 +1,27 @@
+{
+  "processors": [
+    {
+      "processor_type": "marrow:biome_block_swap",
+      "biomes": [
+        "regions_unexplored:rainforest",
+        "regions_unexplored:sparse_rainforest",
+        "regions_unexplored:tropics",
+        "regions_unexplored:rocky_reef"
+      ],
+      "replacements": {
+        "minecraft:oak_door": "minecraft:dark_oak_door",
+        "minecraft:oak_fence": "minecraft:dark_oak_fence",
+        "minecraft:oak_log": "minecraft:dark_oak_log",
+        "minecraft:oak_planks": "minecraft:dark_oak_planks",
+        "minecraft:oak_slab": "minecraft:dark_oak_slab",
+        "minecraft:oak_stairs": "minecraft:dark_oak_stairs",
+        "minecraft:oak_trapdoor": "minecraft:dark_oak_trapdoor",
+        "minecraft:spruce_fence": "regions_unexplored:kapok_fence",
+        "minecraft:spruce_planks": "regions_unexplored:kapok_planks",
+        "minecraft:spruce_slab": "regions_unexplored:kapok_slab",
+        "minecraft:spruce_stairs": "regions_unexplored:kapok_stairs"
+      },
+      "preserve_properties": true
+    }
+  ]
+}

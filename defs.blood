@@ -4,9 +4,9 @@ namespace regionsunexplored
 // - 830 blocks (25 wood sets, 88 signs/hanging signs, 48 painted, 16 snowbelles,
 //   87 potted plants, 44 natural sets, chalk, soils, bioshrooms, prismarite, cave/nether)
 // - 726 items (with MITX food, consume effects, suspicious stew effects, compost, fuel,
-//   paired block IDs, and double-high placement; 32 boat items await core boat entity bases)
-// - 1 entity (ashen; 32 boat/chest_boat entities blocked on core)
-// - 14 particle types (6 simple + 8 colored registered as simple pending ColorParticleOption)
+//   paired block IDs, double-high placement, and 32 auto-paired boat/chest-boat items)
+// - 33 entities (ashen ENT_BASE_ZOMBIE + MZMB + MSPN, 16 boats, 16 chest boats)
+// - 14 particle types (6 simple + 8 ColorParticleOption via PART_FLAG_COLORED)
 // - 38 sound events (routed via sounds.json "type": "event" to vanilla block sounds)
 // - 1 creative tab (`regions_unexplored:main`, icon `prismarite_cluster`)
 
@@ -261,10 +261,41 @@ priv fn register_blocks(mut b: content.ContentPackBuilder) {
                     let map_color: u32 = if mc_rgb == 0u32 { 0u32 } else { 0xFF00_0000u32 | mc_rgb }
                     let shape: u32 = parse_u32_or(p[14u64], 0u32)
                     let mblx: u32 = parse_u32_or(p[15u64], 0u32)
+                    if id == "prismaglass" { mblx = mblx | content.MBLX_SKIP_SAME_NEIGHBOR }
+                    if id == "peat_farmland" || id == "silt_farmland" || id == "redstone_spike" || id == "icicle" {
+                        mblx = mblx | content.MBLX_FALL_ON_EVENT
+                    }
+                    if id.ends_with("_grass_block") || id == "peat_dirt" || id == "silt_dirt" || id == "peat_coarse_dirt"
+                        || id == "silt_coarse_dirt" || id == "peat_podzol" || id == "silt_podzol" || id == "ashen_dirt" {
+                        mblx = mblx | content.MBLX_SUSTAIN_PLANT_WHEN_FULL
+                    }
                     let push: u8 = parse_u32_or(p[16u64], 0u32).to_u8()
                     let offset: u8 = parse_u32_or(p[17u64], 0u32).to_u8()
                     let support: u8 = parse_u32_or(p[18u64], 0u32).to_u8()
                     let support_tag: str = p[19u64].clone()
+                    if support == content.SUPPORT_SOLID_BELOW && (sbits & 512u16) == 0u16 {
+                        if id == "mycotoxic_grass" || id == "mycotoxic_mushrooms"
+                            || id == "glistering_sprout" || id == "glistering_fern" || id == "glistering_bloom"
+                            || id == "cobalt_roots" || id == "brimsprout"
+                            || id == "brimwood_sapling" || id == "cobalt_sapling" || id == "yellow_bioshroom"
+                        {
+                            support = content.SUPPORT_TAG_BELOW
+                            support_tag = "minecraft:nylium".clone()
+                        } else if !(id == "barrel_cactus" || id == "saguaro_cactus_flower"
+                            || id == "short_sandy_grass" || id == "short_red_sandy_grass"
+                            || id == "short_dead_grass" || id == "tall_dead_grass"
+                            || id == "palm_sapling" || id == "joshua_sapling"
+                            || id == "ashen_grass" || id == "ashen_sapling"
+                            || id == "dead_sapling" || id == "dead_pine_sapling"
+                            || id == "cave_hyssop" || id == "prismoss_sprout" || id == "hyacinth_bloom"
+                            || id == "dorcel" || id == "duskmelon" || id == "cobalt_earlight"
+                            || id == "blue_bioshroom" || id == "green_bioshroom" || id == "pink_bioshroom"
+                            || id == "frozen_grass")
+                        {
+                            support = content.SUPPORT_TAG_BELOW
+                            support_tag = "minecraft:supports_vegetation".clone()
+                        }
+                    }
                     let fire_ig: u16 = parse_u32_or(p[20u64], 0u32).to_u16()
                     let fire_bn: u16 = parse_u32_or(p[21u64], 0u32).to_u16()
                     let clone_item: str = p[22u64].clone()
@@ -276,7 +307,11 @@ priv fn register_blocks(mut b: content.ContentPackBuilder) {
                         flags, state_bits: sbits, model_id: 0u32, loot_table_id: 0u32,
                         map_color,
                     }
-                    if base == 0u32 { b.add_block(RU_NS, id, def) }
+                    let is_potted: bool = base == 0u32 && id.starts_with("potted_") && id.len() > 7u64
+                    if is_potted {
+                        let plant: str = id[7u64..id.len()].clone()
+                        b.add_block_with_base(RU_NS, id, def, content.BlockBase.flower_pot("regions_unexplored:${plant}"))
+                    } else if base == 0u32 { b.add_block(RU_NS, id, def) }
                     else if base == 1u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.stairs(base_ref)) }
                     else if base == 2u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Slab) }
                     else if base == 3u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Wall) }
@@ -294,17 +329,16 @@ priv fn register_blocks(mut b: content.ContentPackBuilder) {
                     else if base == 15u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.wall_hanging_sign(base_ref)) }
 
                     let _ = b.set_block_sound(RU_NS, id, map_sound(snd))
-                    if base == 0u32 {
+                    if base == 0u32 && !is_potted {
                         apply_prop_profile(mut b, id, pp)
                         apply_shape(mut b, id, shape)
                     }
-                    if mblx != 0u32 || push != 0u8 || offset != 0u8 || support != 0u8
-                        || fire_ig != 0u16 || fire_bn != 0u16 || !clone_item.is_empty() {
+                    if !is_potted && (mblx != 0u32 || push != 0u8 || offset != 0u8 || support != 0u8
+                        || fire_ig != 0u16 || fire_bn != 0u16 || !clone_item.is_empty()) {
                         let ex: content.BlockExtras = content.block_extras_default()
                         ex.flags = mblx
                         ex.push_reaction = push
-                        // Guard: Mc264Adapter omits Properties.dynamicShape() when offset_type != NONE on colliding blocks (GAP-RU-00b).
-                        ex.offset_type = if (flags & content.BLK_NO_COLLISION) != 0u32 { offset } else { content.OFFSET_NONE }
+                        ex.offset_type = offset
                         ex.support_rule = support
                         ex.support_tag = support_tag
                         ex.fire_ignite = fire_ig
@@ -414,6 +448,154 @@ priv fn add_part(mut b: content.ContentPackBuilder, path: str, rgba: u32, size: 
     })
 }
 
+
+priv fn register_block_tints(mut b: content.ContentPackBuilder) {
+    // 13 biome grass-tinted blocks (RUColors.tintBlocks)
+    let grass: [str; 13] = [
+        "peat_grass_block", "silt_grass_block", "stone_grass_block", "argillite_grass_block",
+        "deepslate_grass_block", "chalk_grass_block", "grass_sprouts", "orange_coneflower",
+        "purple_coneflower", "tassel", "clover", "bladed_grass", "bladed_tall_grass",
+    ]
+    let i: u64 = 0u64
+    while i < 13u64 {
+        let tk: u8 = if grass[i].ends_with("_grass_block") { content.BLOCK_TINT_GRASS_BLOCK } else { content.BLOCK_TINT_GRASS }
+        b.set_block_tint(RU_NS, grass[i], tk, 0u32)
+        i += 1u64
+    }
+    // 19 biome foliage-tinted blocks
+    let fol: [str; 19] = [
+        "elephant_ear", "baobab_leaves", "magnolia_leaves", "apple_oak_leaves", "flowering_leaves",
+        "cypress_leaves", "eucalyptus_leaves", "palm_leaves", "joshua_leaves", "pine_leaves",
+        "redwood_leaves", "willow_leaves", "maple_leaves", "maple_leaf_litter", "windswept_grass",
+        "socotra_leaves", "kapok_leaves", "kapok_vines", "kapok_vines_plant",
+    ]
+    i = 0u64
+    while i < 19u64 {
+        b.set_block_tint(RU_NS, fol[i], content.BLOCK_TINT_FOLIAGE, 0u32)
+        i += 1u64
+    }
+    // 6 constant-tinted wisteria blocks
+    b.set_block_tint(RU_NS, "sky_wisteria_leaves", content.BLOCK_TINT_CONSTANT, 0xFF81_CFF9u32)
+    b.set_block_tint(RU_NS, "sky_wisteria_vines", content.BLOCK_TINT_CONSTANT, 0xFF81_CFF9u32)
+    b.set_block_tint(RU_NS, "lavender_wisteria_leaves", content.BLOCK_TINT_CONSTANT, 0xFFC3_94EFu32)
+    b.set_block_tint(RU_NS, "lavender_wisteria_vines", content.BLOCK_TINT_CONSTANT, 0xFFC3_94EFu32)
+    b.set_block_tint(RU_NS, "salmon_wisteria_leaves", content.BLOCK_TINT_CONSTANT, 0xFFFF_A3ADu32)
+    b.set_block_tint(RU_NS, "salmon_wisteria_vines", content.BLOCK_TINT_CONSTANT, 0xFFFF_A3ADu32)
+
+    // 11 procedural position-based HSB-tinted blocks (MEXT/MBTP v1)
+    let prisma_spec: content.HsbLinearTint = content.HsbLinearTint {
+        default_argb: 0xFFFF_FFFFu32,
+        wx: 1.0f32, wy: 0.0f32, wz: 1.0f32,
+        period: 50.0f32, hue_offset: 0.0f32,
+        saturation: 0.9f32, brightness: 1.0f32,
+    }
+    let prisma: [str; 6] = [
+        "hanging_prismarite", "prismarite_cluster", "large_prismarite_cluster",
+        "prismoss", "deepslate_prismoss", "prismoss_sprout",
+    ]
+    i = 0u64
+    while i < 6u64 {
+        b.set_block_tint_hsb_linear(RU_NS, prisma[i], prisma_spec)
+        i += 1u64
+    }
+    b.set_block_tint_hsb_linear(RU_NS, "prismaglass", content.HsbLinearTint {
+        default_argb: 0xFFFF_FFFFu32,
+        wx: 1.0f32, wy: 1.0f32, wz: 1.0f32,
+        period: 35.0f32, hue_offset: 0.0f32,
+        saturation: 1.0f32, brightness: 1.0f32,
+    })
+    let euc_spec: content.HsbLinearTint = content.HsbLinearTint {
+        default_argb: 0xFF48_B518u32,
+        wx: 1.0f32, wy: 1.0f32, wz: 1.0f32,
+        period: 25.0f32, hue_offset: 0.0f32,
+        saturation: 0.5f32, brightness: 0.8f32,
+    }
+    b.set_block_tint_hsb_linear(RU_NS, "eucalyptus_log", euc_spec)
+    b.set_block_tint_hsb_linear(RU_NS, "eucalyptus_wood", euc_spec)
+    let aspen_spec: content.HsbSineTint = content.HsbSineTint {
+        default_argb: 0xFFCC_BD33u32,
+        sx: 10.0f32, sz: 50.0f32,
+        amp_in: 3.0f32, amp_out: 0.013333334f32,
+        hue_offset: 0.15f32,
+        saturation: 0.75f32, brightness: 0.8f32,
+    }
+    b.set_block_tint_hsb_sine(RU_NS, "silver_birch_leaves", aspen_spec)
+    b.set_block_tint_hsb_sine(RU_NS, "silver_birch_leaf_litter", aspen_spec)
+}
+
+priv fn register_block_ext2(mut b: content.ContentPackBuilder) {
+    b.set_block_beacon_beam_rainbow(RU_NS, "prismaglass")
+    b.set_block_speed_factor(RU_NS, "dorcel", 0.5f32)
+    b.set_block_stuck_speed(RU_NS, "dusktrap", 0.25f32, 0.25f32)
+    b.set_block_stuck_speed(RU_NS, "salmonberry_bush", 0.8f32, 0.75f32)
+    b.set_block_graze_revert(RU_NS, "peat_grass_block", ru_hash("peat_dirt"))
+    b.set_block_graze_revert(RU_NS, "silt_grass_block", ru_hash("silt_dirt"))
+    b.set_block_graze_revert(RU_NS, "alpha_grass_block", mc_hash("dirt"))
+
+    // Custom 26.4.1 data-driven BlockSoundSets (baobab, redwood, tall_grass)
+    let sfx: [str; 13] = [
+        "log", "wood", "planks", "stairs", "slab", "fence", "fence_gate",
+        "door", "trapdoor", "pressure_plate", "button", "sign", "wall_sign",
+    ]
+    let ws: [str; 2] = ["baobab", "redwood"]
+    let wi: u64 = 0u64
+    while wi < 2u64 {
+        let w: str = ws[wi]
+        let ss: str = "regions_unexplored:${w}"
+        let hss: str = "regions_unexplored:${w}_hanging_sign"
+        let si: u64 = 0u64
+        while si < 13u64 {
+            b.set_block_sound_set(RU_NS, "${w}_${sfx[si]}", ss)
+            si += 1u64
+        }
+        b.set_block_sound_set(RU_NS, "stripped_${w}_log", ss)
+        b.set_block_sound_set(RU_NS, "stripped_${w}_wood", ss)
+        b.set_block_sound_set(RU_NS, "${w}_hanging_sign", hss)
+        b.set_block_sound_set(RU_NS, "${w}_wall_hanging_sign", hss)
+        wi += 1u64
+    }
+    b.set_block_sound_set(RU_NS, "windswept_grass", "regions_unexplored:tall_grass")
+    b.set_block_sound_set(RU_NS, "barley", "regions_unexplored:tall_grass")
+}
+
+priv fn register_block_anim_particles(mut b: content.ContentPackBuilder) {
+    let fl_tint: u32 = content.BLOCK_ANIM_PARTICLE_TINT_LEAF | content.BLOCK_ANIM_PARTICLE_BELOW | content.BLOCK_ANIM_PARTICLE_RAIN_DRIP
+    let fl_plain: u32 = content.BLOCK_ANIM_PARTICLE_BELOW | content.BLOCK_ANIM_PARTICLE_RAIN_DRIP
+    // Tinted falling leaves (uses BlockTintSource via PART_FLAG_COLORED)
+    let std_lv: [str; 9] = [
+        "baobab_leaves", "apple_oak_leaves", "flowering_leaves", "cypress_leaves",
+        "palm_leaves", "willow_leaves", "socotra_leaves", "silver_birch_leaves", "maple_leaves",
+    ]
+    let i: u64 = 0u64
+    while i < 9u64 {
+        let pid: str = if std_lv[i] == "maple_leaves" { "regions_unexplored:leaves/small" } else { "regions_unexplored:leaves/standard" }
+        b.set_block_anim_particle(RU_NS, std_lv[i], pid, 0.015f32, fl_tint)
+        i += 1u64
+    }
+    b.set_block_anim_particle(RU_NS, "eucalyptus_leaves", "regions_unexplored:leaves/large", 0.015f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "kapok_leaves", "regions_unexplored:leaves/large", 0.015f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "pine_leaves", "regions_unexplored:leaves/pine", 0.015f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "redwood_leaves", "regions_unexplored:leaves/pine", 0.015f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "magnolia_leaves", "regions_unexplored:leaves/magnolia", 0.015f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "sky_wisteria_leaves", "regions_unexplored:leaves/small", 0.02f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "lavender_wisteria_leaves", "regions_unexplored:leaves/small", 0.02f32, fl_tint)
+    b.set_block_anim_particle(RU_NS, "salmon_wisteria_leaves", "regions_unexplored:leaves/small", 0.02f32, fl_tint)
+    // Untinted magnolia blossoms
+    b.set_block_anim_particle(RU_NS, "pink_magnolia_leaves", "regions_unexplored:leaves/magnolia_pink", 0.025f32, fl_plain)
+    b.set_block_anim_particle(RU_NS, "white_magnolia_leaves", "regions_unexplored:leaves/magnolia_white", 0.025f32, fl_plain)
+    b.set_block_anim_particle(RU_NS, "blue_magnolia_leaves", "regions_unexplored:leaves/magnolia_blue", 0.025f32, fl_plain)
+    // Glowing bioshroom spores, prismarite sparkles, cobalt obsidian drips, ash vent smoke
+    b.set_block_anim_particle(RU_NS, "glowing_blue_bioshroom_block", "regions_unexplored:spore/ground", 0.05f32, content.BLOCK_ANIM_PARTICLE_BELOW)
+    b.set_block_anim_particle(RU_NS, "glowing_green_bioshroom_block", "regions_unexplored:spore/ground", 0.05f32, content.BLOCK_ANIM_PARTICLE_BELOW)
+    b.set_block_anim_particle(RU_NS, "glowing_pink_bioshroom_block", "regions_unexplored:spore/ground", 0.08f32, content.BLOCK_ANIM_PARTICLE_BELOW)
+    b.set_block_anim_particle(RU_NS, "glowing_yellow_bioshroom_block", "regions_unexplored:spore/ground", 0.08f32, content.BLOCK_ANIM_PARTICLE_BELOW)
+    b.set_block_anim_particle(RU_NS, "prismarite_cluster", "regions_unexplored:prismarite_sparkle", 0.06f32, 0u32)
+    b.set_block_anim_particle(RU_NS, "large_prismarite_cluster", "regions_unexplored:prismarite_sparkle", 0.08f32, 0u32)
+    b.set_block_anim_particle(RU_NS, "hanging_prismarite", "regions_unexplored:prismarite_sparkle", 0.06f32, content.BLOCK_ANIM_PARTICLE_BELOW)
+    b.set_block_anim_particle(RU_NS, "cobalt_obsidian", "minecraft:dripping_obsidian_tear", 0.1f32, content.BLOCK_ANIM_PARTICLE_BELOW)
+    b.set_block_anim_particle(RU_NS, "ash_vent", "minecraft:smoke", 0.4f32, 0u32)
+}
+
 /// Builds the raw `MCNT` v1 content-definition section bytes for Regions Unexplored.
 pub fn build_content_defs() -> Vec<u8> {
     let b: content.ContentPackBuilder = content.ContentPackBuilder.new()
@@ -431,8 +613,14 @@ pub fn build_content_defs() -> Vec<u8> {
         RU_NS, "prismarite_cluster",
     )
 
-    // Entity: `regions_unexplored:ashen` (fire-immune, non-drowning hostile zombie variant).
-    // Full Zombie model/eyes-layer/AI/SpawnPlacements and 32 boat/chest_boat entities are tracked in PARITY.md.
+    // Block tints (49/49: 38 static MBTN + 11 procedural HSB MBTP)
+    register_block_tints(mut b)
+    // Block extras v2 (MBX2: rainbow beacon, speed/stuck factors, sheep graze, custom BlockSoundSets)
+    register_block_ext2(mut b)
+    // Ambient animateTick particles (MBAP: falling leaves, bioshroom spores, prismarite, cobalt, ash vent)
+    register_block_anim_particles(mut b)
+
+    // Entity: `regions_unexplored:ashen` (ENT_BASE_ZOMBIE + MZMB emissive eyes + MSPN SpawnPlacements)
     b.add_entity(RU_NS, "ashen", content.EntityDef {
         id_hash: 0u64, name_off: 0u32, name_len: 0u32,
         width: 0.6f32, height: 1.95f32, eye_height: 1.74f32,
@@ -440,25 +628,63 @@ pub fn build_content_defs() -> Vec<u8> {
         tracking_range: 8u16, update_interval: 3u8,
         spawn_group: content.SPAWN_MONSTER,
         flags: content.ENT_FIRE_IMMUNE | content.ENT_PUSHABLE | content.ENT_SUMMONABLE
-            | content.ENT_SAVEABLE | content.ENT_HOSTILE | content.ENT_MOB_RENDERER
+            | content.ENT_SAVEABLE | content.ENT_HOSTILE
             | content.ENT_NO_DROWN | content.ENT_CAN_RIDE_BOAT,
         model_id: 0u32,
     })
+    let _ = b.set_entity_zombie(
+        RU_NS, "ashen", "", "",
+        content.ZOMBIE_FLAG_NO_SUN_BURN | content.ZOMBIE_FLAG_NO_BABY | content.ZOMBIE_FLAG_NO_WATER_CONVERT,
+        content.ZOMBIE_SOUND_HUSK,
+    )
+    b.set_spawn_placement(
+        RU_NS, "ashen",
+        content.SPAWN_PLACE_ON_GROUND,
+        content.SPAWN_HM_MOTION_BLOCKING_NO_LEAVES,
+        content.SPAWN_PRED_MOB,
+    )
 
-    // 14 particles (6 SimpleParticleType + 8 ColorParticleOption registered as sprite-backed defaults)
+    // 32 Boat & ChestBoat entities (16 wood sets; auto-pairs BoatItem + DispenseBehaviorIds.BOAT + renderer)
+    let boat_woods: [str; 16] = [
+        "baobab", "blackwood", "cypress", "dead", "eucalyptus", "joshua", "kapok", "larch",
+        "magnolia", "maple", "palm", "pine", "redwood", "socotra", "willow", "wisteria",
+    ]
+    let bwi: u64 = 0u64
+    while bwi < 16u64 {
+        let w: str = boat_woods[bwi]
+        let bn: str = "${w}_boat"
+        let cbn: str = "${w}_chest_boat"
+        let bdef: content.EntityDef = content.EntityDef {
+            id_hash: 0u64, name_off: 0u32, name_len: 0u32,
+            width: 1.375f32, height: 0.5625f32, eye_height: 0.5625f32,
+            max_hp: 1.0f32, move_speed: 0.0f32, attack_dmg: 0.0f32, armor: 0.0f32,
+            tracking_range: 10u16, update_interval: 3u8,
+            spawn_group: content.SPAWN_MISC,
+            flags: content.ENT_SUMMONABLE | content.ENT_SAVEABLE | content.ENT_NON_LIVING | content.ENT_RIDEABLE,
+            model_id: 0u32,
+        }
+        b.add_entity(RU_NS, bn, bdef)
+        let _ = b.set_entity_boat(RU_NS, bn, ru_hash(bn))
+        b.add_entity(RU_NS, cbn, bdef)
+        let _ = b.set_entity_chest_boat(RU_NS, cbn, ru_hash(cbn))
+        bwi += 1u64
+    }
+
+    // 14 particles (6 SimpleParticleType + 8 ColorParticleOption via PART_FLAG_COLORED)
     let lf: u32 = content.PART_FLAG_PHYSICS | content.PART_FLAG_RANDOM_SPRITE | content.PART_FLAG_FADE_HALF
-    add_part(mut b, "leaves/small", 0x6BA83AFFu32, 0.14f32, 0.08f32, 120u16, lf)
-    add_part(mut b, "leaves/standard", 0x6BA83AFFu32, 0.16f32, 0.08f32, 120u16, lf)
-    add_part(mut b, "leaves/large", 0x6BA83AFFu32, 0.20f32, 0.07f32, 140u16, lf)
-    add_part(mut b, "leaves/pine", 0x424C2EFFu32, 0.14f32, 0.09f32, 110u16, lf)
-    add_part(mut b, "leaves/magnolia", 0x6BA83AFFu32, 0.16f32, 0.07f32, 130u16, lf)
+    let lfc: u32 = lf | content.PART_FLAG_COLORED
+    add_part(mut b, "leaves/small", 0xFFFFFFFFu32, 0.14f32, 0.08f32, 120u16, lfc)
+    add_part(mut b, "leaves/standard", 0xFFFFFFFFu32, 0.16f32, 0.08f32, 120u16, lfc)
+    add_part(mut b, "leaves/large", 0xFFFFFFFFu32, 0.20f32, 0.07f32, 140u16, lfc)
+    add_part(mut b, "leaves/pine", 0xFFFFFFFFu32, 0.14f32, 0.09f32, 110u16, lfc)
+    add_part(mut b, "leaves/magnolia", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lfc)
     add_part(mut b, "leaves/magnolia_pink", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lf)
     add_part(mut b, "leaves/magnolia_white", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lf)
     add_part(mut b, "leaves/magnolia_blue", 0xFFFFFFFFu32, 0.16f32, 0.07f32, 130u16, lf)
     add_part(mut b, "spore/ground", 0xFFFFFFFFu32, 0.12f32, 0.0f32, 60u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
-    add_part(mut b, "spore/falling", 0x8EE5FFFFu32, 0.12f32, 0.04f32, 80u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
-    add_part(mut b, "spore/floating", 0x8EE5FFFFu32, 0.12f32, -0.01f32, 90u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
-    add_part(mut b, "floating_hyacinth", 0x9BB8FFFFu32, 0.14f32, -0.01f32, 100u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF)
+    add_part(mut b, "spore/falling", 0xFFFFFFFFu32, 0.12f32, 0.04f32, 80u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF | content.PART_FLAG_COLORED)
+    add_part(mut b, "spore/floating", 0xFFFFFFFFu32, 0.12f32, -0.01f32, 90u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF | content.PART_FLAG_COLORED)
+    add_part(mut b, "floating_hyacinth", 0xFFFFFFFFu32, 0.14f32, -0.01f32, 100u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF | content.PART_FLAG_COLORED)
     add_part(mut b, "prismarite_sparkle", 0xFFE8FFFFu32, 0.09f32, -0.005f32, 40u16, content.PART_FLAG_FULLBRIGHT | content.PART_FLAG_FADE_HALF | content.PART_FLAG_RANDOM_SPRITE)
     add_part(mut b, "mycotoxic_spore", 0xFFFFFFFFu32, 0.12f32, 0.01f32, 80u16, content.PART_FLAG_FADE_HALF | content.PART_FLAG_RANDOM_SPRITE)
 

@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 10,
+  "params": "r:ashen_log|r:pine_leaves|r:dead_branch|7|3"
+}

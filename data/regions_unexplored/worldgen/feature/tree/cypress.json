@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 6,
+  "params": "r:cypress_log|r:cypress_leaves|r:spanish_moss|8|3|0"
+}

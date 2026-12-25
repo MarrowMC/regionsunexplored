@@ -183,6 +183,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/maple_forest",
+      "regions_unexplored:tree/fallen/maple",
       "regions_unexplored:shrub/group/maple_forest",
       "regions_unexplored:patch/flowers/autumnal_maple_forest",
       "regions_unexplored:patch/short_grass_sparse"

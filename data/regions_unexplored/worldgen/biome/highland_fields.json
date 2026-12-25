@@ -119,7 +119,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "regions_unexplored:rock/group/highland_fields"
     ],
     [
       "minecraft:monster_room",
@@ -169,6 +170,7 @@
     [
       "minecraft:glow_lichen",
       "minecraft:patch_tall_grass_2",
+      "regions_unexplored:tree/group/highland_fields",
       "regions_unexplored:patch/daisies",
       "regions_unexplored:patch/short_grass"
     ],

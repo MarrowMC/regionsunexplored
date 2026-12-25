@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 2,
+  "params": "r:pine_log|m:spruce_leaves|r:spruce_branch|6|4|0|0"
+}

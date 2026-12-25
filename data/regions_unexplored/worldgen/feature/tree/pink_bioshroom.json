@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 17,
+  "params": "r:pink_bioshroom_stem|r:pink_bioshroom_block|r:glowing_pink_bioshroom_block|0"
+}

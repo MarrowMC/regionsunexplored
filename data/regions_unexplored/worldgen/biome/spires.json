@@ -124,7 +124,9 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "minecraft:amethyst_geode"
+      "minecraft:amethyst_geode",
+      "regions_unexplored:tree/ice_spire",
+      "regions_unexplored:special/icicle_up"
     ],
     [
       "minecraft:monster_room",

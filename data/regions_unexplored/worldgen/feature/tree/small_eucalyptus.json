@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 9,
+  "params": "r:eucalyptus_log|r:eucalyptus_leaves|r:eucalyptus_branch|6|2|0"
+}

@@ -130,6 +130,8 @@
   },
   "features": [
     [
+      "regions_unexplored:special/carved_limited_pool",
+      "regions_unexplored:special/marsh",
       "regions_unexplored:special/moss_patch_with_water_dense"
     ],
     [
@@ -195,6 +197,8 @@
       "minecraft:patch_firefly_bush_swamp",
       "minecraft:patch_firefly_bush_near_water_swamp",
       "minecraft:seagrass_swamp",
+      "regions_unexplored:tree/group/marsh",
+      "regions_unexplored:patch/duckweed",
       "regions_unexplored:patch/short_grass",
       "regions_unexplored:patch/tall_grass"
     ],

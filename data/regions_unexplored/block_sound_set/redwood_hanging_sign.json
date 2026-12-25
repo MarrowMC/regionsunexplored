@@ -1,0 +1,7 @@
+{
+  "break_sound": "regions_unexplored:block.redwood.hanging_sign_place",
+  "fall_sound": "regions_unexplored:block.redwood.hanging_sign_step",
+  "hit_sound": "regions_unexplored:block.redwood.hanging_sign_step",
+  "place_sound": "regions_unexplored:block.redwood.hanging_sign_place",
+  "step_sound": "regions_unexplored:block.redwood.hanging_sign_step"
+}

@@ -195,6 +195,7 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/sparse_redwoods_primary",
       "regions_unexplored:tree/group/sparse_redwoods_secondary",
       "regions_unexplored:shrub/group/sparse_redwoods",
       "regions_unexplored:patch/salmonberry_bush",

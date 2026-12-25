@@ -183,6 +183,8 @@
       "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
       "minecraft:patch_firefly_bush_near_water",
+      "regions_unexplored:tree/group/bamboo_forest_primary",
+      "regions_unexplored:tree/group/bamboo_forest_secondary",
       "regions_unexplored:shrub/group/bamboo_forest",
       "regions_unexplored:patch/bamboo_flowers",
       "regions_unexplored:patch/fern_sparse",

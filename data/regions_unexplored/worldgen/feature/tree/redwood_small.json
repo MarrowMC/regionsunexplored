@@ -1,0 +1,6 @@
+{
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 3,
+  "params": "r:redwood_log|r:redwood_leaves|r:redwood_branch|11|3|1"
+}
