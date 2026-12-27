@@ -27,7 +27,7 @@ Mod {
         Link { key: "modmenu.source", url: "https://github.com/MarrowMC/regionsunexplored" },
         Link { key: "regionsunexplored.upstream", url: "https://github.com/Apollounknowndev/RegionsUnexplored" }
     ]
-    namespaces: ["regions_unexplored"]
+    namespaces: ["regions_unexplored", "regions_unexplored_age2", "regions_unexplored_age3", "regions_unexplored_age4", "regions_unexplored_age25"]
     has_config_screen: true
     include_c_tags: true
     caps: [.WorldRead, .WorldWrite, .Hud, .Input, .Assets, .Net, .Save]
