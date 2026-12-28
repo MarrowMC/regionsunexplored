@@ -3275,14 +3275,42 @@
       "method": "POST",
       "path": "/wait",
       "body": {
-        "ticks": 45
+        "ticks": 20
       }
     },
     {
       "method": "POST",
       "path": "/wait",
       "body": {
-        "ticks": 45
+        "ticks": 20
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 20
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 20
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "ticks": 5
       }
     },
     {
@@ -3749,6 +3777,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4050,6 +4085,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4131,6 +4173,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4185,6 +4234,13 @@
       "path": "/wait",
       "body": {
         "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
       }
     },
     {
@@ -4247,6 +4303,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4305,6 +4368,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4349,6 +4419,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4381,6 +4458,13 @@
       "body": {
         "type": "select_hotbar",
         "slot": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
       }
     },
     {
@@ -4443,6 +4527,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4489,6 +4580,13 @@
       "path": "/wait",
       "body": {
         "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
       }
     },
     {
@@ -4548,6 +4646,13 @@
       "path": "/wait",
       "body": {
         "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
       }
     },
     {
@@ -4638,6 +4743,13 @@
       "path": "/wait",
       "body": {
         "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
       }
     },
     {
@@ -4738,6 +4850,13 @@
       "path": "/wait",
       "body": {
         "ticks": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
       }
     },
     {
@@ -4914,6 +5033,13 @@
     },
     {
       "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
+    },
+    {
+      "method": "POST",
       "path": "/act",
       "body": {
         "type": "click",
@@ -4976,6 +5102,13 @@
       "file": "11_config_misc_720p.png",
       "max_checker_edges": 0,
       "reject_blank": true
+    },
+    {
+      "method": "POST",
+      "path": "/wait",
+      "body": {
+        "frames": 4
+      }
     },
     {
       "method": "POST",
