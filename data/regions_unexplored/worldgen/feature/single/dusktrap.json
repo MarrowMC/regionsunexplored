@@ -1,10 +1,6 @@
 {
-  "type": "minecraft:simple_block",
-  "to_place": {
-    "id": "regions_unexplored:dusktrap",
-    "properties": {
-      "closed": "false",
-      "half": "lower"
-    }
-  }
+  "type": "marrow:feature",
+  "id": "regions_unexplored:feature",
+  "variant": 34,
+  "params": "1"
 }

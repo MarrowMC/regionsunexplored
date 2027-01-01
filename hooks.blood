@@ -361,13 +361,98 @@ pub fn on_block_place() needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite
         || id == "regions_unexplored:tall_hyacinth_stock"
         || id == "regions_unexplored:saguaro_cactus" {
         update_neighbor_shape(sl[0u64].cat, pos.dim, pos.x, pos.y, pos.z, id, nm)
+    } else if is_custom_double_tall_id(id) {
+        place_custom_double_upper(pos.dim, pos.x, pos.y, pos.z, id, nm)
     }
 }
 
-/// Cleans up tracked `redstone_bulb` and `ash_vent` positions on block break.
-pub fn on_block_break() needs { marrow.Core, marrow.WorldWrite } {
+priv fn is_custom_double_tall_id(id: str) -> bool {
+    id == "regions_unexplored:cattail"
+        || id == "regions_unexplored:dusktrap"
+        || id == "regions_unexplored:joshua_leaves"
+}
+
+priv fn custom_double_tall_id_from_hash(h: u64) -> str {
+    if h == ru_hash("cattail") { return "regions_unexplored:cattail".clone() }
+    if h == ru_hash("dusktrap") { return "regions_unexplored:dusktrap".clone() }
+    if h == ru_hash("joshua_leaves") { return "regions_unexplored:joshua_leaves".clone() }
+    "".clone()
+}
+
+
+priv fn place_custom_double_upper(dim: i32, x: i32, y: i32, z: i32, id: str, nm: str) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if state_prop_str(nm, "half", "lower") != "lower" { return }
+    let up_air: bool = is_air_at(dim, x, y + 1i32, z)
+    if id == "regions_unexplored:cattail" {
+        let up_water: bool = !up_air && is_water_at(dim, x, y + 1i32, z)
+        if up_air || up_water {
+            let ws: str = if up_water { "true" } else { "false" }
+            let _ = set_state_str(dim, x, y + 1i32, z, "regions_unexplored:cattail[half=upper,waterlogged=${ws}]")
+        }
+    } else if up_air {
+        if id == "regions_unexplored:dusktrap" {
+            let cl: str = state_prop_str(nm, "closed", "false")
+            let _ = set_state_str(dim, x, y + 1i32, z, "regions_unexplored:dusktrap[closed=${cl},half=upper]")
+        } else if id == "regions_unexplored:joshua_leaves" {
+            let nat: str = state_prop_str(nm, "natural", "false")
+            let _ = set_state_str(dim, x, y + 1i32, z, "regions_unexplored:joshua_leaves[half=upper,natural=${nat}]")
+        }
+    }
+}
+
+priv fn clear_custom_double_half(dim: i32, x: i32, y: i32, z: i32, expect_id: str, expect_half: str) -> bool needs { marrow.WorldRead, marrow.WorldWrite } {
+    let sid: u32 = marrow.WorldRead.get_block(dim, x, y, z)
+    if sid == 0u32 { return false }
+    let nm: str = state_name_of(sid)
+    if state_block_id(nm) != expect_id { return false }
+    if state_prop_str(nm, "half", "") != expect_half { return false }
+    let wl: bool = expect_id == "regions_unexplored:cattail" && state_prop_str(nm, "waterlogged", "false") == "true"
+    if wl {
+        let wsid: u32 = marrow.WorldRead.block_state_id("minecraft:water") ?? 0u32
+        marrow.WorldWrite.set_block(dim, x, y, z, wsid)
+    } else {
+        marrow.WorldWrite.set_block(dim, x, y, z, 0u32)
+    }
+    true
+}
+
+priv fn remove_custom_double_partner(ev: marrow.EventContext) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let dim: i32 = ev.dim
+    let x: i32 = ev.x
+    let y: i32 = ev.y
+    let z: i32 = ev.z
+    let committed: bool = (ev.flags & marrow.EV_FLAG_COMMITTED) != 0u32
+    let sid: u32 = marrow.WorldRead.get_block(dim, x, y, z)
+    let nm: str = if sid != 0u32 { state_name_of(sid) } else { "".clone() }
+    let live_id: str = state_block_id(nm)
+    if !committed && is_custom_double_tall_id(live_id) {
+        let half: str = state_prop_str(nm, "half", "lower")
+        if half == "lower" {
+            let _ = clear_custom_double_half(dim, x, y + 1i32, z, live_id, "upper")
+        } else if half == "upper" {
+            let cleared: bool = clear_custom_double_half(dim, x, y - 1i32, z, live_id, "lower")
+            // cattail and dusktrap loot tables only drop on half=lower.
+            if cleared && (ev.flags & HK_CREATIVE) == 0u32
+                && (live_id == "regions_unexplored:cattail" || live_id == "regions_unexplored:dusktrap")
+            {
+                drop_item_at(dim, x, y - 1i32, z, full_hash(live_id), 1u32)
+            }
+        }
+        return
+    }
+    // Post-removal break (e.g. piston/explosion/setblock): target block is already gone.
+    let hid: str = custom_double_tall_id_from_hash(ev.block_hash)
+    if !hid.is_empty() && live_id != hid {
+        let _ = clear_custom_double_half(dim, x, y + 1i32, z, hid, "upper")
+        let _ = clear_custom_double_half(dim, x, y - 1i32, z, hid, "lower")
+    }
+}
+
+/// Cleans up tracked `redstone_bulb` / `ash_vent` positions and paired custom double-tall halves on block break.
+pub fn on_block_break() needs { marrow.Core, marrow.WorldRead, marrow.WorldWrite } {
     let ev: marrow.EventContext = marrow.Core.event_context()
     let pos: BlockCoord = BlockCoord { dim: ev.dim, x: ev.x, y: ev.y, z: ev.z }
+    remove_custom_double_partner(ev)
     let .Some(lease) = hk_claim() else { return }
     defer marrow.state_release<std.Box<RuLiveState>>(move lease)
     let sl: [RuLiveState] = std.Box.view_of_mut<RuLiveState>(mut lease.value)
@@ -464,6 +549,19 @@ pub fn on_block_interact() needs { marrow.Core, marrow.WorldRead, marrow.WorldWr
 
     // 5. All 87 potted_* blocks use native BLOCK_BASE_FLOWER_POT (FlowerPotBlock.POTTED_BY_CONTENT).
     if sneak || held_h == 0u64 { return }
+
+    // 5b. Player bone-meal duplication for BlockBase.double_plant() flora (MarrowDoublePlantBlock
+    // does not yet implement BonemealableBlock; cattail stays MarrowBlock and uses BEV_BONEMEAL_APPLY).
+    if held_h == mc_hash("bone_meal")
+        && (id == "regions_unexplored:meadow_sage" || id == "regions_unexplored:tassel"
+            || id == "regions_unexplored:day_lily" || sl[0u64].cat.shrub_hashes.contains(bh))
+    {
+        drop_item_at(ev.dim, ev.x, ev.y, ev.z, bh, 1u32)
+        consume_one_held(pid, sel, held, creative)
+        play_sound_at(ev.dim, ev.x, ev.y, ev.z, mc_hash("item.bone_meal.use"), 1.0f32, 1.0f32)
+        marrow.Core.cancel_event()
+        return
+    }
 
     // 6. Axe stripping (preserves axis=x/y/z when present).
     if sl[0u64].cat.axe_hashes.contains(held_h) {

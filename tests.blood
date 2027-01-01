@@ -45,14 +45,19 @@ test "MCNT round-trip and exact 830 block / 726 item counts" {
     assert view.block_tint_proc_count() == 11u32
     assert view.block_anim_particle_count() == 29u32
     let fp_count: u32 = 0u32
+    let dp_count: u32 = 0u32
     let fpi: u32 = 0u32
     while fpi < RU_BLOCK_COUNT {
         if view.block_base(raw.view_of(), fpi) is .Some(bb) {
             if bb.kind == content.BLOCK_BASE_FLOWER_POT { fp_count += 1u32 }
+            if bb.kind == content.BLOCK_BASE_DOUBLE_PLANT { dp_count += 1u32 }
         }
         fpi += 1u32
     }
     assert fp_count == 87u32
+    // 56 of 59 STATE_DOUBLE_HALF blocks use BlockBase.double_plant() (37 shrubs + 19 others);
+    // cattail (waterlogged), dusktrap (closed), and joshua_leaves (natural) stay MarrowBlock.
+    assert dp_count == 56u32
     assert view.block_extras_count() > 400u32
 
     let clot: Vec<u8> = build_regionsunexplored_mcnt_clot()
@@ -375,4 +380,112 @@ test "SimHost on_feature_place ignores foreign feature hashes and accepts RU dis
     }
     let placed = marrow.sim_take_placed_features(sim)
     assert placed.len() == 1u64
+}
+
+test "Double-tall plant support rules, custom paired place/break, and variant 34 worldgen" {
+    // Support rule mapping for BlockBase.double_plant() subsets.
+    let (r_prism, t_prism) = double_plant_support("large_prismarite_cluster")
+    assert r_prism == content.SUPPORT_SOLID_BELOW && t_prism.is_empty()
+    let (r_josh, _) = double_plant_support("joshua_shrub")
+    assert r_josh == content.SUPPORT_SOLID_BELOW
+    let (r_sand, t_sand) = double_plant_support("tall_sandy_grass")
+    assert r_sand == content.SUPPORT_TAG_BELOW && t_sand == "regions_unexplored:supports/sandy_plants"
+    let (r_rsand, t_rsand) = double_plant_support("tall_red_sandy_grass")
+    assert r_rsand == content.SUPPORT_TAG_BELOW && t_rsand == "regions_unexplored:supports/red_sandy_plants"
+    let (r_cob, t_cob) = double_plant_support("tall_cobalt_earlight")
+    assert r_cob == content.SUPPORT_TAG_BELOW && t_cob == "regions_unexplored:supports/nether_plants"
+    let (r_bio, t_bio) = double_plant_support("tall_blue_bioshroom")
+    assert r_bio == content.SUPPORT_TAG_BELOW && t_bio == "regions_unexplored:bioshroom_grow_block"
+    let (r_brim, t_brim) = double_plant_support("brimwood_shrub")
+    assert r_brim == content.SUPPORT_TAG_BELOW && t_brim == "regions_unexplored:supports/infernal_plant"
+    let (r_ash, t_ash) = double_plant_support("ashen_shrub")
+    assert r_ash == content.SUPPORT_TAG_BELOW && t_ash == "regions_unexplored:supports/ashen_grass"
+    let (r_oak, t_oak) = double_plant_support("oak_shrub")
+    assert r_oak == content.SUPPORT_TAG_BELOW && t_oak == "minecraft:supports_vegetation"
+
+    let sim = marrow.sim_new()
+    defer marrow.sim_close(move sim)
+    marrow.sim_register_block_state(sim, 1u32, "minecraft:dirt", true, 0u32, 0.5f32, [])
+    marrow.sim_register_block_state(sim, 2u32, "minecraft:water", true, 0u32, 0.0f32, [])
+    marrow.sim_register_block_state(sim, 10u32, "regions_unexplored:cattail[half=lower,waterlogged=false]", true, 0u32, 0.0f32, [])
+    marrow.sim_register_block_state(sim, 11u32, "regions_unexplored:cattail[half=lower,waterlogged=true]", true, 0u32, 0.0f32, [])
+    marrow.sim_register_block_state(sim, 12u32, "regions_unexplored:cattail[half=upper,waterlogged=false]", true, 0u32, 0.0f32, [])
+    marrow.sim_register_block_state(sim, 13u32, "regions_unexplored:cattail[half=upper,waterlogged=true]", true, 0u32, 0.0f32, [])
+    marrow.sim_register_block_state(sim, 20u32, "regions_unexplored:dusktrap[closed=false,half=lower]", true, 0u32, 0.5f32, [])
+    marrow.sim_register_block_state(sim, 21u32, "regions_unexplored:dusktrap[closed=false,half=upper]", true, 0u32, 0.5f32, [])
+    marrow.sim_register_block_state(sim, 30u32, "regions_unexplored:joshua_leaves[half=lower,natural=false]", true, 0u32, 0.2f32, [])
+    marrow.sim_register_block_state(sim, 31u32, "regions_unexplored:joshua_leaves[half=upper,natural=false]", true, 0u32, 0.2f32, [])
+
+    provide { marrow.SimHost(sim) } {
+        reset_live_state()
+        on_init()
+
+        // Manual place of waterlogged cattail lower places upper; breaking upper restores water at lower.
+        marrow.WorldWrite.set_block(0i32, 0i32, 64i32, 0i32, 11u32)
+        let ev_p: marrow.EventContext = marrow.event_context_empty()
+        ev_p.dim = 0i32; ev_p.x = 0i32; ev_p.y = 64i32; ev_p.z = 0i32
+        marrow.sim_set_event_context(sim, ev_p)
+        on_block_place()
+        assert marrow.WorldRead.get_block(0i32, 0i32, 65i32, 0i32) == 12u32
+
+        let ev_b: marrow.EventContext = marrow.event_context_empty()
+        ev_b.dim = 0i32; ev_b.x = 0i32; ev_b.y = 65i32; ev_b.z = 0i32
+        ev_b.flags = 0u32
+        marrow.sim_set_event_context(sim, ev_b)
+        on_block_break()
+        assert marrow.WorldRead.get_block(0i32, 0i32, 64i32, 0i32) == 2u32
+
+        // Manual place & lower-half break for dusktrap and joshua_leaves.
+        marrow.WorldWrite.set_block(0i32, 2i32, 64i32, 0i32, 20u32)
+        ev_p.x = 2i32
+        marrow.sim_set_event_context(sim, ev_p)
+        on_block_place()
+        assert marrow.WorldRead.get_block(0i32, 2i32, 65i32, 0i32) == 21u32
+        marrow.sim_set_event_context(sim, ev_p)
+        on_block_break()
+        assert marrow.WorldRead.get_block(0i32, 2i32, 65i32, 0i32) == 0u32
+
+        marrow.WorldWrite.set_block(0i32, 4i32, 64i32, 0i32, 30u32)
+        ev_p.x = 4i32
+        marrow.sim_set_event_context(sim, ev_p)
+        on_block_place()
+        assert marrow.WorldRead.get_block(0i32, 4i32, 65i32, 0i32) == 31u32
+        // Post-removal committed break clears remaining upper half via block_hash.
+        marrow.WorldWrite.set_block(0i32, 4i32, 64i32, 0i32, 0u32)
+        let ev_c: marrow.EventContext = marrow.event_context_empty()
+        ev_c.dim = 0i32; ev_c.x = 4i32; ev_c.y = 64i32; ev_c.z = 0i32
+        ev_c.flags = marrow.EV_FLAG_COMMITTED
+        ev_c.block_hash = ru_hash("joshua_leaves")
+        marrow.sim_set_event_context(sim, ev_c)
+        on_block_break()
+        assert marrow.WorldRead.get_block(0i32, 4i32, 65i32, 0i32) == 0u32
+
+        // Variant 34 worldgen: cattail in water and dusktrap on dirt place both halves.
+        marrow.WorldWrite.set_block(0i32, 10i32, 63i32, 0i32, 1u32)
+        marrow.WorldWrite.set_block(0i32, 10i32, 64i32, 0i32, 2u32)
+        let pb0: [u8; 128] = [0u8; 128]
+        pb0[0u64] = '0'
+        on_feature_place(marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 10i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 7u64, min_y: -64i32, max_y: 319i32, variant: 34i32,
+            flags: 0u32, params_hash: 0u64, params_len: 1u16, params_bytes: pb0,
+        })
+        assert marrow.WorldRead.get_block(0i32, 10i32, 64i32, 0i32) == 11u32
+        assert marrow.WorldRead.get_block(0i32, 10i32, 65i32, 0i32) == 12u32
+
+        marrow.WorldWrite.set_block(0i32, 12i32, 63i32, 0i32, 1u32)
+        let pb1: [u8; 128] = [0u8; 128]
+        pb1[0u64] = '1'
+        on_feature_place(marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 12i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 7u64, min_y: -64i32, max_y: 319i32, variant: 34i32,
+            flags: 0u32, params_hash: 0u64, params_len: 1u16, params_bytes: pb1,
+        })
+        assert marrow.WorldRead.get_block(0i32, 12i32, 64i32, 0i32) == 20u32
+        assert marrow.WorldRead.get_block(0i32, 12i32, 65i32, 0i32) == 21u32
+
+        on_shutdown()
+    }
 }
