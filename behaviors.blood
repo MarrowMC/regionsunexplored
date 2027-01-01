@@ -266,13 +266,220 @@ priv fn put_leaf_disc(dim: i32, cx: i32, y: i32, cz: i32, r: i32, skip_corners: 
     }
 }
 
+/// Returns `true` when `full_id` is a leaf or webbing block carrying `distance` and `persistent`.
+/// Excludes `regions_unexplored:joshua_leaves`, which uses `half` and `natural` instead.
+pub fn is_distance_leaf_id(full_id: str) -> bool {
+    (full_id.ends_with("_leaves") || full_id.ends_with("_webbing"))
+        && full_id != "regions_unexplored:joshua_leaves"
+}
+
+/// Returns `true` when `full_id` counts as a log source (`distance = 0`) for leaf BFS.
+pub fn is_leaf_support_log_id(full_id: str) -> bool {
+    full_id.ends_with("_log")
+        || full_id.ends_with("_wood")
+        || full_id.ends_with("_stem")
+        || full_id.ends_with("_hyphae")
+        || full_id == "regions_unexplored:brimwood_log_magma"
+}
+
+/// Formats a natural (`persistent=false`) leaf block-state string with `distance` clamped to `1..=7`.
+/// Preserves `age` on `regions_unexplored:apple_oak_leaves`.
+pub fn natural_leaf_state_str(full_id: str, dist: u8, age: str, waterlogged: str) -> str {
+    let d: u8 = if dist < 1u8 { 1u8 } else if dist > 7u8 { 7u8 } else { dist }
+    let wl: str = if waterlogged == "true" { "true" } else { "false" }
+    if full_id == "regions_unexplored:apple_oak_leaves" {
+        let a: str = if age.is_empty() { "0" } else { age }
+        "regions_unexplored:apple_oak_leaves[age=${a},distance=${d},persistent=false,waterlogged=${wl}]"
+    } else {
+        "${full_id}[distance=${d},persistent=false,waterlogged=${wl}]"
+    }
+}
+
+priv struct LeafSidCache {
+    priv sid: u32
+    // 0 = other, 1 = log, 2 = natural leaf (persistent=false), 3 = persistent leaf (persistent=true)
+    priv kind: u8
+    priv cur_dist: u8
+    priv base_id: str
+    priv age: str
+    priv wl: str
+    // Cached state IDs for distance 1..=7 (0 = unresolved, 0xFFFF_FFFF = missing).
+    priv dist_sids: [u32; 7]
+}
+
+priv fn lookup_or_cache_leaf_sid(mut entries: Vec<LeafSidCache>, sid: u32) -> u16 needs { marrow.WorldRead } {
+    let i: u64 = 0u64
+    while i < entries.len() {
+        if entries[i].sid == sid {
+            return i.to_u16()
+        }
+        i += 1u64
+    }
+    if entries.len() >= 65534u64 {
+        return 0xFFFFu16
+    }
+    let nm: str = state_name_of(sid)
+    let bid: str = state_block_id(nm)
+    let kind: u8 = 0u8
+    let cur_dist: u8 = 7u8
+    let age: str = "".clone()
+    let wl: str = "false".clone()
+    if is_leaf_support_log_id(bid) {
+        kind = 1u8
+        cur_dist = 0u8
+    } else if is_distance_leaf_id(bid) {
+        let pers: str = state_prop_str(nm, "persistent", "false")
+        let d_raw: u32 = state_prop_u32(nm, "distance", 7u32)
+        cur_dist = if d_raw < 1u32 { 1u8 } else if d_raw > 7u32 { 7u8 } else { d_raw.to_u8() }
+        wl = state_prop_str(nm, "waterlogged", "false")
+        if bid == "regions_unexplored:apple_oak_leaves" {
+            age = state_prop_str(nm, "age", "0")
+        }
+        kind = if pers == "true" { 3u8 } else { 2u8 }
+    }
+    let idx: u16 = entries.len().to_u16()
+    entries.push(LeafSidCache {
+        sid, kind, cur_dist,
+        base_id: move bid, age: move age, wl: move wl,
+        dist_sids: [0u32; 7],
+    })
+    idx
+}
+
+/// Computes 6-neighbor BFS `distance` (`1..=7`) from logs inside `[x0..=x1, y0..=y1, z0..=z1]`
+/// and updates natural (`persistent=false`) leaves whose computed distance is smaller than their
+/// current `distance` (newly generated leaves start at `distance=7`, so every reachable leaf gets
+/// its exact distance while neighboring trees' closer leaves and `persistent=true` leaves stay intact).
+pub fn update_leaf_distances_box(
+    dim: i32,
+    x0: i32, y0: i32, z0: i32,
+    x1: i32, y1: i32, z1: i32,
+) needs { marrow.WorldRead, marrow.WorldWrite } {
+    if x1 < x0 || y1 < y0 || z1 < z0 { return }
+    let sx: u64 = (x1 - x0 + 1i32).to_u64()
+    let sy: u64 = (y1 - y0 + 1i32).to_u64()
+    let sz: u64 = (z1 - z0 + 1i32).to_u64()
+    let total: u64 = sx * sy * sz
+    if total == 0u64 || total > 65536u64 { return }
+
+    let entries: Vec<LeafSidCache> = Vec.new<LeafSidCache>()
+    let cell_entry: Vec<u16> = Vec.new<u16>()
+    let cell_kind: Vec<u8> = Vec.new<u8>()
+    let dist: Vec<u8> = Vec.new<u8>()
+    let queue: Vec<u32> = Vec.new<u32>()
+    let has_nat_leaf: bool = false
+
+    let iy: u64 = 0u64
+    while iy < sy {
+        let wy: i32 = y0 + iy.to_i32()
+        let iz: u64 = 0u64
+        while iz < sz {
+            let wz: i32 = z0 + iz.to_i32()
+            let ix: u64 = 0u64
+            while ix < sx {
+                let wx: i32 = x0 + ix.to_i32()
+                let sid: u32 = marrow.WorldRead.get_block(dim, wx, wy, wz)
+                if sid == 0u32 {
+                    cell_entry.push(0xFFFFu16)
+                    cell_kind.push(0u8)
+                    dist.push(7u8)
+                } else {
+                    let ei: u16 = lookup_or_cache_leaf_sid(mut entries, sid)
+                    let k: u8 = if ei == 0xFFFFu16 { 0u8 } else { entries[ei.to_u64()].kind }
+                    let idx: u32 = cell_kind.len().to_u32()
+                    cell_entry.push(ei)
+                    cell_kind.push(k)
+                    if k == 1u8 {
+                        dist.push(0u8)
+                        queue.push(idx)
+                    } else {
+                        if k == 2u8 { has_nat_leaf = true }
+                        dist.push(7u8)
+                    }
+                }
+                ix += 1u64
+            }
+            iz += 1u64
+        }
+        iy += 1u64
+    }
+    if !has_nat_leaf || queue.is_empty() { return }
+
+    let stride_z: u64 = sx
+    let stride_y: u64 = sx * sz
+    let head: u64 = 0u64
+    while head < queue.len() {
+        let u: u64 = queue[head].to_u64()
+        head += 1u64
+        let du: u8 = dist[u]
+        if du >= 6u8 { continue }
+        let nd: u8 = du + 1u8
+        let uy: u64 = u / stride_y
+        let rem: u64 = u - uy * stride_y
+        let uz: u64 = rem / stride_z
+        let ux: u64 = rem - uz * stride_z
+
+        if ux > 0u64 {
+            let v: u64 = u - 1u64
+            if (cell_kind[v] == 2u8 || cell_kind[v] == 3u8) && dist[v] > nd { dist[v] = nd; queue.push(v.to_u32()) }
+        }
+        if ux + 1u64 < sx {
+            let v: u64 = u + 1u64
+            if (cell_kind[v] == 2u8 || cell_kind[v] == 3u8) && dist[v] > nd { dist[v] = nd; queue.push(v.to_u32()) }
+        }
+        if uz > 0u64 {
+            let v: u64 = u - stride_z
+            if (cell_kind[v] == 2u8 || cell_kind[v] == 3u8) && dist[v] > nd { dist[v] = nd; queue.push(v.to_u32()) }
+        }
+        if uz + 1u64 < sz {
+            let v: u64 = u + stride_z
+            if (cell_kind[v] == 2u8 || cell_kind[v] == 3u8) && dist[v] > nd { dist[v] = nd; queue.push(v.to_u32()) }
+        }
+        if uy > 0u64 {
+            let v: u64 = u - stride_y
+            if (cell_kind[v] == 2u8 || cell_kind[v] == 3u8) && dist[v] > nd { dist[v] = nd; queue.push(v.to_u32()) }
+        }
+        if uy + 1u64 < sy {
+            let v: u64 = u + stride_y
+            if (cell_kind[v] == 2u8 || cell_kind[v] == 3u8) && dist[v] > nd { dist[v] = nd; queue.push(v.to_u32()) }
+        }
+    }
+
+    let idx: u64 = 0u64
+    while idx < total {
+        if cell_kind[idx] == 2u8 {
+            let ei: u64 = cell_entry[idx].to_u64()
+            let nd: u8 = dist[idx]
+            if nd < entries[ei].cur_dist {
+                let slot: u64 = (nd - 1u8).to_u64()
+                let tsid: u32 = entries[ei].dist_sids[slot]
+                if tsid == 0u32 {
+                    let s: str = natural_leaf_state_str(entries[ei].base_id, nd, entries[ei].age, entries[ei].wl)
+                    let resolved: u32 = marrow.WorldRead.block_state_id(s) ?? 0u32
+                    tsid = if resolved != 0u32 { resolved } else { 0xFFFF_FFFFu32 }
+                    entries[ei].dist_sids[slot] = tsid
+                }
+                if tsid != 0xFFFF_FFFFu32 && tsid != entries[ei].sid {
+                    let uy: u64 = idx / stride_y
+                    let rem: u64 = idx - uy * stride_y
+                    let uz: u64 = rem / stride_z
+                    let ux: u64 = rem - uz * stride_z
+                    marrow.WorldWrite.set_block(dim, x0 + ux.to_i32(), y0 + uy.to_i32(), z0 + uz.to_i32(), tsid)
+                }
+            }
+        }
+        idx += 1u64
+    }
+}
+
 /// Grows a sapling or bioshroom into its matching tree/mushroom/cactus silhouette in-world.
 /// Returns `true` when placed.
 pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng: u64) -> bool needs { marrow.WorldRead, marrow.WorldWrite } {
     let log_sid: u32 = marrow.WorldRead.block_state_id(spec.log_id) ?? 0u32
     if log_sid == 0u32 { return false }
-    let leaf_str: str = if spec.leaf_id.ends_with("_leaves") && spec.leaf_id != "regions_unexplored:joshua_leaves" {
-        "${spec.leaf_id}[distance=1,persistent=true,waterlogged=false]"
+    let is_dist_leaf: bool = is_distance_leaf_id(spec.leaf_id)
+    let leaf_str: str = if is_dist_leaf {
+        natural_leaf_state_str(spec.leaf_id, 7u8, "0", "false")
     } else {
         spec.leaf_id.clone()
     }
@@ -347,6 +554,9 @@ pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng
             }
             ly += 1i32
         }
+        if is_dist_leaf {
+            update_leaf_distances_box(dim, x - 3i32, y + start_y - 1i32, z - 3i32, x + 3i32, y + h + 2i32, z + 3i32)
+        }
         return true
     }
 
@@ -367,6 +577,9 @@ pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng
         }
         put_leaf_disc(dim, x, y + h, z, 3i32, true, leaf_sid)
         put_leaf_disc(dim, x, y + h + 1i32, z, 2i32, true, leaf_sid)
+        if is_dist_leaf {
+            update_leaf_distances_box(dim, x - 4i32, y + h - 2i32, z - 4i32, x + 4i32, y + h + 2i32, z + 4i32)
+        }
         return true
     }
 
@@ -394,6 +607,9 @@ pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng
             put_if_air(dim, tx, fy, z - d, leaf_sid)
             d += 1i32
         }
+        if is_dist_leaf {
+            update_leaf_distances_box(dim, tx - 4i32, ty - 2i32, z - 4i32, tx + 4i32, ty + 2i32, z + 4i32)
+        }
         return true
     }
 
@@ -420,6 +636,9 @@ pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng
             put_if_air(dim, x + offs[k].0, y + h - 2i32, z + offs[k].1, vsid)
             k += 1u64
         }
+        if is_dist_leaf {
+            update_leaf_distances_box(dim, x - 3i32, y + h - 3i32, z - 3i32, x + 3i32, y + h + 2i32, z + 3i32)
+        }
         return true
     }
 
@@ -435,6 +654,9 @@ pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng
         put_leaf_disc(dim, x, y + h - 1i32, z, 2i32, true, leaf_sid)
         put_leaf_disc(dim, x, y + h, z, 2i32, true, leaf_sid)
         put_leaf_disc(dim, x, y + h + 1i32, z, 1i32, true, leaf_sid)
+        if is_dist_leaf {
+            update_leaf_distances_box(dim, x - 3i32, y + h - 2i32, z - 3i32, x + 3i32, y + h + 2i32, z + 3i32)
+        }
         return true
     }
 
@@ -459,6 +681,9 @@ pub fn grow_sapling(spec: SaplingSpec, dim: i32, x: i32, y: i32, z: i32, mut rng
         put_leaf_disc(dim, x, y + h - 1i32, z, 2i32, true, leaf_sid)
         put_leaf_disc(dim, x, y + h, z, 1i32, false, leaf_sid)
         put_leaf_disc(dim, x, y + h + 1i32, z, 1i32, true, leaf_sid)
+    }
+    if st != 11u8 && is_dist_leaf {
+        update_leaf_distances_box(dim, x - 3i32, y + h - 3i32, z - 3i32, x + 3i32, y + h + 2i32, z + 3i32)
     }
     true
 }
