@@ -489,3 +489,253 @@ test "Double-tall plant support rules, custom paired place/break, and variant 34
         on_shutdown()
     }
 }
+
+priv fn reg_leaf_family(sim: std.sync.Shared<std.sync.Mutex<marrow.SimState>>, base_sid: u32, full_id: str, age: str) {
+    let d: u8 = 1u8
+    while d <= 7u8 {
+        let s: str = natural_leaf_state_str(full_id, d, age, "false")
+        marrow.sim_register_block_state(sim, base_sid + d.to_u32(), s, true, 0u32, 0.2f32, [])
+        d += 1u8
+    }
+}
+
+test "Natural leaf BFS distances (1..7), persistent=false, apple_oak age, and joshua untouched" {
+    assert is_distance_leaf_id("regions_unexplored:maple_leaves")
+    assert is_distance_leaf_id("regions_unexplored:cobalt_webbing")
+    assert is_distance_leaf_id("minecraft:birch_leaves")
+    assert !is_distance_leaf_id("regions_unexplored:joshua_leaves")
+    assert !is_distance_leaf_id("regions_unexplored:blue_bioshroom_block")
+    assert is_leaf_support_log_id("regions_unexplored:maple_log")
+    assert is_leaf_support_log_id("regions_unexplored:brimwood_log_magma")
+    assert is_leaf_support_log_id("regions_unexplored:blue_bioshroom_stem")
+
+    let sim = marrow.sim_new()
+    defer marrow.sim_close(move sim)
+    marrow.sim_register_block_state(sim, 1u32, "minecraft:dirt", true, 0u32, 0.5f32, [])
+    marrow.sim_register_block_state(sim, 2u32, "regions_unexplored:maple_log", true, 0u32, 2.0f32, [])
+    marrow.sim_register_block_state(sim, 3u32, "minecraft:oak_log", true, 0u32, 2.0f32, [])
+    marrow.sim_register_block_state(sim, 4u32, "regions_unexplored:cobalt_log", true, 0u32, 2.0f32, [])
+    marrow.sim_register_block_state(sim, 5u32, "regions_unexplored:joshua_log", true, 0u32, 2.0f32, [])
+    marrow.sim_register_block_state(sim, 6u32, "regions_unexplored:joshua_leaves[half=lower,natural=true]", true, 0u32, 0.2f32, [])
+    marrow.sim_register_block_state(sim, 7u32, "regions_unexplored:joshua_leaves[half=upper,natural=true]", true, 0u32, 0.2f32, [])
+    marrow.sim_register_block_state(sim, 99u32, "regions_unexplored:maple_leaves[distance=7,persistent=true,waterlogged=false]", true, 0u32, 0.2f32, [])
+
+    reg_leaf_family(sim, 100u32, "regions_unexplored:maple_leaves", "")
+    reg_leaf_family(sim, 200u32, "minecraft:oak_leaves", "")
+    reg_leaf_family(sim, 300u32, "regions_unexplored:apple_oak_leaves", "0")
+    reg_leaf_family(sim, 400u32, "regions_unexplored:apple_oak_leaves", "4")
+    reg_leaf_family(sim, 500u32, "regions_unexplored:cobalt_webbing", "")
+
+    provide { marrow.SimHost(sim) } {
+        reset_live_state()
+        on_init()
+
+        // 1. Direct BFS chain: log at x=0, leaves at x=1..8 -> distances 1,2,3,4,5,6,7,7;
+        //    persistent=true leaf at (-1, 64, 0) stays untouched; disconnected leaf at (0, 64, 5) stays 7;
+        //    pre-existing closer neighbor leaf at (5, 64, 1) with distance=2 is not degraded to 6.
+        marrow.WorldWrite.set_block(0i32, 0i32, 64i32, 0i32, 2u32)
+        let k: i32 = 1i32
+        while k <= 8i32 {
+            marrow.WorldWrite.set_block(0i32, k, 64i32, 0i32, 107u32)
+            k += 1i32
+        }
+        marrow.WorldWrite.set_block(0i32, -1i32, 64i32, 0i32, 99u32)
+        marrow.WorldWrite.set_block(0i32, 0i32, 64i32, 5i32, 107u32)
+        marrow.WorldWrite.set_block(0i32, 5i32, 64i32, 1i32, 102u32)
+        update_leaf_distances_box(0i32, -2i32, 63i32, -1i32, 9i32, 65i32, 6i32)
+        assert marrow.WorldRead.get_block(0i32, 1i32, 64i32, 0i32) == 101u32
+        assert marrow.WorldRead.get_block(0i32, 2i32, 64i32, 0i32) == 102u32
+        assert marrow.WorldRead.get_block(0i32, 3i32, 64i32, 0i32) == 103u32
+        assert marrow.WorldRead.get_block(0i32, 4i32, 64i32, 0i32) == 104u32
+        assert marrow.WorldRead.get_block(0i32, 5i32, 64i32, 0i32) == 105u32
+        assert marrow.WorldRead.get_block(0i32, 6i32, 64i32, 0i32) == 106u32
+        assert marrow.WorldRead.get_block(0i32, 7i32, 64i32, 0i32) == 107u32
+        assert marrow.WorldRead.get_block(0i32, 8i32, 64i32, 0i32) == 107u32
+        assert marrow.WorldRead.get_block(0i32, -1i32, 64i32, 0i32) == 99u32
+        assert marrow.WorldRead.get_block(0i32, 0i32, 64i32, 5i32) == 107u32
+        assert marrow.WorldRead.get_block(0i32, 5i32, 64i32, 1i32) == 102u32
+
+        // 2. features.blood variant 1 (maple): persistent=false and real distances >= 2 on outer canopy.
+        marrow.WorldWrite.set_block(0i32, 40i32, 63i32, 0i32, 1u32)
+        on_feature_place(marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 40i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 123u64, min_y: -64i32, max_y: 319i32, variant: 1i32,
+            flags: 0u32, params_hash: 0u64, params_len: 0u16, params_bytes: [0u8; 128],
+        })
+        let saw_d1: bool = false
+        let saw_d2: bool = false
+        let saw_d3: bool = false
+        let my: i32 = 64i32
+        while my <= 80i32 {
+            let mx: i32 = 36i32
+            while mx <= 44i32 {
+                let mz: i32 = -4i32
+                while mz <= 4i32 {
+                    let s: u32 = marrow.WorldRead.get_block(0i32, mx, my, mz)
+                    if s >= 101u32 && s <= 107u32 {
+                        assert s <= 106u32
+                        if s == 101u32 { saw_d1 = true }
+                        if s == 102u32 { saw_d2 = true }
+                        if s == 103u32 { saw_d3 = true }
+                    }
+                    mz += 1i32
+                }
+                mx += 1i32
+            }
+            my += 1i32
+        }
+        assert saw_d1 && saw_d2 && saw_d3
+
+        // 3. features.blood variant 32 (apple oak): preserves age=0 and age=4 with persistent=false and BFS distance.
+        marrow.WorldWrite.set_block(0i32, 80i32, 63i32, 0i32, 1u32)
+        on_feature_place(marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 80i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 456u64, min_y: -64i32, max_y: 319i32, variant: 32i32,
+            flags: 0u32, params_hash: 0u64, params_len: 0u16, params_bytes: [0u8; 128],
+        })
+        let saw_a0: bool = false
+        let saw_a4: bool = false
+        let saw_apple_d2: bool = false
+        let ay: i32 = 64i32
+        while ay <= 76i32 {
+            let ax: i32 = 76i32
+            while ax <= 84i32 {
+                let az: i32 = -4i32
+                while az <= 4i32 {
+                    let s: u32 = marrow.WorldRead.get_block(0i32, ax, ay, az)
+                    if s >= 301u32 && s <= 306u32 {
+                        saw_a0 = true
+                        if s >= 302u32 { saw_apple_d2 = true }
+                    } else if s >= 401u32 && s <= 406u32 {
+                        saw_a4 = true
+                        if s >= 402u32 { saw_apple_d2 = true }
+                    } else {
+                        assert s != 207u32 && s != 307u32 && s != 407u32
+                    }
+                    az += 1i32
+                }
+                ax += 1i32
+            }
+            ay += 1i32
+        }
+        assert saw_a0 && saw_a4 && saw_apple_d2
+
+        // 4. features.blood variant 16 (cobalt_webbing) and variant 11 (joshua_leaves untouched).
+        marrow.WorldWrite.set_block(0i32, 120i32, 63i32, 0i32, 1u32)
+        on_feature_place(marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 120i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 789u64, min_y: -64i32, max_y: 319i32, variant: 16i32,
+            flags: 0u32, params_hash: 0u64, params_len: 0u16, params_bytes: [0u8; 128],
+        })
+        let saw_cw2: bool = false
+        let cy: i32 = 64i32
+        while cy <= 74i32 {
+            let cx: i32 = 117i32
+            while cx <= 123i32 {
+                let s: u32 = marrow.WorldRead.get_block(0i32, cx, cy, 0i32)
+                if s == 502u32 { saw_cw2 = true }
+                assert s != 507u32
+                cx += 1i32
+            }
+            cy += 1i32
+        }
+        assert saw_cw2
+
+        marrow.WorldWrite.set_block(0i32, 160i32, 63i32, 0i32, 1u32)
+        on_feature_place(marrow.FeaturePlaceEvent {
+            feature_hash: full_hash(RU_FEATURE_DISPATCH_ID),
+            dim: 0i32, origin_x: 160i32, origin_y: 64i32, origin_z: 0i32,
+            seed: 321u64, min_y: -64i32, max_y: 319i32, variant: 11i32,
+            flags: 0u32, params_hash: 0u64, params_len: 0u16, params_bytes: [0u8; 128],
+        })
+        let saw_jl: bool = false
+        let saw_ju: bool = false
+        let jy: i32 = 64i32
+        while jy <= 76i32 {
+            let s: u32 = marrow.WorldRead.get_block(0i32, 160i32, jy, 0i32)
+            if s == 6u32 { saw_jl = true }
+            if s == 7u32 { saw_ju = true }
+            jy += 1i32
+        }
+        assert saw_jl && saw_ju
+
+        // 5. behaviors.blood grow_sapling: maple, cobalt (webbing), apple_oak (age=0), and joshua.
+        let rng: u64 = 17u64
+        let sp_maple: SaplingSpec = SaplingSpec {
+            id: "maple_sapling".clone(),
+            log_id: "regions_unexplored:maple_log".clone(),
+            leaf_id: "regions_unexplored:maple_leaves".clone(),
+            style: 0u8,
+        }
+        assert grow_sapling(sp_maple, 0i32, 200i32, 64i32, 0i32, mut rng)
+        let gs_d1: bool = false
+        let gs_d2: bool = false
+        let gy: i32 = 64i32
+        while gy <= 74i32 {
+            let s1: u32 = marrow.WorldRead.get_block(0i32, 201i32, gy, 0i32)
+            let s2: u32 = marrow.WorldRead.get_block(0i32, 202i32, gy, 0i32)
+            if s1 == 101u32 { gs_d1 = true }
+            if s2 == 102u32 { gs_d2 = true }
+            assert s1 != 107u32 && s2 != 107u32
+            gy += 1i32
+        }
+        assert gs_d1 && gs_d2
+
+        let sp_cob: SaplingSpec = SaplingSpec {
+            id: "cobalt_sapling".clone(),
+            log_id: "regions_unexplored:cobalt_log".clone(),
+            leaf_id: "regions_unexplored:cobalt_webbing".clone(),
+            style: 8u8,
+        }
+        assert grow_sapling(sp_cob, 0i32, 240i32, 64i32, 0i32, mut rng)
+        let gc_d2: bool = false
+        let gcy: i32 = 64i32
+        while gcy <= 72i32 {
+            let sc: u32 = marrow.WorldRead.get_block(0i32, 241i32, gcy, 1i32)
+            if sc == 502u32 { gc_d2 = true }
+            assert sc != 507u32
+            gcy += 1i32
+        }
+        assert gc_d2
+
+        let sp_app: SaplingSpec = SaplingSpec {
+            id: "apple_oak_sapling".clone(),
+            log_id: "minecraft:oak_log".clone(),
+            leaf_id: "regions_unexplored:apple_oak_leaves".clone(),
+            style: 0u8,
+        }
+        assert grow_sapling(sp_app, 0i32, 280i32, 64i32, 0i32, mut rng)
+        let ga_d2: bool = false
+        let gay: i32 = 64i32
+        while gay <= 74i32 {
+            let sa: u32 = marrow.WorldRead.get_block(0i32, 282i32, gay, 0i32)
+            if sa == 302u32 { ga_d2 = true }
+            assert sa != 307u32
+            gay += 1i32
+        }
+        assert ga_d2
+
+        let sp_josh: SaplingSpec = SaplingSpec {
+            id: "joshua_sapling".clone(),
+            log_id: "regions_unexplored:joshua_log".clone(),
+            leaf_id: "regions_unexplored:joshua_leaves".clone(),
+            style: 11u8,
+        }
+        assert grow_sapling(sp_josh, 0i32, 320i32, 64i32, 0i32, mut rng)
+        let gj_l: bool = false
+        let gj_u: bool = false
+        let gjy: i32 = 64i32
+        while gjy <= 74i32 {
+            let sj: u32 = marrow.WorldRead.get_block(0i32, 320i32, gjy, 0i32)
+            if sj == 6u32 { gj_l = true }
+            if sj == 7u32 { gj_u = true }
+            gjy += 1i32
+        }
+        assert gj_l && gj_u
+
+        on_shutdown()
+    }
+}

@@ -129,11 +129,25 @@ priv fn fg_sid(id: str) -> u32 needs { marrow.WorldRead } {
 
 priv fn fg_leaf_sid(full_id: str) -> u32 needs { marrow.WorldRead } {
     if full_id.is_empty() { return 0u32 }
-    if (full_id.ends_with("_leaves") || full_id.ends_with("_webbing")) && full_id != "regions_unexplored:joshua_leaves" {
-        let s: u32 = fg_sid("${full_id}[distance=1,persistent=true,waterlogged=false]")
+    if is_distance_leaf_id(full_id) {
+        let s: u32 = fg_sid(natural_leaf_state_str(full_id, 7u8, "0", "false"))
         if s != 0u32 { return s }
     }
     fg_sid(full_id)
+}
+
+priv fn fg_update_leaf_distances(
+    c: FgCtx,
+    x0: i32, y0: i32, z0: i32,
+    x1: i32, y1: i32, z1: i32,
+) needs { marrow.WorldRead, marrow.WorldWrite } {
+    let cx0: i32 = std.num.max(x0, c.ox - 11i32)
+    let cx1: i32 = std.num.min(x1, c.ox + 11i32)
+    let cz0: i32 = std.num.max(z0, c.oz - 11i32)
+    let cz1: i32 = std.num.min(z1, c.oz + 11i32)
+    let cy0: i32 = std.num.max(y0, c.min_y + 1i32)
+    let cy1: i32 = std.num.min(y1, c.max_y - 1i32)
+    update_leaf_distances_box(c.dim, cx0, cy0, cz0, cx1, cy1, cz1)
 }
 
 priv fn fg_in_bounds(c: FgCtx, x: i32, y: i32, z: i32) -> bool {
@@ -384,6 +398,8 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             fg_disc(c, x, y + h + 1i32, z, 1i32, true, fs)
             fg_set_air(c, x, y + h + 2i32, z, fs)
         }
+        let lrad: i32 = if big { 5i32 } else { 4i32 }
+        fg_update_leaf_distances(c, x - lrad, y + h - 4i32, z - lrad, x + lrad, y + h + 4i32, z + lrad)
         fg_scatter_litter(c, x, y, z, lit, mut rng)
         return
     }
@@ -433,6 +449,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             }
             ly += 1i32
         }
+        fg_update_leaf_distances(c, x - 4i32, y + start - 1i32, z - 4i32, x + 4i32, y + h + 2i32, z + 4i32)
         return
     }
 
@@ -477,6 +494,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             }
             ly += 1i32
         }
+        fg_update_leaf_distances(c, x - max_r - 1i32, y + h / 2i32 - 1i32, z - max_r - 1i32, x + max_r + 2i32, y + h + 2i32, z + max_r + 2i32)
         return
     }
 
@@ -531,6 +549,8 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         }
         fg_disc(c, x, y + h + 1i32, z, if ultra { 4i32 } else { 3i32 }, true, fs)
         fg_disc(c, x, y + h + 2i32, z, 2i32, true, fs)
+        let brad: i32 = if ultra { 8i32 } else { 6i32 }
+        fg_update_leaf_distances(c, x - brad, y + h - 3i32, z - brad, x + brad, y + h + 3i32, z + brad)
         return
     }
 
@@ -571,6 +591,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             if h >= 6i32 { fg_set_air(c, cx + dx * 4i32, ty - 2i32, cz + dz * 4i32, fs) }
             k += 1u64
         }
+        fg_update_leaf_distances(c, cx - 5i32, ty - 3i32, cz - 5i32, cx + 5i32, ty + 2i32, cz + 5i32)
         return
     }
 
@@ -621,6 +642,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             }
             dx += 1i32
         }
+        fg_update_leaf_distances(c, x - r - 1i32, y + h - 6i32, z - r - 1i32, x + r + 1i32, y + h + 3i32, z + r + 1i32)
         return
     }
 
@@ -643,6 +665,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         fg_blob(c, x + 2i32, y + h - 1i32, z, 2i32, fs, mut rng)
         fg_blob(c, x - 2i32, y + h, z + 1i32, 2i32, fs, mut rng)
         fg_blob(c, x, y + h + 1i32, z, r, fs, mut rng)
+        fg_update_leaf_distances(c, x - 5i32, y + h - 3i32, z - 5i32, x + 5i32, y + h + 4i32, z + 5i32)
         return
     }
 
@@ -665,6 +688,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             ly += 1i32
         }
         fg_set_air(c, x, y + h + 1i32, z, fs)
+        fg_update_leaf_distances(c, x - 3i32, y + h / 2i32 - 1i32, z - 3i32, x + 3i32, y + h + 2i32, z + 3i32)
         if leaf_id == "regions_unexplored:silver_birch_leaves" {
             fg_scatter_litter(c, x, y, z, "regions_unexplored:silver_birch_leaf_litter", mut rng)
         }
@@ -710,6 +734,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             fg_blob(c, x - 1i32, y + h - 2i32, z, 2i32, fs, mut rng)
             fg_blob(c, x, y + h + 1i32, z, 2i32, fs, mut rng)
         }
+        fg_update_leaf_distances(c, x - 5i32, y + h - 4i32, z - 5i32, x + 5i32, y + h + 4i32, z + 5i32)
         return
     }
 
@@ -728,6 +753,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         fg_branch_stub(c, x, y + h - 3i32, z, rng_bound(mut rng, 4u32), br_id, log_id)
         fg_disc(c, x, y + h - 1i32, z, 1i32, false, fs)
         fg_disc(c, x, y + h, z, 1i32, true, fs)
+        fg_update_leaf_distances(c, x - 2i32, y + h - 2i32, z - 2i32, x + 2i32, y + h + 1i32, z + 2i32)
         return
     }
 
@@ -771,6 +797,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         fg_disc(c, x, y + h - 2i32, z, 1i32, true, fs)
         fg_disc(c, x, y + h - 1i32, z, 2i32, true, fs)
         fg_disc(c, x, y + h, z, 1i32, true, fs)
+        fg_update_leaf_distances(c, x - 3i32, y + h - 3i32, z - 3i32, x + 3i32, y + h + 1i32, z + 3i32)
         return
     }
 
@@ -791,6 +818,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             fg_disc(c, x, y + h - 1i32, z, 1i32, false, fs)
             fg_disc(c, x, y + h, z, 1i32, true, fs)
         }
+        fg_update_leaf_distances(c, x - 2i32, y - 1i32, z - 2i32, x + 2i32, y + h + 1i32, z + 2i32)
         return
     }
 
@@ -835,6 +863,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         fg_set_air(c, x - r, y + h - 2i32, z, fs)
         fg_set_air(c, x, y + h - 2i32, z + r, fs)
         fg_set_air(c, x, y + h - 2i32, z - r, fs)
+        fg_update_leaf_distances(c, x - r - 1i32, y + h - 3i32, z - r - 1i32, x + r + 1i32, y + h + 2i32, z + r + 1i32)
         return
     }
 
@@ -848,6 +877,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
         fg_disc(c, x, y + h - 1i32, z, 2i32, true, fs)
         fg_disc(c, x, y + h, z, 1i32, false, fs)
+        fg_update_leaf_distances(c, x - 3i32, y + h - 2i32, z - 3i32, x + 3i32, y + h + 1i32, z + 3i32)
         fg_hang_vine(c, x + 1i32, y + h - 2i32, z, "regions_unexplored:hanging_earlight", 2i32)
         return
     }
@@ -1176,8 +1206,8 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
         if !fg_check_column(c, x, y, z, h) { return }
         let ls: u32 = fg_sid("minecraft:oak_log")
         let ol: u32 = fg_leaf_sid("minecraft:oak_leaves")
-        let a0: u32 = fg_sid("regions_unexplored:apple_oak_leaves[age=0,distance=1,persistent=true,waterlogged=false]")
-        let a4: u32 = fg_sid("regions_unexplored:apple_oak_leaves[age=4,distance=1,persistent=true,waterlogged=false]")
+        let a0: u32 = fg_sid("regions_unexplored:apple_oak_leaves[age=0,distance=7,persistent=false,waterlogged=false]")
+        let a4: u32 = fg_sid("regions_unexplored:apple_oak_leaves[age=4,distance=7,persistent=false,waterlogged=false]")
         let i: i32 = 0i32
         while i < h { fg_set(c, x, y + i, z, ls); i += 1i32 }
         let r: i32 = if big { 3i32 } else { 2i32 }
@@ -1201,6 +1231,7 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             }
             dy += 1i32
         }
+        fg_update_leaf_distances(c, x - r - 1i32, y + h - 3i32, z - r - 1i32, x + r + 1i32, y + h + 2i32, z + r + 1i32)
         return
     }
 
