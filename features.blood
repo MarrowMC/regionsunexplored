@@ -1233,5 +1233,25 @@ pub fn place_ru_feature(ev: marrow.FeaturePlaceEvent, branch_mode: BranchMode) n
             }
             fg_set_str(c, x, y, z, shroom)
         }
+        return
+    }
+
+    // 34: Double-tall custom-state plant (0=cattail, 1=dusktrap).
+    // These two cannot use BlockBase.double_plant() because of waterlogging / custom `closed` prop,
+    // so vanilla SimpleBlockFeature would only place half=lower.
+    if v == 34i32 {
+        let kind: i32 = p_i32(p, 0u64, 0i32)
+        if !fg_is_solid(c, x, y - 1i32, z) || !fg_is_air(c, x, y + 1i32, z) { return }
+        if kind == 1i32 {
+            if !fg_is_air(c, x, y, z) { return }
+            fg_set_str(c, x, y, z, "regions_unexplored:dusktrap[closed=false,half=lower]")
+            fg_set_str(c, x, y + 1i32, z, "regions_unexplored:dusktrap[closed=false,half=upper]")
+        } else {
+            let wl: bool = fg_is_water(c, x, y, z)
+            if !wl && !fg_is_air(c, x, y, z) { return }
+            let ws: str = if wl { "true" } else { "false" }
+            fg_set_str(c, x, y, z, "regions_unexplored:cattail[half=lower,waterlogged=${ws}]")
+            fg_set_str(c, x, y + 1i32, z, "regions_unexplored:cattail[half=upper,waterlogged=false]")
+        }
     }
 }

@@ -233,6 +233,39 @@ priv fn apply_shape(mut b: content.ContentPackBuilder, id: str, shape: u32) {
     else if shape == 26u32 { set_solid_box(mut b, id, 4i16, 0i16, 4i16, 12i16, 5i16, 12i16) }
 }
 
+/// Returns the `(support_rule, support_tag)` pair for a `BlockBase.double_plant()` block.
+pub fn double_plant_support(id: str) -> (u8, str) {
+    if id == "large_prismarite_cluster"
+        || id == "joshua_shrub" || id == "palm_shrub"
+        || id == "dead_shrub" || id == "dead_pine_shrub"
+    {
+        return (content.SUPPORT_SOLID_BELOW, "".clone())
+    }
+    if id == "tall_sandy_grass" {
+        return (content.SUPPORT_TAG_BELOW, "regions_unexplored:supports/sandy_plants".clone())
+    }
+    if id == "tall_red_sandy_grass" {
+        return (content.SUPPORT_TAG_BELOW, "regions_unexplored:supports/red_sandy_plants".clone())
+    }
+    if id == "tall_cobalt_earlight" || id == "glister_bulb"
+        || id == "glister_spire" || id == "mycotoxic_daisy"
+    {
+        return (content.SUPPORT_TAG_BELOW, "regions_unexplored:supports/nether_plants".clone())
+    }
+    if id == "tall_blue_bioshroom" || id == "tall_green_bioshroom"
+        || id == "tall_pink_bioshroom" || id == "tall_yellow_bioshroom"
+    {
+        return (content.SUPPORT_TAG_BELOW, "regions_unexplored:bioshroom_grow_block".clone())
+    }
+    if id == "brimwood_shrub" {
+        return (content.SUPPORT_TAG_BELOW, "regions_unexplored:supports/infernal_plant".clone())
+    }
+    if id == "ashen_shrub" {
+        return (content.SUPPORT_TAG_BELOW, "regions_unexplored:supports/ashen_grass".clone())
+    }
+    (content.SUPPORT_TAG_BELOW, "minecraft:supports_vegetation".clone())
+}
+
 priv fn register_blocks(mut b: content.ContentPackBuilder) {
     let chunks: Vec<str> = Vec.new<str>()
     raw_block_chunks(mut chunks)
@@ -308,9 +341,21 @@ priv fn register_blocks(mut b: content.ContentPackBuilder) {
                         map_color,
                     }
                     let is_potted: bool = base == 0u32 && id.starts_with("potted_") && id.len() > 7u64
+                    // 56 of 59 STATE_DOUBLE_HALF blocks have no waterlogging or custom MBSP props and
+                    // use native DoublePlantBlock (MarrowDoublePlantBlock). The remaining 3 (cattail,
+                    // dusktrap, joshua_leaves) keep MarrowBlock and pair halves via hooks/variant 34.
+                    let is_double_plant: bool = base == 0u32 && sbits == content.STATE_DOUBLE_HALF && pp == 0u32
+                    if is_double_plant {
+                        let (ds_rule, ds_tag) = double_plant_support(id)
+                        support = ds_rule
+                        support_tag = move ds_tag
+                        def.state_bits = 0u16
+                    }
                     if is_potted {
                         let plant: str = id[7u64..id.len()].clone()
                         b.add_block_with_base(RU_NS, id, def, content.BlockBase.flower_pot("regions_unexplored:${plant}"))
+                    } else if is_double_plant {
+                        b.add_block_with_base(RU_NS, id, def, content.BlockBase.double_plant())
                     } else if base == 0u32 { b.add_block(RU_NS, id, def) }
                     else if base == 1u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.stairs(base_ref)) }
                     else if base == 2u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.Slab) }
@@ -329,7 +374,7 @@ priv fn register_blocks(mut b: content.ContentPackBuilder) {
                     else if base == 15u32 { b.add_block_with_base(RU_NS, id, def, content.BlockBase.wall_hanging_sign(base_ref)) }
 
                     let _ = b.set_block_sound(RU_NS, id, map_sound(snd))
-                    if base == 0u32 && !is_potted {
+                    if base == 0u32 && !is_potted && !is_double_plant {
                         apply_prop_profile(mut b, id, pp)
                         apply_shape(mut b, id, shape)
                     }
